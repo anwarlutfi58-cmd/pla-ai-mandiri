@@ -9,6 +9,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.view.ViewCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -36,7 +37,7 @@ class MainActivity : Activity() {
         akar.addView(TextView(this).apply {
             text = "PLA AI Mandiri"
             textSize = 26f
-            accessibilityHeading = true
+            ViewCompat.setAccessibilityHeading(this, true)
         })
         akar.addView(TextView(this).apply {
             text = "AI mungil buatan sendiri yang dilatih dari nol untuk memahami " +
@@ -68,7 +69,7 @@ class MainActivity : Activity() {
         akar.addView(TextView(this).apply {
             text = "Contoh perintah, ketuk satu untuk mencobanya:"
             textSize = 16f
-            accessibilityHeading = true
+            ViewCompat.setAccessibilityHeading(this, true)
         })
         // Daftar vertikal: satu pilihan per baris, tidak berdampingan.
         for (contoh in CONTOH) {
