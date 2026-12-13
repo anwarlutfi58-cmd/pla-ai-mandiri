@@ -1,0 +1,100 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Latih ulang model dari nol dan periksa akurasinya
+        run: |
+          python3 -m pip install --quiet numpy
+          python3 model/latih_model.py
+          grep -E "Akurasi|Ukuran model|Kosakata" model/laporan-uji.md
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: 8.5
+
+      - name: Decode release keystore
+        env:
+          PLA_KEYSTORE_BASE64: ${{ secrets.PLA_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$PLA_KEYSTORE_BASE64" ]; then
+            echo "PLA_KEYSTORE_BASE64 secret belum terpasang" >&2
+            exit 1
+          fi
+          printf '%s' "$PLA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/pla-release.p12"
+
+      - name: Test and build signed release APK
+        run: |
+          export PLA_VERSION_CODE=$((10000 + GITHUB_RUN_NUMBER))
+          export PLA_VERSION_NAME="1.0.$GITHUB_RUN_NUMBER"
+          echo "Versi PLA AI Mandiri: $PLA_VERSION_NAME (versionCode $PLA_VERSION_CODE)"
+          for percobaan in 1 2 3 4 5 6; do
+            if gradle testDebugUnitTest assembleRelease --stacktrace --no-daemon; then
+              break
+            fi
+            if [ "$percobaan" = "6" ]; then
+              echo "Build gagal sesudah 6 percobaan" >&2
+              exit 1
+            fi
+            echo "Percobaan $percobaan gagal, menunggu 60 detik lalu mencoba lagi..."
+            sleep 60
+          done
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          PLA_KEYSTORE_FILE: ${{ runner.temp }}/pla-release.p12
+          PLA_KEYSTORE_PASSWORD: ${{ secrets.PLA_KEYSTORE_PASSWORD }}
+          PLA_KEY_ALIAS: ${{ secrets.PLA_KEY_ALIAS }}
+          PLA_KEY_PASSWORD: ${{ secrets.PLA_KEY_PASSWORD }}
+
+      - name: Verify signing certificate fingerprint
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          SIDIK=$("$APKSIGNER" verify --print-certs app/build/outputs/apk/release/app-release.apk \
+            | grep -i "SHA-256 digest" | head -1 | awk '{print $NF}' | tr '[:lower:]' '[:upper:]')
+          WAJIB="3CF4FFF173AF5E17D9F318F3B871E056227BA1CABA543FEF25E7A351E113C28F"
+          echo "Sidik jari APK: $SIDIK"
+          if [ "$SIDIK" != "$WAJIB" ]; then
+            echo "Sidik jari tidak cocok dengan kunci PLA resmi" >&2
+            exit 1
+          fi
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PLA-AI-Mandiri
+          path: app/build/outputs/apk/release/app-release.apk
+
+      - name: Publish GitHub Release (APK uji coba, belum katalog PLA Store)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          cp app/build/outputs/apk/release/app-release.apk "PLA-AI-Mandiri-$TAG.apk"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "PLA-AI-Mandiri-$TAG.apk" --clobber
+          else
+            gh release create "$TAG" "PLA-AI-Mandiri-$TAG.apk" \
+              --title "PLA AI Mandiri $TAG (uji coba)" \
+              --notes-file CATATAN-RILIS.md
+          fi
