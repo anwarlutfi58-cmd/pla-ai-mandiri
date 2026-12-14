@@ -36,8 +36,19 @@ sampai tuntas, tidak dicampur.
 - Rinciannya dirancang sesudah model kedua terbukti, supaya fondasi
   menjawab dan browsing-nya kuat dulu.
 
+## Tahap pembuat gambar — teks menjadi gambar, hasil harus bagus
+
+- Sesudah model ketiga, kecerdasan buatan PLA wajib bisa membuat
+  gambar dari teks dan hasilnya harus bagus, bukan asal jadi
+  (perintah Lutfi 15 Desember 2026).
+- Jalannya model difusi yang dipelajari sungguh-sungguh, data
+  pasangan gambar-teks yang sah (domain publik/CC0 dan karya
+  sendiri), dan mutu diukur dengan bank perintah gambar serta
+  penilaian manusia sebelum diklaim bisa.
+- Rancangan tahapannya di `model/RANCANGAN-GAMBAR.md`.
+
 ## Urutan tidak boleh dilompati
 
 PLA v1 dituntaskan sampai 50 juta dulu. Model kedua sesudahnya.
-Model ketiga sesudah model kedua. Setiap model dibuktikan dengan uji
+Model ketiga sesudah model kedua. Pembuat gambar sesudah model ketiga. Setiap model dibuktikan dengan uji
 terverifikasi dan uji coba Lutfi sebelum diterbitkan ke PLA Store.

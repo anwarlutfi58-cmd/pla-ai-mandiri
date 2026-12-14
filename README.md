@@ -73,3 +73,5 @@ browsing belum tersambung. Rancangan tahapannya ada di
 `model/RANCANGAN-BROWSING.md`.
 
 Peta jalan lengkapnya di `model/PETA-JALAN.md`.
+
+Tahap pembuat gambar dari teks (hasil harus bagus) dirancang di `model/RANCANGAN-GAMBAR.md`, sesudah model ketiga.
