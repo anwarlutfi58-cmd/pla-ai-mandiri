@@ -1,4 +1,4 @@
-# Laporan Uji PLA AI Mandiri (model versi 1)
+# Laporan Uji Model PLA v1
 
 - Data latih: 3700 kalimat hasil kurasi sendiri (185 kalimat dasar x variasi awalan/akhiran)
 - Kosakata: 246 kata; maksud yang dikenali: 21

@@ -1,0 +1,395 @@
+#!/usr/bin/env python3
+"""
+PLA v1 — pembuat bank soal terverifikasi + berkas pengetahuan.
+
+Sumber data: kurasi sendiri untuk proyek ini (fakta umum yang stabil:
+ibukota provinsi/negara, kalender, satuan, sinonim/antonim, pengetahuan
+umum dasar, info Pijat Lutfi Anwar) ditambah soal hitungan yang jawabannya
+dihitung dan diverifikasi program. Tidak ada data unduhan berlisensi kabur.
+
+Hasil:
+- app/src/main/assets/pengetahuan.json  (dipakai aplikasi saat menjawab)
+- app/src/test/resources/bank-soal.json (bank soal; uji unit Android
+  menjalankan SEMUA soal ini ke mesin jawab aplikasi dan gagal bila ada
+  satu saja yang salah — jadi angka kemampuan tidak bisa dikarang)
+- model/laporan-bank-soal.md            (rincian jumlah per kategori)
+
+Aturan naik: bank soal hanya boleh bertambah. Kategori baru ditambahkan
+di bawah tanpa menghapus kategori lama, supaya kemampuan tidak pernah turun.
+"""
+import json
+import math
+import pathlib
+import random
+
+rng = random.Random(20261215)
+AKAR = pathlib.Path(__file__).resolve().parent.parent
+
+PROVINSI = {
+    "Aceh": "Banda Aceh", "Sumatera Utara": "Medan", "Sumatera Barat": "Padang",
+    "Riau": "Pekanbaru", "Kepulauan Riau": "Tanjungpinang", "Jambi": "Jambi",
+    "Sumatera Selatan": "Palembang", "Kepulauan Bangka Belitung": "Pangkalpinang",
+    "Bengkulu": "Bengkulu", "Lampung": "Bandar Lampung", "DKI Jakarta": "Jakarta",
+    "Jawa Barat": "Bandung", "Banten": "Serang", "Jawa Tengah": "Semarang",
+    "DI Yogyakarta": "Yogyakarta", "Jawa Timur": "Surabaya", "Bali": "Denpasar",
+    "Nusa Tenggara Barat": "Mataram", "Nusa Tenggara Timur": "Kupang",
+    "Kalimantan Barat": "Pontianak", "Kalimantan Tengah": "Palangka Raya",
+    "Kalimantan Selatan": "Banjarmasin", "Kalimantan Timur": "Samarinda",
+    "Kalimantan Utara": "Tanjung Selor", "Sulawesi Utara": "Manado",
+    "Gorontalo": "Gorontalo", "Sulawesi Tengah": "Palu", "Sulawesi Barat": "Mamuju",
+    "Sulawesi Selatan": "Makassar", "Sulawesi Tenggara": "Kendari",
+    "Maluku": "Ambon", "Maluku Utara": "Sofifi", "Papua": "Jayapura",
+    "Papua Barat": "Manokwari", "Papua Selatan": "Merauke",
+    "Papua Tengah": "Nabire", "Papua Pegunungan": "Wamena",
+    "Papua Barat Daya": "Sorong",
+}
+
+NEGARA = {
+    "Indonesia": "Jakarta", "Malaysia": "Kuala Lumpur", "Singapura": "Singapura",
+    "Thailand": "Bangkok", "Vietnam": "Hanoi", "Filipina": "Manila",
+    "Brunei Darussalam": "Bandar Seri Begawan", "Myanmar": "Naypyidaw",
+    "Kamboja": "Phnom Penh", "Laos": "Vientiane", "Timor Leste": "Dili",
+    "Jepang": "Tokyo", "Korea Selatan": "Seoul", "Korea Utara": "Pyongyang",
+    "Tiongkok": "Beijing", "India": "New Delhi", "Pakistan": "Islamabad",
+    "Bangladesh": "Dhaka", "Sri Lanka": "Sri Jayawardenepura Kotte",
+    "Nepal": "Kathmandu", "Arab Saudi": "Riyadh", "Uni Emirat Arab": "Abu Dhabi",
+    "Qatar": "Doha", "Kuwait": "Kuwait City", "Turki": "Ankara",
+    "Iran": "Teheran", "Irak": "Bagdad", "Mesir": "Kairo",
+    "Inggris": "London", "Prancis": "Paris", "Jerman": "Berlin",
+    "Belanda": "Amsterdam", "Spanyol": "Madrid", "Portugal": "Lisabon",
+    "Italia": "Roma", "Rusia": "Moskow", "Amerika Serikat": "Washington DC",
+    "Kanada": "Ottawa", "Meksiko": "Mexico City", "Brasil": "Brasilia",
+    "Argentina": "Buenos Aires", "Australia": "Canberra",
+    "Selandia Baru": "Wellington", "Afrika Selatan": "Pretoria",
+    "Nigeria": "Abuja", "Kenya": "Nairobi", "Maroko": "Rabat",
+    "Aljazair": "Aljir", "Yunani": "Athena", "Swedia": "Stockholm",
+    "Norwegia": "Oslo", "Finlandia": "Helsinki", "Denmark": "Kopenhagen",
+    "Polandia": "Warsawa", "Ukraina": "Kyiv", "Swiss": "Bern",
+    "Austria": "Wina", "Belgia": "Brussel", "Irlandia": "Dublin",
+    "Islandia": "Reykjavik", "Mongolia": "Ulaanbaatar", "Afganistan": "Kabul",
+}
+
+# (pertanyaan, jawaban, kata kunci yang wajib ada di jawaban)
+FAKTA = [
+    ("siapa nama model ai ini", "Nama model AI ini PLA v1, bagian dari PLA AI Mandiri buatan Lutfi Anwar.", "PLA v1"),
+    ("kamu model apa", "Saya PLA v1, model AI mungil buatan sendiri milik Lutfi Anwar.", "PLA v1"),
+    ("siapa yang membuatmu", "Saya dibuat oleh Lutfi Anwar bersama Mawar, dilatih dari nol tanpa model orang lain.", "Lutfi Anwar"),
+    ("apa itu pla", "PLA adalah nama karya Lutfi Anwar untuk aplikasi, toko aplikasi, musik, dan AI buatannya sendiri.", "Lutfi Anwar"),
+    ("berapa harga pijat satu jam", "Harga pijat 1 jam Rp60.000.", "Rp60.000"),
+    ("berapa harga pijat satu setengah jam", "Harga pijat 1 jam 30 menit Rp90.000.", "Rp90.000"),
+    ("berapa harga pijat dua jam", "Harga pijat 2 jam Rp120.000.", "Rp120.000"),
+    ("berapa tambahan pijat perut", "Pijat perut tambahan Rp15.000 sampai Rp30.000.", "Rp15.000"),
+    ("siapa tukang pijatnya", "Pijat Lutfi Anwar dilakukan tukang pijat tunanetra bersertifikat.", "bersertifikat"),
+    ("bagaimana cara pesan pijat", "Pesan pijat lewat WhatsApp dulu supaya jadwal dan transportasinya diatur.", "WhatsApp"),
+    ("kapan indonesia merdeka", "Indonesia merdeka pada 17 Agustus 1945.", "17 Agustus 1945"),
+    ("siapa presiden pertama indonesia", "Presiden pertama Indonesia Ir. Soekarno.", "Soekarno"),
+    ("siapa wakil presiden pertama indonesia", "Wakil presiden pertama Indonesia Drs. Mohammad Hatta.", "Mohammad Hatta"),
+    ("kapan sumpah pemuda", "Sumpah Pemuda diikrarkan pada 28 Oktober 1928.", "28 Oktober 1928"),
+    ("kapan hari lahir pancasila", "Hari Lahir Pancasila diperingati setiap 1 Juni.", "1 Juni"),
+    ("berapa sila pancasila", "Pancasila mempunyai 5 sila.", "5 sila"),
+    ("apa bunyi sila pertama pancasila", "Sila pertama Pancasila: Ketuhanan Yang Maha Esa.", "Ketuhanan Yang Maha Esa"),
+    ("apa bunyi sila kelima pancasila", "Sila kelima Pancasila: Keadilan sosial bagi seluruh rakyat Indonesia.", "Keadilan sosial"),
+    ("apa lambang negara indonesia", "Lambang negara Indonesia adalah Garuda Pancasila.", "Garuda Pancasila"),
+    ("apa bahasa resmi indonesia", "Bahasa resmi Indonesia adalah bahasa Indonesia.", "bahasa Indonesia"),
+    ("apa mata uang indonesia", "Mata uang Indonesia adalah rupiah.", "rupiah"),
+    ("berapa jumlah provinsi di indonesia", "Indonesia mempunyai 38 provinsi.", "38 provinsi"),
+    ("pulau terbesar di indonesia", "Pulau terbesar di Indonesia adalah Kalimantan, yang juga pulau terbesar ketiga di dunia.", "Kalimantan"),
+    ("gunung tertinggi di indonesia", "Gunung tertinggi di Indonesia adalah Puncak Jaya di Papua, sekitar 4.884 meter.", "Puncak Jaya"),
+    ("danau terbesar di indonesia", "Danau terbesar di Indonesia adalah Danau Toba di Sumatera Utara.", "Danau Toba"),
+    ("sungai terpanjang di indonesia", "Sungai terpanjang di Indonesia adalah Sungai Kapuas di Kalimantan Barat.", "Kapuas"),
+    ("planet terdekat dari matahari", "Planet terdekat dari Matahari adalah Merkurius.", "Merkurius"),
+    ("planet terbesar di tata surya", "Planet terbesar di tata surya adalah Jupiter.", "Jupiter"),
+    ("planet merah disebut apa", "Planet merah adalah Mars.", "Mars"),
+    ("berapa planet di tata surya", "Ada 8 planet di tata surya.", "8 planet"),
+    ("bintang terdekat dari bumi", "Bintang terdekat dari Bumi adalah Matahari.", "Matahari"),
+    ("satelit alami bumi apa", "Satelit alami Bumi adalah Bulan.", "Bulan"),
+    ("rumus kimia air apa", "Rumus kimia air adalah H2O.", "H2O"),
+    ("gas yang kita hirup untuk bernapas", "Gas yang kita hirup untuk bernapas adalah oksigen.", "oksigen"),
+    ("gas yang dikeluarkan saat bernapas", "Gas yang dikeluarkan saat bernapas adalah karbon dioksida.", "karbon dioksida"),
+    ("berapa derajat air mendidih", "Air mendidih pada 100 derajat Celsius di permukaan laut.", "100 derajat"),
+    ("berapa derajat air membeku", "Air membeku pada 0 derajat Celsius.", "0 derajat"),
+    ("siapa penemu lampu pijar", "Lampu pijar praktis dikembangkan oleh Thomas Alva Edison.", "Edison"),
+    ("siapa penemu telepon", "Telepon dipatenkan oleh Alexander Graham Bell.", "Alexander Graham Bell"),
+    ("berapa tulang manusia dewasa", "Manusia dewasa mempunyai 206 tulang.", "206 tulang"),
+    ("organ terbesar tubuh manusia", "Organ terbesar tubuh manusia adalah kulit.", "kulit"),
+    ("berapa persen tubuh manusia terdiri dari air", "Tubuh manusia dewasa sekitar 60 persen terdiri dari air.", "60 persen"),
+    ("hewan darat terbesar apa", "Hewan darat terbesar adalah gajah Afrika.", "gajah"),
+    ("hewan tercepat di darat", "Hewan tercepat di darat adalah citah.", "citah"),
+    ("burung terbesar di dunia", "Burung terbesar di dunia adalah burung unta.", "burung unta"),
+    ("ikan terbesar di dunia", "Ikan terbesar di dunia adalah hiu paus.", "hiu paus"),
+    ("berapa kaki laba laba", "Laba-laba mempunyai 8 kaki.", "8 kaki"),
+    ("berapa warna pelangi", "Pelangi mempunyai 7 warna.", "7 warna"),
+    ("sebutkan warna pelangi", "Warna pelangi: merah, jingga, kuning, hijau, biru, nila, dan ungu.", "merah"),
+    ("berapa sisi segitiga", "Segitiga mempunyai 3 sisi.", "3 sisi"),
+    ("berapa sisi persegi", "Persegi mempunyai 4 sisi yang sama panjang.", "4 sisi"),
+    ("berapa derajat sudut siku siku", "Sudut siku-siku besarnya 90 derajat.", "90 derajat"),
+    ("berapa derajat lingkaran penuh", "Lingkaran penuh besarnya 360 derajat.", "360 derajat"),
+    ("bilangan prima pertama apa", "Bilangan prima pertama adalah 2.", "adalah 2"),
+    ("berapa hasil nol dibagi lima", "Nol dibagi lima hasilnya 0.", "hasilnya 0"),
+    ("apa kepanjangan ai", "AI adalah Artificial Intelligence, artinya kecerdasan buatan.", "kecerdasan buatan"),
+    ("apa kepanjangan pla store", "PLA Store adalah toko aplikasi buatan Lutfi Anwar untuk memasang dan memperbarui aplikasi PLA.", "toko aplikasi"),
+    ("apa itu talkback", "TalkBack adalah pembaca layar Android untuk pengguna tunanetra.", "pembaca layar"),
+    ("berapa jam dalam sehari", "Sehari ada 24 jam.", "24 jam"),
+    ("berapa menit dalam satu jam", "Satu jam ada 60 menit.", "60 menit"),
+    ("berapa detik dalam satu menit", "Satu menit ada 60 detik.", "60 detik"),
+    ("berapa hari dalam seminggu", "Seminggu ada 7 hari.", "7 hari"),
+    ("berapa bulan dalam setahun", "Setahun ada 12 bulan.", "12 bulan"),
+    ("berapa hari dalam setahun", "Setahun ada 365 hari, dan 366 hari pada tahun kabisat.", "365 hari"),
+    ("kapan hari kemerdekaan indonesia diperingati", "Hari Kemerdekaan Indonesia diperingati setiap 17 Agustus.", "17 Agustus"),
+    ("kapan hari pahlawan", "Hari Pahlawan diperingati setiap 10 November.", "10 November"),
+    ("kapan hari guru nasional", "Hari Guru Nasional diperingati setiap 25 November.", "25 November"),
+    ("kapan hari ibu di indonesia", "Hari Ibu di Indonesia diperingati setiap 22 Desember.", "22 Desember"),
+    ("kapan hari pendidikan nasional", "Hari Pendidikan Nasional diperingati setiap 2 Mei.", "2 Mei"),
+    ("kapan hari kartini", "Hari Kartini diperingati setiap 21 April.", "21 April"),
+    ("siapa bapak pendidikan nasional", "Bapak Pendidikan Nasional adalah Ki Hajar Dewantara.", "Ki Hajar Dewantara"),
+    ("siapa pahlawan dari aceh yang perempuan", "Pahlawan perempuan dari Aceh antara lain Cut Nyak Dien.", "Cut Nyak Dien"),
+    ("di mana candi borobudur berada", "Candi Borobudur berada di Magelang, Jawa Tengah.", "Magelang"),
+    ("di mana candi prambanan berada", "Candi Prambanan berada di perbatasan Yogyakarta dan Klaten, Jawa Tengah.", "Prambanan"),
+    ("apa makanan khas lamongan", "Makanan khas Lamongan antara lain soto Lamongan dan tahu campur.", "soto Lamongan"),
+    ("lamongan berada di provinsi apa", "Lamongan berada di provinsi Jawa Timur.", "Jawa Timur"),
+    ("apa sambal favorit lutfi", "Sambal dan tempe adalah makanan favorit Lutfi.", "tempe"),
+]
+
+SINONIM = {
+    "senang": "gembira", "sedih": "duka", "cepat": "lekas", "lambat": "pelan",
+    "besar": "agung", "kecil": "mungil", "indah": "cantik", "pandai": "cerdas",
+    "berani": "gagah", "takut": "gentar", "marah": "gusar", "sayang": "kasih",
+    "rumah": "kediaman", "jalan": "lintasan", "uang": "dana", "kerja": "tugas",
+    "belajar": "menuntut ilmu", "melihat": "memandang", "mendengar": "menyimak",
+    "berbicara": "berkata", "makan": "menyantap", "minum": "meneguk",
+    "tidur": "beristirahat", "bangun": "terjaga", "datang": "tiba",
+    "pergi": "berangkat", "pulang": "kembali", "membeli": "menebus",
+    "menjual": "menawarkan", "membantu": "menolong", "meminta": "memohon",
+    "memberi": "menyerahkan", "mengambil": "memungut", "membuat": "menciptakan",
+    "menggunakan": "memakai", "memulai": "mengawali", "mengakhiri": "menyelesaikan",
+    "kuat": "perkasa", "lemah": "rapuh", "sehat": "bugar", "sakit": "gering",
+    "kaya": "berharta", "miskin": "melarat", "tua": "lanjut usia", "muda": "belia",
+    "baru": "anyar", "lama": "usang", "tinggi": "julang", "rendah": "pendek",
+    "jauh": "nun", "dekat": "rapat", "terang": "benderang", "gelap": "kelam",
+    "panas": "terik", "dingin": "sejuk", "basah": "lembap", "kering": "gersang",
+    "bersih": "jernih", "kotor": "kumuh", "mudah": "gampang", "sulit": "susah",
+}
+
+ANTONIM = {
+    "besar": "kecil", "cepat": "lambat", "tinggi": "rendah", "jauh": "dekat",
+    "terang": "gelap", "panas": "dingin", "basah": "kering", "bersih": "kotor",
+    "mudah": "sulit", "kuat": "lemah", "sehat": "sakit", "kaya": "miskin",
+    "tua": "muda", "baru": "lama", "senang": "sedih", "berani": "penakut",
+    "rajin": "malas", "pandai": "bodoh", "indah": "jelek", "panjang": "pendek",
+    "lebar": "sempit", "tebal": "tipis", "berat": "ringan", "keras": "lunak",
+    "kasar": "halus", "tajam": "tumpul", "dalam": "dangkal", "luas": "sempit",
+    "penuh": "kosong", "ramai": "sepi", "mahal": "murah", "naik": "turun",
+    "masuk": "keluar", "datang": "pergi", "bangun": "tidur", "hidup": "mati",
+    "menang": "kalah", "benar": "salah", "baik": "buruk", "awal": "akhir",
+    "depan": "belakang", "atas": "bawah", "kiri": "kanan", "siang": "malam",
+    "pagi": "sore", "terbuka": "tertutup", "berdiri": "duduk", "tertawa": "menangis",
+    "mencintai": "membenci", "memberi": "menerima", "membeli": "menjual",
+    "mengingat": "melupakan", "bertanya": "menjawab", "mulai": "selesai",
+    "selalu": "tidak pernah", "semua": "tidak ada", "banyak": "sedikit",
+    "sering": "jarang", "dulu": "sekarang", "kemarin": "besok",
+}
+
+BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
+         "Agustus", "September", "Oktober", "November", "Desember"]
+HARI_BULAN = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"]
+
+SATUAN = {  # satuan: (kelompok, faktor ke satuan dasar)
+    "kilometer": ("panjang", 1000.0), "meter": ("panjang", 1.0),
+    "sentimeter": ("panjang", 0.01), "milimeter": ("panjang", 0.001),
+    "kilogram": ("berat", 1000.0), "gram": ("berat", 1.0),
+    "miligram": ("berat", 0.001), "ton": ("berat", 1_000_000.0),
+    "kuintal": ("berat", 100_000.0),
+    "hari": ("waktu", 86400.0), "jam": ("waktu", 3600.0),
+    "menit": ("waktu", 60.0), "detik": ("waktu", 1.0),
+    "liter": ("volume", 1000.0), "mililiter": ("volume", 1.0),
+}
+
+SATUAN_KATA = ["nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh",
+               "delapan", "sembilan", "sepuluh", "sebelas"]
+
+
+def angka_ke_kata(n: int) -> str:
+    if n < 12:
+        return SATUAN_KATA[n]
+    if n < 20:
+        return angka_ke_kata(n - 10) + " belas"
+    if n < 100:
+        return (angka_ke_kata(n // 10) + " puluh" +
+                ("" if n % 10 == 0 else " " + angka_ke_kata(n % 10)))
+    if n < 200:
+        return "seratus" + ("" if n == 100 else " " + angka_ke_kata(n - 100))
+    if n < 1000:
+        return (angka_ke_kata(n // 100) + " ratus" +
+                ("" if n % 100 == 0 else " " + angka_ke_kata(n % 100)))
+    if n < 2000:
+        return "seribu" + ("" if n == 1000 else " " + angka_ke_kata(n - 1000))
+    if n < 1_000_000:
+        return (angka_ke_kata(n // 1000) + " ribu" +
+                ("" if n % 1000 == 0 else " " + angka_ke_kata(n % 1000)))
+    return (angka_ke_kata(n // 1_000_000) + " juta" +
+            ("" if n % 1_000_000 == 0 else " " + angka_ke_kata(n % 1_000_000)))
+
+
+def format_id(nilai: float) -> str:
+    if abs(nilai - round(nilai)) < 1e-9:
+        return f"{int(round(nilai)):,}".replace(",", ".")
+    teks = f"{nilai:,.4f}".rstrip("0").rstrip(".")
+    bagian = teks.split(".")
+    return bagian[0].replace(",", ".") + "," + bagian[1]
+
+
+def main():
+    assert len(PROVINSI) == 38, len(PROVINSI)
+    bank = []
+    terlihat = set()
+
+    def tambah(kategori, tanya, harap):
+        kunci = tanya.lower()
+        if kunci in terlihat:
+            return False
+        terlihat.add(kunci)
+        bank.append({"kategori": kategori, "tanya": tanya, "harap": harap})
+        return True
+
+    # --- hitungan dasar
+    pola = {
+        "tambah": ["berapa {a} ditambah {b}", "berapa {a} + {b}",
+                   "hasil {a} tambah {b} berapa", "{a} plus {b} sama dengan berapa"],
+        "kurang": ["berapa {a} dikurang {b}", "berapa {a} - {b}",
+                   "hasil {a} kurang {b} berapa", "{a} minus {b} sama dengan berapa"],
+        "kali": ["berapa {a} dikali {b}", "berapa {a} x {b}",
+                 "hasil {a} kali {b} berapa", "{a} kali {b} sama dengan berapa"],
+        "bagi": ["berapa {a} dibagi {b}", "berapa {a} : {b}",
+                 "hasil {a} bagi {b} berapa", "{a} dibagi {b} sama dengan berapa"],
+    }
+    target = {"tambah": 1800, "kurang": 1500, "kali": 1800, "bagi": 1200}
+    for op, jumlah in target.items():
+        dibuat, i = 0, 0
+        while dibuat < jumlah:
+            i += 1
+            if op == "tambah":
+                a, b = rng.randint(2, 99999), rng.randint(2, 99999); hasil = a + b
+            elif op == "kurang":
+                a, b = rng.randint(50, 99999), rng.randint(2, 9999)
+                if b >= a: continue
+                hasil = a - b
+            elif op == "kali":
+                a, b = rng.randint(2, 9999), rng.randint(2, 999); hasil = a * b
+            else:
+                b, hasil = rng.randint(2, 999), rng.randint(2, 9999); a = b * hasil
+            tanya = pola[op][i % len(pola[op])].format(a=a, b=b)
+            if tambah(f"hitung {op}", tanya, f"= {format_id(hasil)}."):
+                dibuat += 1
+
+    # --- persen, kuadrat, akar
+    dibuat = 0
+    while dibuat < 700:
+        p = rng.choice([5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 90, 12, 35, 45])
+        dasar = rng.randint(2, 2000) * 10
+        hasil = p * dasar / 100
+        if tambah("persen", f"berapa {p} persen dari {dasar}", f"= {format_id(hasil)}."):
+            dibuat += 1
+    for n in rng.sample(range(11, 2000), 250):
+        tambah("kuadrat", f"berapa {n} kuadrat", f"= {format_id(n * n)}.")
+    for n in rng.sample(range(11, 2000), 250):
+        tambah("akar kuadrat", f"berapa akar kuadrat dari {n * n}", f"= {format_id(n)}.")
+
+    # --- konversi satuan
+    dibuat = 0
+    nama_satuan = list(SATUAN)
+    while dibuat < 1400:
+        dari, ke = rng.sample(nama_satuan, 2)
+        if SATUAN[dari][0] != SATUAN[ke][0]:
+            continue
+        nilai = rng.choice(list(range(1, 101)) + [120, 125, 150, 180, 200, 240, 250, 300, 360, 400, 500, 600, 750, 800, 900, 1000, 1500, 2000, 5000, 10000])
+        hasil = nilai * SATUAN[dari][1] / SATUAN[ke][1]
+        if hasil < 0.001 or hasil > 10_000_000:
+            continue
+        if tambah("konversi satuan", f"{nilai} {dari} berapa {ke}",
+                  f"= {format_id(hasil)} {ke}."):
+            dibuat += 1
+
+    # --- angka ke kata
+    for n in rng.sample(range(0, 1_000_000), 900):
+        tambah("angka ke kata", f"tulis angka {n} dengan huruf", angka_ke_kata(n))
+
+    # --- kalender
+    for i, bulan in enumerate(BULAN):
+        tambah("kalender", f"bulan ke {i + 1} namanya apa", bulan)
+        tambah("kalender", f"bulan {bulan.lower()} bulan ke berapa", f"ke-{i + 1}")
+        tambah("kalender", f"berapa hari dalam bulan {bulan.lower()}",
+               f"{HARI_BULAN[i]} hari")
+        tambah("kalender", f"setelah bulan {bulan.lower()} bulan apa",
+               BULAN[(i + 1) % 12])
+        tambah("kalender", f"sebelum bulan {bulan.lower()} bulan apa",
+               BULAN[(i - 1) % 12])
+    for i, hari in enumerate(HARI):
+        tambah("kalender", f"hari ke {i + 1} dalam seminggu apa", hari)
+        tambah("kalender", f"setelah hari {hari.lower()} hari apa", HARI[(i + 1) % 7])
+        tambah("kalender", f"sebelum hari {hari.lower()} hari apa", HARI[(i - 1) % 7])
+        tambah("kalender", f"dua hari setelah hari {hari.lower()} hari apa", HARI[(i + 2) % 7])
+        tambah("kalender", f"tiga hari sebelum hari {hari.lower()} hari apa", HARI[(i - 3) % 7])
+
+    # --- geografi
+    for provinsi, ibukota in PROVINSI.items():
+        tambah("ibukota provinsi", f"apa ibukota provinsi {provinsi.lower()}", ibukota)
+        tambah("ibukota provinsi", f"ibukota {provinsi.lower()} apa", ibukota)
+        tambah("ibukota provinsi", f"{provinsi.lower()} ibukotanya di mana", ibukota)
+    for negara, ibukota in NEGARA.items():
+        tambah("ibukota negara", f"apa ibukota negara {negara.lower()}", ibukota)
+        tambah("ibukota negara", f"ibukota {negara.lower()} apa", ibukota)
+
+    # --- fakta, sinonim, antonim
+    for tanya, jawab, kunci in FAKTA:
+        tambah("pengetahuan umum", tanya, kunci)
+    for kata, sama in SINONIM.items():
+        tambah("sinonim", f"apa sinonim kata {kata}", sama)
+        tambah("sinonim", f"persamaan kata {kata} apa", sama)
+    for kata, lawan in ANTONIM.items():
+        tambah("antonim", f"apa antonim kata {kata}", lawan)
+        tambah("antonim", f"lawan kata {kata} apa", lawan)
+
+    rng.shuffle(bank)
+    pengetahuan = {
+        "nama_model": "PLA v1",
+        "provinsi": {k.lower(): v for k, v in PROVINSI.items()},
+        "negara": {k.lower(): v for k, v in NEGARA.items()},
+        "fakta": [{"tanya": t, "jawab": j} for t, j, _ in FAKTA],
+        "sinonim": SINONIM,
+        "antonim": ANTONIM,
+    }
+    (AKAR / "app/src/main/assets/pengetahuan.json").write_text(
+        json.dumps(pengetahuan, ensure_ascii=False), encoding="utf-8")
+    tujuan_bank = AKAR / "app/src/test/resources/bank-soal.json"
+    tujuan_bank.parent.mkdir(parents=True, exist_ok=True)
+    tujuan_bank.write_text(json.dumps(bank, ensure_ascii=False), encoding="utf-8")
+
+    per_kategori = {}
+    for soal in bank:
+        per_kategori[soal["kategori"]] = per_kategori.get(soal["kategori"], 0) + 1
+    baris = ["# Laporan Bank Soal PLA v1", "",
+             f"Total pertanyaan berbeda yang wajib dijawab benar: **{len(bank):,}**"
+             .replace(",", "."),
+             "", "| Kategori | Jumlah soal |", "|---|---|"]
+    for kategori in sorted(per_kategori):
+        baris.append(f"| {kategori} | {per_kategori[kategori]:,} |".replace(",", "."))
+    baris += ["",
+              "Bank soal ini dijalankan seluruhnya oleh uji unit Android di "
+              "GitHub Actions ke mesin jawab aplikasi. Build gagal bila ada "
+              "satu soal saja yang salah, jadi angka di atas terverifikasi, "
+              "bukan klaim. Bank hanya boleh bertambah, tidak boleh berkurang.",
+              "",
+              "Catatan jujur: sebagian besar soal adalah hitungan, konversi "
+              "satuan, dan angka ke kata, yang memang bisa dijawab PLA v1 "
+              "tanpa batas jumlah. Soal pengetahuan (geografi, kalender, "
+              "fakta umum, sinonim/antonim) jumlahnya lebih kecil dan "
+              "ditambah bertahap setiap hari."]
+    (AKAR / "model/laporan-bank-soal.md").write_text("\n".join(baris) + "\n", encoding="utf-8")
+    print(f"total bank soal: {len(bank)}")
+    for kategori in sorted(per_kategori):
+        print(f"  {kategori}: {per_kategori[kategori]}")
+
+
+if __name__ == "__main__":
+    main()

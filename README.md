@@ -1,4 +1,4 @@
-# PLA AI Mandiri
+# PLA AI Mandiri — Model PLA v1
 
 AI mungil buatan sendiri milik Lutfi Anwar, dilatih **dari nol** untuk tugas
 sempit yang berguna: memahami perintah dan percakapan sederhana Bahasa
@@ -38,3 +38,20 @@ python3 model/latih_model.py
   (lihat `SIGNING-BERSAMA.md`), sidik sertifikat diverifikasi di workflow.
 - Status: **uji coba dulu oleh Lutfi**. Belum didaftarkan ke katalog
   PLA Store sebelum hasil uji coba dinyatakan bagus.
+
+## Kemampuan menjawab pertanyaan (PLA v1)
+
+Selain memahami perintah, PLA v1 menjawab pertanyaan lewat mesin jawab
+di ponsel: hitungan, persen, kuadrat/akar, konversi satuan, angka ke
+kata, kalender, ibukota 38 provinsi dan negara-negara, fakta umum,
+sinonim, dan antonim. Kemampuannya diukur dengan bank soal
+`app/src/test/resources/bank-soal.json` yang dibuat
+`model/buat_bank_soal.py` dari data kurasi sendiri; uji unit Android
+menjalankan seluruh bank soal itu dan build gagal bila ada satu soal
+saja yang salah. Rincian jumlah per kategori ada di
+`model/laporan-bank-soal.md`.
+
+Aturan pertumbuhan dari Lutfi (15 Desember 2026): kemampuan naik
+10.000 pertanyaan terverifikasi setiap hari, tidak boleh turun, sampai
+jutaan, baru membuat model baru. Bank soal karena itu hanya boleh
+bertambah; kategori lama tidak dihapus.

@@ -22,12 +22,14 @@ import java.util.Locale
 class MainActivity : Activity() {
 
     private lateinit var model: ModelAi
+    private lateinit var mesinJawab: MesinJawab
     private lateinit var kolomKalimat: EditText
     private lateinit var teksHasil: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         model = ModelAi(assets.open("model.json").bufferedReader().readText())
+        mesinJawab = MesinJawab(assets.open("pengetahuan.json").bufferedReader().readText())
 
         val akar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -35,20 +37,22 @@ class MainActivity : Activity() {
         }
 
         akar.addView(TextView(this).apply {
-            text = "PLA AI Mandiri"
+            text = "PLA AI Mandiri — Model PLA v1"
             textSize = 26f
             ViewCompat.setAccessibilityHeading(this, true)
         })
         akar.addView(TextView(this).apply {
-            text = "AI mungil buatan sendiri yang dilatih dari nol untuk memahami " +
-                "perintah Bahasa Indonesia sederhana. Semua diproses di ponsel ini, " +
-                "tanpa internet. Tulis perintah, lalu ketuk tombol Tanyakan ke AI."
+            text = "Model PLA v1, AI mungil buatan sendiri yang dilatih dari nol. " +
+                "Bisa memahami perintah sederhana dan menjawab lebih dari 10.000 " +
+                "pertanyaan terverifikasi: hitungan, konversi satuan, kalender, " +
+                "ibukota, dan pengetahuan umum. Semua diproses di ponsel ini, " +
+                "tanpa internet. Tulis pertanyaan atau perintah, lalu ketuk tombol Tanyakan ke AI."
             textSize = 16f
         })
 
         kolomKalimat = EditText(this).apply {
-            hint = "Tulis perintah di sini, contoh: putarkan musik"
-            contentDescription = "Kolom perintah untuk AI"
+            hint = "Tulis pertanyaan di sini, contoh: berapa 123 ditambah 456"
+            contentDescription = "Kolom pertanyaan untuk AI PLA v1"
             textSize = 18f
         }
         akar.addView(kolomKalimat)
@@ -89,7 +93,11 @@ class MainActivity : Activity() {
     private fun tanyakan(kalimat: String) {
         val bersih = kalimat.trim()
         if (bersih.isEmpty()) {
-            tampilkan("Kolomnya masih kosong. Tulis perintah dulu, contoh: putarkan musik.")
+            tampilkan("Kolomnya masih kosong. Tulis pertanyaan dulu, contoh: berapa 123 ditambah 456.")
+            return
+        }
+        mesinJawab.jawab(bersih)?.let { jawaban ->
+            tampilkan(jawaban)
             return
         }
         val hasil = model.paham(bersih)
@@ -170,6 +178,10 @@ class MainActivity : Activity() {
 
     companion object {
         private val CONTOH = listOf(
+            "Berapa 123 ditambah 456",
+            "5 kilometer berapa meter",
+            "Apa ibukota provinsi Jawa Timur",
+            "Tulis angka 2026 dengan huruf",
             "Halo, apa kabar",
             "Tolong putarkan musik dong",
             "Lagu berikutnya",

@@ -271,7 +271,7 @@ def main():
     print(f"akurasi uji: {benar}/{len(UJI)} = {akurasi:.1%}")
 
     model = {
-        "nama": "PLA AI Mandiri",
+        "nama": "PLA v1",
         "versi_model": 1,
         "keterangan": "Model mungil dilatih dari nol untuk memahami perintah Bahasa Indonesia sederhana.",
         "maksud": maksud_list,
@@ -286,7 +286,7 @@ def main():
         json.dump(model, f, ensure_ascii=False)
 
     with open("model/laporan-uji.md", "w", encoding="utf-8") as f:
-        f.write("# Laporan Uji PLA AI Mandiri (model versi 1)\n\n")
+        f.write("# Laporan Uji Model PLA v1\n\n")
         f.write(f"- Data latih: {len(data)} kalimat hasil kurasi sendiri "
                 f"({sum(len(v) for v in DATA.values())} kalimat dasar x variasi awalan/akhiran)\n")
         f.write(f"- Kosakata: {V} kata; maksud yang dikenali: {C}\n")

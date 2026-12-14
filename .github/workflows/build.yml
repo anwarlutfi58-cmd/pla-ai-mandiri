@@ -14,11 +14,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Latih ulang model dari nol dan periksa akurasinya
+      - name: Latih ulang model PLA v1 dari nol dan buat bank soal terverifikasi
         run: |
           python3 -m pip install --quiet numpy
           python3 model/latih_model.py
           grep -E "Akurasi|Ukuran model|Kosakata" model/laporan-uji.md
+          python3 model/buat_bank_soal.py
+          grep -E "Total pertanyaan" model/laporan-bank-soal.md
 
       - uses: actions/setup-java@v4
         with:
