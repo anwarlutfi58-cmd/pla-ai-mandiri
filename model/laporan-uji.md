@@ -1,9 +1,9 @@
 # Laporan Uji Model PLA v1
 
-- Data latih: 3700 kalimat hasil kurasi sendiri (185 kalimat dasar x variasi awalan/akhiran)
-- Kosakata: 246 kata; maksud yang dikenali: 21
-- Ukuran model: 11349 parameter (embedding 32 dimensi, lapisan tersembunyi 64)
-- Akurasi pada 30 kalimat uji yang tidak dipakai saat pelatihan: **30/30 = 100.0%**
+- Data latih: 3920 kalimat hasil kurasi sendiri (196 kalimat dasar x variasi awalan/akhiran)
+- Kosakata: 252 kata; maksud yang dikenali: 22
+- Ukuran model: 11606 parameter (embedding 32 dimensi, lapisan tersembunyi 64)
+- Akurasi pada 32 kalimat uji yang tidak dipakai saat pelatihan: **32/32 = 100.0%**
 
 | Kalimat uji | Seharusnya | Hasil model | Keyakinan | Status |
 |---|---|---|---|---|
@@ -12,7 +12,7 @@
 | kamu bisa bantu apa saja | bantuan | bantuan | 1.00 | benar |
 | tolong putarkan musik dong | putar_musik | putar_musik | 1.00 | benar |
 | jeda lagunya dulu ya | jeda_musik | jeda_musik | 1.00 | benar |
-| stop saja musiknya | berhenti_musik | berhenti_musik | 1.00 | benar |
+| stop saja musiknya | berhenti_musik | berhenti_musik | 0.99 | benar |
 | ganti ke lagu berikutnya | lagu_berikutnya | lagu_berikutnya | 1.00 | benar |
 | balik ke lagu sebelumnya | lagu_sebelumnya | lagu_sebelumnya | 1.00 | benar |
 | carikan lagu kesukaan saya | cari_lagu | cari_lagu | 1.00 | benar |
@@ -37,5 +37,7 @@
 | update ke versi terbaru | perbarui_aplikasi | perbarui_aplikasi | 1.00 | benar |
 | besarkan volume suaranya | volume_naik | volume_naik | 1.00 | benar |
 | kecilkan volume suaranya | volume_turun | volume_turun | 1.00 | benar |
+| tolong cari di internet tentang sejarah lamongan | cari_internet | cari_internet | 1.00 | benar |
+| browsing harga beras hari ini dong | cari_internet | cari_internet | 1.00 | benar |
 
-Catatan jujur: ini model tugas sempit (memahami perintah sederhana), bukan chatbot umum. Kalimat di luar 21 maksud di atas akan dijawab "belum paham" bila keyakinannya rendah.
+Catatan jujur: ini model tugas sempit (memahami perintah sederhana), bukan chatbot umum. Kalimat di luar 22 maksud di atas akan dijawab "belum paham" bila keyakinannya rendah.

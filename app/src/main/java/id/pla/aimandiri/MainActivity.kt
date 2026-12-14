@@ -142,6 +142,7 @@ class MainActivity : Activity() {
         "tanya_tanggal" -> "bertanya tanggal"
         "info_harga_pijat" -> "bertanya harga pijat"
         "pesan_pijat" -> "memesan pijat"
+        "cari_internet" -> "mencari di internet"
         else -> maksud
     }
 
@@ -173,6 +174,10 @@ class MainActivity : Activity() {
             "1 jam 30 menit Rp90.000, 2 jam Rp120.000. Pijat perut tambahan Rp15.000 sampai Rp30.000."
         "pesan_pijat" -> "Siap, untuk memesan pijat silakan hubungi WhatsApp Pijat Lutfi Anwar " +
             "supaya jadwal dan transportasinya diatur."
+        "cari_internet" -> "Perintah browsing saya pahami. Tahap browsing PLA v1 sedang " +
+            "disiapkan: nanti saya mencari di internet atas perintah Anda lalu merangkum " +
+            "jawabannya dalam Bahasa Indonesia. Saat ini saya belum tersambung ke internet " +
+            "dan belum memakai izin apa pun, jadi pencarian belum dijalankan."
         else -> ""
     }
 
@@ -192,6 +197,7 @@ class MainActivity : Activity() {
             "Jam berapa sekarang",
             "Berapa harga pijat satu jam",
             "Saya mau pesan pijat besok",
+            "Cari di internet tentang sejarah Lamongan",
             "Kamu bisa apa saja",
             "Terima kasih banyak",
         )

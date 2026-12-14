@@ -61,3 +61,13 @@ kelompok supaya tidak panjang, enak dirawat, dan bisa menampung ribuan
 sampai jutaan; hitungan kemampuan dalam ribuan. Rancangan lengkapnya di
 `model/RANCANGAN-PENGELOMPOKAN-BAHASA.md`. Tembus 50 juta pertanyaan
 terverifikasi adalah titik membuat model baru.
+
+## Tujuan bertahap: browsing atas perintah pengguna
+
+Sesudah kemampuan menjawab ribuan pertanyaan, PLA v1 diarahkan bisa
+browsing di internet atas perintah pengguna: memahami perintah,
+mencari, lalu merangkum jawaban Bahasa Indonesia yang ramah TalkBack,
+dengan izin internet yang jelas dan aman. Tahap awalnya sudah dimulai:
+model mengenali maksud `cari_internet` dan menjawab jujur bahwa
+browsing belum tersambung. Rancangan tahapannya ada di
+`model/RANCANGAN-BROWSING.md`.

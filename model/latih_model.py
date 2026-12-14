@@ -119,6 +119,12 @@ DATA = {
         "jadwalkan pijat", "saya ingin dipijat", "daftar pijat",
         "reservasi pijat",
     ],
+    "cari_internet": [
+        "cari di internet", "browsing di internet", "carikan di internet tentang",
+        "cari informasi di internet", "tolong browsing", "lihat di internet",
+        "cari berita di internet", "googling tentang", "cari di web tentang",
+        "browsing harga beras hari ini", "cari di internet sejarah lamongan",
+    ],
     "lainnya": [
         "cuaca hari ini bagaimana", "apakah besok hujan", "buatkan puisi tentang bulan",
         "ceritakan dongeng sebelum tidur", "nyalakan senter", "matikan senter",
@@ -170,6 +176,8 @@ UJI = [
     ("update ke versi terbaru", "perbarui_aplikasi"),
     ("besarkan volume suaranya", "volume_naik"),
     ("kecilkan volume suaranya", "volume_turun"),
+    ("tolong cari di internet tentang sejarah lamongan", "cari_internet"),
+    ("browsing harga beras hari ini dong", "cari_internet"),
 ]
 
 
