@@ -45,7 +45,7 @@ Selain memahami perintah, PLA v1 menjawab pertanyaan lewat mesin jawab
 di ponsel: hitungan, persen, kuadrat/akar, konversi satuan, angka ke
 kata, kalender, ibukota 38 provinsi dan negara-negara, fakta umum,
 sinonim, dan antonim. Kemampuannya diukur dengan bank soal
-`app/src/test/resources/bank-soal.json` yang dibuat
+`app/src/test/resources/bank-soal/` (terkelompok per kelompok bahasa + manifest) yang dibuat
 `model/buat_bank_soal.py` dari data kurasi sendiri; uji unit Android
 menjalankan seluruh bank soal itu dan build gagal bila ada satu soal
 saja yang salah. Rincian jumlah per kategori ada di
@@ -55,3 +55,9 @@ Aturan pertumbuhan dari Lutfi (15 Desember 2026): kemampuan naik
 10.000 pertanyaan terverifikasi setiap hari, tidak boleh turun, sampai
 jutaan, baru membuat model baru. Bank soal karena itu hanya boleh
 bertambah; kategori lama tidak dihapus.
+
+Pengelompokan bahasa mengikuti rancangan Lutfi: kemampuan dipecah per
+kelompok supaya tidak panjang, enak dirawat, dan bisa menampung ribuan
+sampai jutaan; hitungan kemampuan dalam ribuan. Rancangan lengkapnya di
+`model/RANCANGAN-PENGELOMPOKAN-BAHASA.md`. Tembus 50 juta pertanyaan
+terverifikasi adalah titik membuat model baru.

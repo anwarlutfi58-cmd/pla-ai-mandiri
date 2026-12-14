@@ -9,9 +9,10 @@ dihitung dan diverifikasi program. Tidak ada data unduhan berlisensi kabur.
 
 Hasil:
 - app/src/main/assets/pengetahuan.json  (dipakai aplikasi saat menjawab)
-- app/src/test/resources/bank-soal.json (bank soal; uji unit Android
-  menjalankan SEMUA soal ini ke mesin jawab aplikasi dan gagal bila ada
-  satu saja yang salah — jadi angka kemampuan tidak bisa dikarang)
+- app/src/test/resources/bank-soal/ (bank soal TERKELOMPOK per kelompok
+  bahasa + manifest.json; uji unit Android menjalankan SEMUA soal dari
+  semua kelompok ke mesin jawab aplikasi dan gagal bila ada satu saja
+  yang salah — jadi angka kemampuan tidak bisa dikarang)
 - model/laporan-bank-soal.md            (rincian jumlah per kategori)
 
 Aturan naik: bank soal hanya boleh bertambah. Kategori baru ditambahkan
@@ -239,6 +240,22 @@ def format_id(nilai: float) -> str:
     return bagian[0].replace(",", ".") + "," + bagian[1]
 
 
+# Pengelompokan bahasa (rancangan Lutfi): kemampuan dipecah per kelompok
+# supaya tidak jadi satu berkas panjang, enak dirawat, dan bisa menampung
+# ribuan sampai jutaan soal. Setiap kelompok punya berkas bank soal sendiri
+# dan dihitung dalam ribuan di manifest.
+KELOMPOK = {
+    "hitungan": ["hitung tambah", "hitung kurang", "hitung kali", "hitung bagi",
+                 "persen", "kuadrat", "akar kuadrat"],
+    "satuan-dan-angka": ["konversi satuan", "angka ke kata"],
+    "geografi": ["ibukota provinsi", "ibukota negara"],
+    "kalender-dan-waktu": ["kalender"],
+    "bahasa": ["sinonim", "antonim"],
+    "pengetahuan": ["pengetahuan umum"],
+}
+KATEGORI_KE_KELOMPOK = {k: g for g, daftar in KELOMPOK.items() for k in daftar}
+
+
 def main():
     assert len(PROVINSI) == 38, len(PROVINSI)
     bank = []
@@ -361,9 +378,31 @@ def main():
     }
     (AKAR / "app/src/main/assets/pengetahuan.json").write_text(
         json.dumps(pengetahuan, ensure_ascii=False), encoding="utf-8")
-    tujuan_bank = AKAR / "app/src/test/resources/bank-soal.json"
-    tujuan_bank.parent.mkdir(parents=True, exist_ok=True)
-    tujuan_bank.write_text(json.dumps(bank, ensure_ascii=False), encoding="utf-8")
+    # Bank soal ditulis terkelompok: satu berkas per kelompok bahasa,
+    # plus manifest berisi total dan jumlah per kelompok (hitungan ribuan).
+    folder_bank = AKAR / "app/src/test/resources/bank-soal"
+    folder_bank.mkdir(parents=True, exist_ok=True)
+    for lama in folder_bank.glob("*.json"):
+        lama.unlink()
+    per_kelompok = {}
+    for soal in bank:
+        kelompok = KATEGORI_KE_KELOMPOK[soal["kategori"]]
+        per_kelompok.setdefault(kelompok, []).append(soal)
+    manifest = {"nama_model": "PLA v1", "total": len(bank),
+                "total_ribuan": round(len(bank) / 1000, 3), "kelompok": {}}
+    for kelompok in sorted(per_kelompok):
+        soal_kelompok = per_kelompok[kelompok]
+        nama_berkas = f"{kelompok}.json"
+        (folder_bank / nama_berkas).write_text(
+            json.dumps(soal_kelompok, ensure_ascii=False), encoding="utf-8")
+        manifest["kelompok"][kelompok] = {
+            "berkas": nama_berkas, "jumlah": len(soal_kelompok),
+            "jumlah_ribuan": round(len(soal_kelompok) / 1000, 3)}
+    (folder_bank / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
+    berkas_lama = AKAR / "app/src/test/resources/bank-soal.json"
+    if berkas_lama.exists():
+        berkas_lama.unlink()
 
     per_kategori = {}
     for soal in bank:
@@ -374,6 +413,12 @@ def main():
              "", "| Kategori | Jumlah soal |", "|---|---|"]
     for kategori in sorted(per_kategori):
         baris.append(f"| {kategori} | {per_kategori[kategori]:,} |".replace(",", "."))
+    baris += ["", "## Per kelompok bahasa", "",
+              "| Kelompok | Jumlah soal | Dalam ribuan |", "|---|---|---|"]
+    for kelompok in sorted(per_kelompok):
+        jumlah = len(per_kelompok[kelompok])
+        baris.append(f"| {kelompok} | {jumlah:,} | {jumlah / 1000:.3f} ribu |"
+                     .replace(",", "."))
     baris += ["",
               "Bank soal ini dijalankan seluruhnya oleh uji unit Android di "
               "GitHub Actions ke mesin jawab aplikasi. Build gagal bila ada "

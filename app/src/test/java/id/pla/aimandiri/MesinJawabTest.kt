@@ -1,6 +1,8 @@
 package id.pla.aimandiri
 
 import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
@@ -16,39 +18,54 @@ class MesinJawabTest {
         return MesinJawab(berkas.readText())
     }
 
+    private fun bacaSumber(nama: String): String =
+        javaClass.classLoader?.getResourceAsStream(nama)
+            ?.bufferedReader()?.readText()
+            ?: fail("$nama tidak ditemukan").let { "" }
+
     /**
-     * Seluruh bank soal PLA v1 dijalankan ke mesin jawab aplikasi.
-     * Satu soal saja salah, build gagal. Inilah bukti angka kemampuan.
+     * Seluruh bank soal PLA v1 yang TERKELOMPOK per kelompok bahasa
+     * dijalankan ke mesin jawab aplikasi. Satu soal saja salah, build
+     * gagal. Inilah bukti angka kemampuan dalam ribuan.
      */
     @Test
-    fun seluruhBankSoalDijawabBenar() {
-        val teks = javaClass.classLoader
-            ?.getResourceAsStream("bank-soal.json")
-            ?.bufferedReader()?.readText()
-            ?: fail("bank-soal.json tidak ditemukan")
-        val bank = JSONArray(teks as String)
-        assertTrue("Bank soal harus minimal 10.000", bank.length() >= 10_000)
+    fun seluruhBankSoalTerkelompokDijawabBenar() {
+        val manifest = JSONObject(bacaSumber("bank-soal/manifest.json"))
+        val total = manifest.getInt("total")
+        assertTrue("Bank soal harus minimal 10 ribu", total >= 10_000)
+        val kelompok = manifest.getJSONObject("kelompok")
         val mesin = mesin()
         val gagal = mutableListOf<String>()
-        for (i in 0 until bank.length()) {
-            val soal = bank.getJSONObject(i)
-            val jawaban = mesin.jawab(soal.getString("tanya"))
-            val harap = soal.getString("harap")
-            if (jawaban == null || !jawaban.contains(harap)) {
-                gagal += "${soal.getString("tanya")} -> $jawaban (harap memuat: $harap)"
-                if (gagal.size >= 20) break
+        var diuji = 0
+        for (nama in kelompok.keys()) {
+            val info = kelompok.getJSONObject(nama)
+            val bank = JSONArray(bacaSumber("bank-soal/" + info.getString("berkas")))
+            assertEquals(
+                "Jumlah kelompok $nama tidak cocok manifest",
+                info.getInt("jumlah"), bank.length()
+            )
+            for (i in 0 until bank.length()) {
+                val soal = bank.getJSONObject(i)
+                val jawaban = mesin.jawab(soal.getString("tanya"))
+                val harap = soal.getString("harap")
+                diuji++
+                if (jawaban == null || !jawaban.contains(harap)) {
+                    gagal += "[$nama] ${soal.getString("tanya")} -> $jawaban (harap: $harap)"
+                    if (gagal.size >= 20) break
+                }
             }
+            if (gagal.isNotEmpty()) break
         }
+        assertEquals("Total soal diuji harus sama dengan manifest", total, diuji)
         if (gagal.isNotEmpty()) {
             fail("${gagal.size} soal gagal, contoh:\n" + gagal.joinToString("\n"))
         }
-        println("PLA v1 menjawab benar ${bank.length()} soal bank terverifikasi.")
+        println("PLA v1 menjawab benar $total soal bank terverifikasi dari ${kelompok.length()} kelompok bahasa.")
     }
 
     @Test
     fun pertanyaanDiLuarKemampuanTidakDitebak() {
         val mesin = mesin()
-        // Boleh null (belum bisa), yang penting tidak mengarang jawaban pasti.
         val jawaban = mesin.jawab("siapa yang akan menang pertandingan besok")
         assertTrue(jawaban == null)
     }

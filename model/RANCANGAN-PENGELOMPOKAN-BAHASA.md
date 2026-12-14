@@ -1,0 +1,53 @@
+# Rancangan Pengelompokan Bahasa PLA v1
+
+Izin dan rancangan Lutfi (15 Desember 2026): model ditingkatkan terus
+dengan hitungan kemampuan dalam ribuan — mulai 10 ribu pertanyaan, naik
+10 ribu per hari, tidak boleh turun, sampai jutaan baru model baru.
+Kalau sudah tembus 50 juta, bahasanya dibuat terkelompok supaya tidak
+panjang, enak dipakai, dan bisa menampung ribuan.
+
+## Prinsip
+
+1. **Terkelompok sejak awal.** Kemampuan tidak ditumpuk dalam satu berkas
+   panjang. Setiap kelompok bahasa berdiri sendiri: data pengetahuan,
+   bank soal, dan hitungannya sendiri. Fondasinya dipasang sekarang,
+   bukan menunggu 50 juta, supaya tidak bongkar ulang di tengah jalan.
+2. **Hitungan dalam ribuan.** Kemampuan dilaporkan dalam ribuan
+   (10 ribu, 20 ribu, dan seterusnya), bukan puluhan atau ratusan.
+   Manifest bank soal menyimpan total dan jumlah per kelompok dalam
+   satuan ribu.
+3. **Naik tidak boleh turun.** Kelompok dan kategori lama tidak dihapus.
+   Kenaikan harian minimal 10 ribu pertanyaan terverifikasi baru.
+4. **Tembus 50 juta = model baru.** PLA v1 ditingkatkan sampai 50 juta
+   pertanyaan terverifikasi. Di titik itu model baru dibuat dengan
+   bahasa yang sudah terkelompok penuh.
+
+## Kelompok bahasa saat ini
+
+- `hitungan` — tambah, kurang, kali, bagi, persen, kuadrat, akar kuadrat.
+- `satuan-dan-angka` — konversi satuan dan angka ke kata.
+- `geografi` — ibukota provinsi dan negara.
+- `kalender-dan-waktu` — bulan, hari, dan urutannya.
+- `bahasa` — sinonim dan antonim.
+- `pengetahuan` — fakta umum dan info Pijat Lutfi Anwar.
+
+Kelompok baru ditambahkan sebagai berkas sendiri, contoh berikutnya:
+pecahan, geometri, bilangan romawi, suhu, belanja dan mata uang,
+perbandingan, pola bilangan, data digital, dan pengetahuan tambahan.
+
+## Cara menampung jutaan sampai 50 juta
+
+- Bank soal disimpan per kelompok (`app/src/test/resources/bank-soal/`
+  berisi satu berkas per kelompok plus `manifest.json`), bukan satu
+  berkas raksasa. Uji unit membaca manifest lalu menjalankan semua
+  kelompok; kelompok bisa diuji sejajar supaya CI tetap cepat.
+- Pengetahuan aplikasi dipecah per kelompok yang sama dan dimuat
+  seperlunya (kelompok yang ditanyakan saja), supaya aplikasi tetap
+  ringan walau pengetahuan membesar.
+- Soal hitungan dan konversi tidak perlu disimpan satu per satu di
+  aplikasi: mesin jawab menghitungnya langsung, jadi kelompok hitungan
+  bisa menampung jutaan kombinasi tanpa membengkakkan APK. Yang
+  disimpan adalah bank soal ujinya, terkelompok dan terkompresi bila
+  sudah besar.
+- Indeks kata kunci memetakan pertanyaan ke kelompoknya, jadi menambah
+  kelompok baru tidak memperlambat kelompok lama.

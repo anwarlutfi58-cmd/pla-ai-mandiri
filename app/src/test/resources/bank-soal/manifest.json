@@ -1,0 +1,37 @@
+{
+ "nama_model": "PLA v1",
+ "total": 10452,
+ "total_ribuan": 10.452,
+ "kelompok": {
+  "bahasa": {
+   "berkas": "bahasa.json",
+   "jumlah": 242,
+   "jumlah_ribuan": 0.242
+  },
+  "geografi": {
+   "berkas": "geografi.json",
+   "jumlah": 238,
+   "jumlah_ribuan": 0.238
+  },
+  "hitungan": {
+   "berkas": "hitungan.json",
+   "jumlah": 7500,
+   "jumlah_ribuan": 7.5
+  },
+  "kalender-dan-waktu": {
+   "berkas": "kalender-dan-waktu.json",
+   "jumlah": 95,
+   "jumlah_ribuan": 0.095
+  },
+  "pengetahuan": {
+   "berkas": "pengetahuan.json",
+   "jumlah": 77,
+   "jumlah_ribuan": 0.077
+  },
+  "satuan-dan-angka": {
+   "berkas": "satuan-dan-angka.json",
+   "jumlah": 2300,
+   "jumlah_ribuan": 2.3
+  }
+ }
+}
