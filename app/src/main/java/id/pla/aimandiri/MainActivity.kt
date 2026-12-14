@@ -174,10 +174,10 @@ class MainActivity : Activity() {
             "1 jam 30 menit Rp90.000, 2 jam Rp120.000. Pijat perut tambahan Rp15.000 sampai Rp30.000."
         "pesan_pijat" -> "Siap, untuk memesan pijat silakan hubungi WhatsApp Pijat Lutfi Anwar " +
             "supaya jadwal dan transportasinya diatur."
-        "cari_internet" -> "Perintah browsing saya pahami. Tahap browsing PLA v1 sedang " +
-            "disiapkan: nanti saya mencari di internet atas perintah Anda lalu merangkum " +
-            "jawabannya dalam Bahasa Indonesia. Saat ini saya belum tersambung ke internet " +
-            "dan belum memakai izin apa pun, jadi pencarian belum dijalankan."
+        "cari_internet" -> "Perintah browsing saya pahami. Browsing adalah tugas model " +
+            "kedua nanti: mencari di internet atas perintah Anda lalu merangkum jawabannya " +
+            "dalam Bahasa Indonesia. Saya PLA v1, tugas saya menjawab pertanyaan ribuan " +
+            "di ponsel tanpa internet, jadi pencarian belum dijalankan."
         else -> ""
     }
 

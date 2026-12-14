@@ -1,19 +1,21 @@
-# Rancangan Browsing PLA v1 atas Perintah Pengguna
+# Rancangan Browsing Model Kedua atas Perintah Pengguna
 
 Izin Lutfi (15 Desember 2026): pelajari kecerdasan buatan dengan
 sungguh-sungguh hingga mandiri sampai bisa browsing di internet dengan
-perintah pengguna. Browsing adalah tujuan bertahap sesudah kemampuan
-menjawab pertanyaan ribuan yang sedang dibangun.
+perintah pengguna. Browsing adalah tugas MODEL KEDUA, bukan PLA v1 (rancangan Lutfi
+15 Desember 2026; lihat model/PETA-JALAN.md). PLA v1 dituntaskan dulu
+menjawab pertanyaan ribuan sampai 50 juta. Dokumen ini rancangan
+persiapan model kedua, dipelajari dari sekarang supaya siap.
 
 ## Tahapan
 
-### Tahap 1 — Menjawab ribuan pertanyaan di ponsel (sedang berjalan)
-PLA v1 memahami perintah dan menjawab pertanyaan terverifikasi tanpa
-internet dan tanpa izin apa pun. Naik 10 ribu pertanyaan per hari,
-terkelompok per kelompok bahasa.
+### Tahap 1 — PLA v1 dituntaskan dulu (sedang berjalan)
+PLA v1 menjawab pertanyaan terverifikasi tanpa internet dan tanpa izin
+apa pun, naik 10 ribu per hari terkelompok per kelompok bahasa, sampai
+50 juta. Sesudah itu model kedua dibuat.
 
-### Tahap 2 — Memahami perintah browsing (dimulai sekarang)
-PLA v1 dilatih mengenali maksud `cari_internet`, misalnya "cari di
+### Tahap 2 — Memahami perintah browsing (persiapan di PLA v1)
+PLA v1 sudah dilatih mengenali maksud `cari_internet`, misalnya "cari di
 internet tentang sejarah Lamongan" atau "browsing harga beras hari ini".
 Pada tahap ini aplikasi menjawab jujur bahwa browsing belum tersambung,
 sambil mencatat topik yang diminta pengguna. Belum ada izin internet.
@@ -61,7 +63,6 @@ untuk perintah berbahaya. Build gagal bila ada uji yang salah, sama
 seperti bank soal pertanyaan.
 
 ## Urutan terhadap model berikutnya
-PLA v1: menjawab ribuan pertanyaan dan memahami perintah, lalu
-browsing atas perintah pengguna. Sesudah 50 juta pertanyaan
-terverifikasi dan bahasa terkelompok penuh, model baru dibuat;
-kemampuan bertindak sebagai agen adalah tahap sesudahnya.
+PLA v1 menjawab pertanyaan ribuan sampai 50 juta dengan bahasa
+terkelompok. Model kedua browsing atas perintah pengguna. Model
+ketiga menjadi agen yang bisa bertindak. Lihat model/PETA-JALAN.md.
