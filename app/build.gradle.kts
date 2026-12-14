@@ -48,4 +48,6 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     testImplementation("junit:junit:4.13.2")
+    // org.json bawaan Android hanya stub di uji unit; pakai implementasi asli.
+    testImplementation("org.json:json:20240303")
 }
