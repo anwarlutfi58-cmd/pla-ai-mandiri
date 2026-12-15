@@ -544,15 +544,16 @@ class MainActivity : Activity() {
     // ---------- Pemilih model ----------
 
     /**
-     * Daftar pilihan model vertikal, seperti pemilih model Gemini:
-     * model yang tersedia bisa dipilih, model berikutnya masuk daftar
-     * yang sama. Sekarang baru PLA v1 yang tersedia.
+     * Daftar pilihan model vertikal, seperti pemilih model Gemini.
+     * Isinya hanya model yang benar-benar sudah ada; model berikutnya
+     * tidak dimunculkan dulu, nanti otomatis masuk daftar ini kalau
+     * sudah dibuat. Sekarang baru PLA v1.
      */
     private fun isiModel(akar: LinearLayout) {
         kepala(
             akar,
             "Model kecerdasan buatan",
-            "Pilih model yang dipakai. Model baru nanti masuk daftar ini."
+            "Pilih model yang dipakai."
         )
         val terpilih = prefs.getString(KUNCI_MODEL, "pla_v1")
         akar.addView(barisPilihan(
@@ -563,21 +564,6 @@ class MainActivity : Activity() {
             prefs.edit().putString(KUNCI_MODEL, "pla_v1").apply()
             tampilkan(Layar.MODEL)
         })
-        akar.addView(barisPilihan(
-            "Model kedua (belum tersedia)",
-            "Browsing internet atas perintah pengguna. Dibuat sesudah " +
-                "PLA v1 tembus 50 juta pertanyaan."
-        ) { })
-        akar.addView(barisPilihan(
-            "Model ketiga (belum tersedia)",
-            "Agen yang bisa bertindak atas perintah dan persetujuan " +
-                "pengguna. Dibuat sesudah model kedua."
-        ) { })
-        akar.addView(barisPilihan(
-            "Pembuat gambar (belum tersedia)",
-            "Membuat gambar dari teks dengan hasil yang bagus. " +
-                "Dibuat sesudah model ketiga."
-        ) { })
     }
 
     // ---------- Pengaturan ----------
