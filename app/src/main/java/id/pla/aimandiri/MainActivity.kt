@@ -28,7 +28,9 @@ import java.util.Locale
  * layar Ngobrol dengan kolom pertanyaan dan jawaban yang terpisah,
  * Percakapan Tersimpan, Pengaturan, Tentang, dan Kebijakan.
  * Aturan tampilan PLA: tidak ada tulisan/label dobel, label TalkBack
- * terbaca satu kali, daftar pilihan vertikal satu per baris.
+ * terbaca satu kali, daftar pilihan vertikal satu per baris, tiap menu
+ * layar sendiri, dan tanpa tombol Kembali buatan sendiri di layar
+ * (cukup tombol kembali bawaan HP).
  */
 class MainActivity : Activity() {
 
@@ -85,22 +87,6 @@ class MainActivity : Activity() {
     }
 
     private fun kepala(akar: LinearLayout, judul: String, keterangan: String? = null) {
-        if (layar != Layar.BERANDA) {
-            akar.addView(Button(this).apply {
-                text = "Kembali"
-                isAllCaps = false
-                textSize = 16f
-                setTextColor(WARNA_UTAMA)
-                background = latarKartu(Color.WHITE, WARNA_GARIS)
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(16) }
-                setPadding(dp(18), dp(8), dp(18), dp(8))
-                setOnClickListener {
-                    tampilkan(if (layar == Layar.DETAIL) Layar.TERSIMPAN else Layar.BERANDA)
-                }
-            })
-        }
         akar.addView(TextView(this).apply {
             text = judul
             textSize = 28f

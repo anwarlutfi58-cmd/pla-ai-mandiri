@@ -42,7 +42,8 @@ adb shell input swipe 540 700 540 1600 300
 sleep 2
 adb exec-out screencap -p > tangkapan/03-jawaban.png
 ketuk_teks "Simpan percakapan"
-ketuk_teks "Kembali"
+adb shell input keyevent 4
+sleep 2
 ketuk_teks "Percakapan tersimpan"
 adb exec-out screencap -p > tangkapan/04-tersimpan.png
 ls -l tangkapan
