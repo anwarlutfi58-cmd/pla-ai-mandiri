@@ -517,18 +517,33 @@ class MainActivity : Activity() {
         kolomPertanyaan?.setText("")
         tambahPesan(true, bersih)
         pertanyaanTerakhir = bersih
-        val jawaban = if (judulMenungguInternet != null) {
-            val judul = judulMenungguInternet!!
-            judulMenungguInternet = null
-            val k = bersih.lowercase()
-            if (k.startsWith("ya") || k.contains("setuju") || k.contains("boleh") ||
-                k.contains("internet")
-            ) {
-                putarLaguInternet(judul)
-            } else {
-                "Baik, tidak jadi mencari di internet. Lagu \"$judul\" tetap " +
-                    "bisa dicari sendiri di pla-Manager."
+        // Persetujuan internet hanya diterima dari jawaban ya/tidak.
+        // Pesan lain membatalkan tawaran dan diproses seperti biasa,
+        // supaya pertanyaan berikutnya tidak tertelan.
+        val kPersetujuan = bersih.lowercase()
+        val jawabanPersetujuan = judulMenungguInternet?.let { judul ->
+            when {
+                kPersetujuan == "ya" || kPersetujuan.startsWith("ya ") ||
+                    kPersetujuan.contains("setuju") || kPersetujuan == "boleh" ||
+                    kPersetujuan.contains("cari di internet") -> {
+                    judulMenungguInternet = null
+                    putarLaguInternet(judul)
+                }
+                kPersetujuan.startsWith("tidak") || kPersetujuan.startsWith("nggak") ||
+                    kPersetujuan.startsWith("enggak") || kPersetujuan.startsWith("batal") ||
+                    kPersetujuan.startsWith("jangan") -> {
+                    judulMenungguInternet = null
+                    "Baik, tidak jadi mencari di internet. Lagu \"$judul\" tetap " +
+                        "bisa dicari sendiri di pla-Manager."
+                }
+                else -> {
+                    judulMenungguInternet = null
+                    null
+                }
             }
+        }
+        val jawaban = if (jawabanPersetujuan != null) {
+            jawabanPersetujuan
         } else if (menungguJudulLagu) {
             menungguJudulLagu = false
             if (bersih.lowercase().startsWith("batal")) {
