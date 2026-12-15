@@ -37,12 +37,12 @@ PY
 
 ketuk_teks "Ngobrol dengan kecerdasan buatan"
 adb exec-out screencap -p > tangkapan/02-ngobrol.png
-ketuk_teks "Contoh: berapa 123"
-adb shell input text "Berapa%20123%20ditambah%20456"
-sleep 1
-adb shell input keyevent 4
-sleep 2
-ketuk_teks "Kirim pertanyaan"
+ketuk_teks "Berapa 123 ditambah 456"
+adb shell input swipe 540 700 540 1600 300
 sleep 2
 adb exec-out screencap -p > tangkapan/03-jawaban.png
+ketuk_teks "Simpan percakapan"
+ketuk_teks "Kembali"
+ketuk_teks "Percakapan tersimpan"
+adb exec-out screencap -p > tangkapan/04-tersimpan.png
 ls -l tangkapan

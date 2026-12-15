@@ -88,6 +88,7 @@ class MainActivity : Activity() {
         if (layar != Layar.BERANDA) {
             akar.addView(Button(this).apply {
                 text = "Kembali"
+                isAllCaps = false
                 textSize = 16f
                 setTextColor(WARNA_UTAMA)
                 background = latarKartu(Color.WHITE, WARNA_GARIS)
@@ -183,6 +184,7 @@ class MainActivity : Activity() {
 
     private fun tombolUtama(teks: String, aksi: () -> Unit): Button = Button(this).apply {
         text = teks
+        isAllCaps = false
         textSize = 18f
         setTypeface(typeface, Typeface.BOLD)
         setTextColor(Color.WHITE)
@@ -196,6 +198,7 @@ class MainActivity : Activity() {
 
     private fun tombolKedua(teks: String, aksi: () -> Unit): Button = Button(this).apply {
         text = teks
+        isAllCaps = false
         textSize = 17f
         setTextColor(WARNA_UTAMA)
         background = latarKartu(Color.WHITE, WARNA_UTAMA)
@@ -212,7 +215,7 @@ class MainActivity : Activity() {
         kepala(
             akar,
             "PLA AI Mandiri",
-            "Model PLA v1, kecerdasan buatan buatan sendiri yang berjalan " +
+            "Model PLA v1, kecerdasan buatan karya sendiri yang berjalan " +
                 "sepenuhnya di ponsel ini, tanpa internet."
         )
         akar.addView(barisPilihan(
