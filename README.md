@@ -44,7 +44,11 @@ python3 model/latih_model.py
 Selain memahami perintah, PLA v1 menjawab pertanyaan lewat mesin jawab
 di ponsel: hitungan, persen, kuadrat/akar, konversi satuan, angka ke
 kata, kalender, ibukota 38 provinsi dan negara-negara, fakta umum,
-sinonim, dan antonim. Kemampuannya diukur dengan bank soal
+sinonim, antonim, percakapan sehari-hari, pecahan dan desimal,
+geometri (luas dan keliling), bilangan romawi, suhu Celsius dan
+Fahrenheit, serta bilangan genap/ganjil/prima dan banyak faktor.
+Bank soal terverifikasi 21.023 pertanyaan (21,023 ribu) per
+16 Desember 2026, naik 10.500 dari 10.523 hari sebelumnya. Kemampuannya diukur dengan bank soal
 `app/src/test/resources/bank-soal/` (terkelompok per kelompok bahasa + manifest) yang dibuat
 `model/buat_bank_soal.py` dari data kurasi sendiri; uji unit Android
 menjalankan seluruh bank soal itu dan build gagal bila ada satu soal

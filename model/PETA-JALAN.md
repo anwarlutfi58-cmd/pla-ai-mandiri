@@ -74,6 +74,19 @@ sampai tuntas, tidak dicampur.
   penilaian manusia sebelum diklaim bisa.
 - Rancangan tahapannya di `model/RANCANGAN-GAMBAR.md`.
 
+## Sasaran akhir dan skala pelatihan (rancangan Lutfi 15 Desember 2026)
+
+- Sasaran akhir level terakhir (level 5: chatbot, penalar, agen,
+  penemu, pengelola organisasi).
+- Skala pelatihan model kedua ratusan juta, dua kali lipat model
+  sebelumnya; model-model berikutnya naik lagi sampai miliaran bila
+  ratusan juta belum cukup.
+- Berkas selalu terpisah per kelompok bahasa, tidak satu berkas
+  panjang, supaya ringan dan mudah tumbuh.
+- Lutfi belum punya komputer/server sendiri; pelatihan dan build
+  tetap di GitHub Actions dan model kecil berjalan di ponsel sampai
+  laptop terbeli.
+
 ## Urutan tidak boleh dilompati
 
 PLA v1 dituntaskan sampai 50 juta dulu. Model kedua sesudahnya.

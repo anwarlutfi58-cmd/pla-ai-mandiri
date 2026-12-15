@@ -755,8 +755,10 @@ class MainActivity : Activity() {
             "PLA AI Mandiri memakai model PLA v1, kecerdasan buatan mungil " +
                 "buatan sendiri yang dilatih dari nol dengan data kurasi sendiri.\n\n" +
                 "PLA v1 memahami perintah sederhana dan menjawab lebih dari " +
-                "10 ribu pertanyaan terverifikasi: hitungan, konversi satuan, " +
-                "kalender, ibukota, bahasa, dan pengetahuan umum. Kemampuannya " +
+                "21 ribu pertanyaan terverifikasi: hitungan, konversi satuan, " +
+                "kalender, ibukota, bahasa, pengetahuan umum, percakapan, " +
+                "pecahan dan desimal, geometri, bilangan romawi, suhu, dan " +
+                "bilangan prima. Kemampuannya " +
                 "naik 10 ribu pertanyaan setiap hari, terkelompok per kelompok bahasa.\n\n" +
                 "Peta jalannya: PLA v1 menjawab pertanyaan ribuan sampai 50 juta, " +
                 "model kedua browsing internet atas perintah pengguna, model ketiga " +
@@ -1163,6 +1165,9 @@ class MainActivity : Activity() {
 
         private val CONTOH = listOf(
             "Berapa 123 ditambah 456",
+            "Berapa 1/2 ditambah 1/3",
+            "Berapa luas persegi dengan sisi 12 cm",
+            "30 derajat celsius berapa fahrenheit",
             "5 kilometer berapa meter",
             "Apa ibukota provinsi Jawa Timur",
             "Tulis angka 2026 dengan huruf",

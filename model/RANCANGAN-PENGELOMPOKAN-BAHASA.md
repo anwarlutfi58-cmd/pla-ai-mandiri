@@ -30,10 +30,23 @@ panjang, enak dipakai, dan bisa menampung ribuan.
 - `kalender-dan-waktu` — bulan, hari, dan urutannya.
 - `bahasa` — sinonim dan antonim.
 - `pengetahuan` — fakta umum dan info Pijat Lutfi Anwar.
+- `percakapan` — percakapan sehari-hari.
+- `pecahan-dan-desimal` — tambah/kurang pecahan, pecahan ke desimal,
+  desimal ke persen (16 Desember 2026, 3.000 soal).
+- `geometri` — luas dan keliling persegi, persegi panjang, segitiga
+  (16 Desember 2026, 3.000 soal).
+- `bilangan-romawi` — angka ke romawi dan romawi ke angka
+  (16 Desember 2026, 1.500 soal).
+- `suhu` — Celsius ke Fahrenheit dan sebaliknya
+  (16 Desember 2026, 1.500 soal).
+- `bilangan-istimewa` — genap/ganjil, bilangan prima, banyak faktor
+  (16 Desember 2026, 1.500 soal).
 
-Kelompok baru ditambahkan sebagai berkas sendiri, contoh berikutnya:
-pecahan, geometri, bilangan romawi, suhu, belanja dan mata uang,
-perbandingan, pola bilangan, data digital, dan pengetahuan tambahan.
+Total 16 Desember 2026: 21.023 soal (21,023 ribu), naik 10.500 dari
+10.523. Kelompok baru berikutnya ditambahkan sebagai berkas sendiri,
+contoh: waktu dan tanggal hitungan, belanja dan mata uang,
+perbandingan dan skala, pola bilangan, konversi luas/volume/data
+digital, dan pengetahuan Indonesia dan dunia tambahan.
 
 ## Cara menampung jutaan sampai 50 juta
 

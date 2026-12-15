@@ -41,7 +41,12 @@ class MesinJawab(pengetahuanJson: String) {
     fun jawab(pertanyaan: String): String? {
         val teks = normalisasi(pertanyaan)
         if (teks.isBlank()) return null
-        return jawabPersen(teks)
+        return jawabPecahan(teks)
+            ?: jawabGeometri(teks)
+            ?: jawabRomawi(teks)
+            ?: jawabSuhu(teks)
+            ?: jawabBilanganIstimewa(teks)
+            ?: jawabPersen(teks)
             ?: jawabAkarKuadrat(teks)
             ?: jawabAngkaKeKata(teks)
             ?: jawabKonversi(teks)
@@ -50,6 +55,138 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabIbukota(teks)
             ?: jawabSinonimAntonim(teks)
             ?: jawabFakta(teks)
+    }
+
+    // Kelompok pecahan-dan-desimal.
+    private fun jawabPecahan(teks: String): String? {
+        Regex("""(\d+)/(\d+) (ditambah|dikurang) (\d+)/(\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            val c = m.groupValues[4].toLong(); val d = m.groupValues[5].toLong()
+            if (b == 0L || d == 0L) return "Penyebut pecahan tidak boleh nol."
+            val tambah = m.groupValues[3] == "ditambah"
+            val pembilang = if (tambah) a * d + c * b else a * d - c * b
+            val penyebut = b * d
+            val bagi = fpb(kotlin.math.abs(pembilang), penyebut)
+            val p = pembilang / bagi; val q = penyebut / bagi
+            val hasil = if (q == 1L) "$p" else "$p/$q"
+            return "$a/$b ${if (tambah) "+" else "-"} $c/$d = $hasil."
+        }
+        Regex("""pecahan (\d+)/(\d+) dalam desimal""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toDouble(); val b = m.groupValues[2].toDouble()
+            if (b == 0.0) return "Penyebut pecahan tidak boleh nol."
+            return "Pecahan ${m.groupValues[1]}/${m.groupValues[2]} dalam desimal = ${formatId(a / b)}."
+        }
+        Regex("""(\d+(?:[.,]\d+)?) berapa persen""").find(teks)?.let { m ->
+            val nilai = angka(m.groupValues[1])
+            return "${formatId(nilai)} = ${formatId(nilai * 100)} persen."
+        }
+        return null
+    }
+
+    private fun fpb(a: Long, b: Long): Long = if (b == 0L) a else fpb(b, a % b)
+
+    // Kelompok geometri.
+    private fun jawabGeometri(teks: String): String? {
+        Regex("""luas persegi panjang panjang (\d+) cm lebar (\d+) cm""").find(teks)?.let { m ->
+            val p = m.groupValues[1].toLong(); val l = m.groupValues[2].toLong()
+            return "Luas persegi panjang = ${formatId((p * l).toDouble())} cm persegi."
+        }
+        Regex("""keliling persegi panjang panjang (\d+) cm lebar (\d+) cm""").find(teks)?.let { m ->
+            val p = m.groupValues[1].toLong(); val l = m.groupValues[2].toLong()
+            return "Keliling persegi panjang = ${formatId((2 * (p + l)).toDouble())} cm."
+        }
+        Regex("""luas segitiga alas (\d+) cm tinggi (\d+) cm""").find(teks)?.let { m ->
+            val alas = m.groupValues[1].toDouble(); val tinggi = m.groupValues[2].toDouble()
+            return "Luas segitiga = ${formatId(alas * tinggi / 2)} cm persegi."
+        }
+        Regex("""luas persegi dengan sisi (\d+) cm""").find(teks)?.let { m ->
+            val s = m.groupValues[1].toLong()
+            return "Luas persegi = ${formatId((s * s).toDouble())} cm persegi."
+        }
+        Regex("""keliling persegi dengan sisi (\d+) cm""").find(teks)?.let { m ->
+            val s = m.groupValues[1].toLong()
+            return "Keliling persegi = ${formatId((4 * s).toDouble())} cm."
+        }
+        return null
+    }
+
+    // Kelompok bilangan-romawi.
+    private fun jawabRomawi(teks: String): String? {
+        Regex("""angka (\d+) dalam bilangan romawi""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toInt()
+            if (n !in 1..3999) return "Bilangan romawi hanya untuk angka 1 sampai 3.999."
+            return "Angka ${formatId(n.toDouble())} dalam bilangan romawi adalah ${keRomawi(n)}."
+        }
+        Regex("""bilangan romawi ([ivxlcdm]+) berapa angkanya""").find(teks)?.let { m ->
+            val huruf = m.groupValues[1].uppercase()
+            val nilai = mapOf('I' to 1, 'V' to 5, 'X' to 10, 'L' to 50,
+                'C' to 100, 'D' to 500, 'M' to 1000)
+            var hasil = 0
+            for (i in huruf.indices) {
+                val kini = nilai[huruf[i]] ?: return null
+                val berikut = if (i + 1 < huruf.length) nilai[huruf[i + 1]] ?: 0 else 0
+                hasil += if (kini < berikut) -kini else kini
+            }
+            return "Bilangan romawi $huruf = ${formatId(hasil.toDouble())}."
+        }
+        return null
+    }
+
+    private fun keRomawi(angka: Int): String {
+        val tabel = listOf(1000 to "M", 900 to "CM", 500 to "D", 400 to "CD",
+            100 to "C", 90 to "XC", 50 to "L", 40 to "XL",
+            10 to "X", 9 to "IX", 5 to "V", 4 to "IV", 1 to "I")
+        var n = angka
+        val hasil = StringBuilder()
+        for ((nilai, huruf) in tabel) {
+            while (n >= nilai) {
+                hasil.append(huruf)
+                n -= nilai
+            }
+        }
+        return hasil.toString()
+    }
+
+    // Kelompok suhu.
+    private fun jawabSuhu(teks: String): String? {
+        Regex("""(-?\d+) derajat celsius (?:berapa fahrenheit|dalam fahrenheit|ke fahrenheit)""")
+            .find(teks)?.let { m ->
+                val c = m.groupValues[1].toDouble()
+                return "${formatId(c)} derajat Celsius = ${formatId(c * 9 / 5 + 32)} derajat Fahrenheit."
+            }
+        Regex("""(-?\d+) derajat fahrenheit (?:berapa celsius|dalam celsius|ke celsius|sama dengan berapa celsius)""")
+            .find(teks)?.let { m ->
+                val f = m.groupValues[1].toDouble()
+                return "${formatId(f)} derajat Fahrenheit = ${formatId((f - 32) * 5 / 9)} derajat Celsius."
+            }
+        return null
+    }
+
+    // Kelompok bilangan-istimewa.
+    private fun jawabBilanganIstimewa(teks: String): String? {
+        Regex("""apakah (\d+) bilangan genap atau ganjil""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            val jenis = if (n % 2L == 0L) "genap" else "ganjil"
+            return "${formatId(n.toDouble())} adalah bilangan $jenis."
+        }
+        Regex("""apakah (\d+) bilangan prima""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            var prima = n >= 2
+            var pembagi = 2L
+            while (prima && pembagi * pembagi <= n) {
+                if (n % pembagi == 0L) prima = false
+                pembagi++
+            }
+            return if (prima) "${formatId(n.toDouble())} adalah bilangan prima."
+            else "${formatId(n.toDouble())} bukan bilangan prima."
+        }
+        Regex("""berapa banyak faktor dari (\d+)""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            var banyak = 0L
+            for (pembagi in 1..n) if (n % pembagi == 0L) banyak++
+            return "${formatId(n.toDouble())} mempunyai $banyak faktor."
+        }
+        return null
     }
 
     private fun jawabPersen(teks: String): String? {

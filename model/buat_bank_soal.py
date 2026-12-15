@@ -331,6 +331,13 @@ KELOMPOK = {
     "bahasa": ["sinonim", "antonim"],
     "pengetahuan": ["pengetahuan umum"],
     "percakapan": ["percakapan sehari-hari"],
+    "pecahan-dan-desimal": ["tambah pecahan", "kurang pecahan",
+                            "pecahan ke desimal", "desimal ke persen"],
+    "geometri": ["luas persegi", "keliling persegi", "luas persegi panjang",
+                 "keliling persegi panjang", "luas segitiga"],
+    "bilangan-romawi": ["angka ke romawi", "romawi ke angka"],
+    "suhu": ["celsius ke fahrenheit", "fahrenheit ke celsius"],
+    "bilangan-istimewa": ["genap ganjil", "bilangan prima", "banyak faktor"],
 }
 KATEGORI_KE_KELOMPOK = {k: g for g, daftar in KELOMPOK.items() for k in daftar}
 
@@ -448,6 +455,140 @@ def main():
         tambah("antonim", f"apa antonim kata {kata}", lawan)
         tambah("antonim", f"lawan kata {kata} apa", lawan)
 
+    # --- kelompok pecahan-dan-desimal (16 Desember 2026)
+    def sederhanakan(pembilang, penyebut):
+        bagi = math.gcd(pembilang, penyebut)
+        p, q = pembilang // bagi, penyebut // bagi
+        return str(p) if q == 1 else f"{p}/{q}"
+
+    dibuat = 0
+    while dibuat < 1200:
+        a, b, c, d = (rng.randint(1, 20), rng.randint(2, 20),
+                      rng.randint(1, 20), rng.randint(2, 20))
+        hasil = sederhanakan(a * d + c * b, b * d)
+        if tambah("tambah pecahan", f"berapa {a}/{b} ditambah {c}/{d}", f"= {hasil}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 800:
+        a, b, c, d = (rng.randint(1, 30), rng.randint(2, 20),
+                      rng.randint(1, 20), rng.randint(2, 20))
+        if a * d <= c * b:
+            continue
+        hasil = sederhanakan(a * d - c * b, b * d)
+        if tambah("kurang pecahan", f"berapa {a}/{b} dikurang {c}/{d}", f"= {hasil}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 600:
+        b = rng.choice([2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 125, 200, 250, 500, 1000])
+        a = rng.randint(1, 999)
+        if tambah("pecahan ke desimal", f"pecahan {a}/{b} dalam desimal berapa",
+                  f"= {format_id(a / b)}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 400:
+        permil = rng.randint(1, 9999)
+        desimal = format_id(permil / 1000)
+        if tambah("desimal ke persen", f"{desimal} berapa persen",
+                  f"= {format_id(permil / 10)} persen."):
+            dibuat += 1
+
+    # --- kelompok geometri (16 Desember 2026)
+    for n in rng.sample(range(2, 2000), 500):
+        tambah("luas persegi", f"berapa luas persegi dengan sisi {n} cm",
+               f"= {format_id(n * n)} cm persegi.")
+    for n in rng.sample(range(2, 5000), 400):
+        tambah("keliling persegi", f"berapa keliling persegi dengan sisi {n} cm",
+               f"= {format_id(4 * n)} cm.")
+    dibuat = 0
+    while dibuat < 700:
+        p, l = rng.randint(2, 500), rng.randint(2, 500)
+        if tambah("luas persegi panjang",
+                  f"berapa luas persegi panjang panjang {p} cm lebar {l} cm",
+                  f"= {format_id(p * l)} cm persegi."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 600:
+        p, l = rng.randint(2, 900), rng.randint(2, 900)
+        if tambah("keliling persegi panjang",
+                  f"berapa keliling persegi panjang panjang {p} cm lebar {l} cm",
+                  f"= {format_id(2 * (p + l))} cm."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 800:
+        alas, tinggi = rng.randint(2, 500), rng.randint(2, 500)
+        if tambah("luas segitiga",
+                  f"berapa luas segitiga alas {alas} cm tinggi {tinggi} cm",
+                  f"= {format_id(alas * tinggi / 2)} cm persegi."):
+            dibuat += 1
+
+    # --- kelompok bilangan-romawi (16 Desember 2026)
+    def ke_romawi(n):
+        tabel = [(1000, "M"), (900, "CM"), (500, "D"), (400, "CD"),
+                 (100, "C"), (90, "XC"), (50, "L"), (40, "XL"),
+                 (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I")]
+        hasil = ""
+        for nilai, huruf in tabel:
+            while n >= nilai:
+                hasil += huruf
+                n -= nilai
+        return hasil
+
+    for n in rng.sample(range(1, 4000), 1000):
+        tambah("angka ke romawi", f"angka {n} dalam bilangan romawi apa",
+               f"adalah {ke_romawi(n)}.")
+    for n in rng.sample(range(1, 4000), 500):
+        tambah("romawi ke angka",
+               f"bilangan romawi {ke_romawi(n).lower()} berapa angkanya",
+               f"= {format_id(n)}.")
+
+    # --- kelompok suhu (16 Desember 2026)
+    pola_celsius = ["{c} derajat celsius berapa fahrenheit",
+                    "berapa {c} derajat celsius dalam fahrenheit",
+                    "suhu {c} derajat celsius berapa fahrenheit",
+                    "ubah {c} derajat celsius ke fahrenheit berapa"]
+    dibuat = 0
+    while dibuat < 800:
+        c = rng.randint(-100, 500)
+        tanya = pola_celsius[dibuat % len(pola_celsius)].format(c=c)
+        if tambah("celsius ke fahrenheit", tanya,
+                  f"= {format_id(c * 9 / 5 + 32)} derajat Fahrenheit."):
+            dibuat += 1
+    pola_fahrenheit = ["{f} derajat fahrenheit berapa celsius",
+                       "berapa {f} derajat fahrenheit dalam celsius",
+                       "suhu {f} derajat fahrenheit berapa celsius",
+                       "ubah {f} derajat fahrenheit ke celsius berapa",
+                       "{f} derajat fahrenheit sama dengan berapa celsius",
+                       "kalau {f} derajat fahrenheit berapa celsius"]
+    dibuat = 0
+    while dibuat < 700:
+        k = rng.randint(-30, 150)
+        f = 32 + 9 * k
+        tanya = pola_fahrenheit[dibuat % len(pola_fahrenheit)].format(f=f)
+        if tambah("fahrenheit ke celsius", tanya,
+                  f"= {format_id(k * 5)} derajat Celsius."):
+            dibuat += 1
+
+    # --- kelompok bilangan-istimewa (16 Desember 2026)
+    for n in rng.sample(range(2, 200000), 600):
+        jenis = "genap" if n % 2 == 0 else "ganjil"
+        tambah("genap ganjil", f"apakah {n} bilangan genap atau ganjil",
+               f"adalah bilangan {jenis}.")
+    def prima(n):
+        if n < 2:
+            return False
+        for pembagi in range(2, int(n ** 0.5) + 1):
+            if n % pembagi == 0:
+                return False
+        return True
+
+    for n in rng.sample(range(2, 20000), 500):
+        harap = "adalah bilangan prima." if prima(n) else "bukan bilangan prima."
+        tambah("bilangan prima", f"apakah {n} bilangan prima", harap)
+    for n in rng.sample(range(2, 20000), 400):
+        banyak = sum(1 for pembagi in range(1, n + 1) if n % pembagi == 0)
+        tambah("banyak faktor", f"berapa banyak faktor dari {n}",
+               f"mempunyai {banyak} faktor.")
+
     rng.shuffle(bank)
     pengetahuan = {
         "nama_model": "PLA v1",
@@ -507,10 +648,12 @@ def main():
               "bukan klaim. Bank hanya boleh bertambah, tidak boleh berkurang.",
               "",
               "Catatan jujur: sebagian besar soal adalah hitungan, konversi "
-              "satuan, dan angka ke kata, yang memang bisa dijawab PLA v1 "
+              "satuan, angka ke kata, pecahan, geometri, bilangan romawi, "
+              "suhu, dan bilangan istimewa, yang memang bisa dijawab PLA v1 "
               "tanpa batas jumlah. Soal pengetahuan (geografi, kalender, "
-              "fakta umum, sinonim/antonim) jumlahnya lebih kecil dan "
-              "ditambah bertahap setiap hari."]
+              "fakta umum, sinonim/antonim, percakapan) jumlahnya lebih "
+              "kecil dan ditambah bertahap setiap hari. Kemampuan umum di "
+              "luar yang diuji bank soal ini tidak diklaim."]
     (AKAR / "model/laporan-bank-soal.md").write_text("\n".join(baris) + "\n", encoding="utf-8")
     print(f"total bank soal: {len(bank)}")
     for kategori in sorted(per_kategori):
