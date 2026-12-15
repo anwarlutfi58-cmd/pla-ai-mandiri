@@ -1,7 +1,11 @@
 package id.pla.aimandiri
 
 import android.app.Activity
+import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.speech.RecognizerIntent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -65,6 +69,10 @@ class MainActivity : Activity() {
 
     private fun tampilkan(tujuan: Layar) {
         layar = tujuan
+        if (tujuan == Layar.NGOBROL) {
+            setContentView(bangunNgobrol())
+            return
+        }
         val akar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(WARNA_LATAR)
@@ -72,7 +80,6 @@ class MainActivity : Activity() {
         }
         when (tujuan) {
             Layar.BERANDA -> isiBeranda(akar)
-            Layar.NGOBROL -> isiNgobrol(akar)
             Layar.TERSIMPAN -> isiTersimpan(akar)
             Layar.DETAIL -> isiDetail(akar)
             Layar.MODEL -> isiModel(akar)
@@ -233,49 +240,40 @@ class MainActivity : Activity() {
 
     // ---------- Ngobrol ----------
 
-    private fun isiNgobrol(akar: LinearLayout) {
-        kepala(akar, "Ngobrol dengan kecerdasan buatan")
+    /**
+     * Layar percakapan: isi yang bisa digulir di atas (jawaban dan
+     * contoh pertanyaan), bilah bawah tetap berisi tombol memilih
+     * model secara otomatis, tombol Mikrofon, kolom isian teks, dan
+     * tombol Kirim. Tanpa tombol Kembali di layar.
+     */
+    private fun bangunNgobrol(): LinearLayout {
+        val akar = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(WARNA_LATAR)
+        }
+        val isi = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(20))
+        }
+        kepala(isi, "Ngobrol dengan kecerdasan buatan")
 
-        // Kartu jawaban, terpisah dari kolom pertanyaan.
+        // Kartu jawaban, terpisah dari kolom isian di bawah.
         val kartuJawaban = kartu()
         kartuJawaban.addView(labelKartu("JAWABAN PLA V1"))
         teksJawaban = teksIsi(
             jawabanTerakhir.ifEmpty {
-                "Halo, saya PLA v1. Silakan tulis pertanyaan Anda di bawah, " +
+                "Halo, saya PLA v1. Silakan tulis atau ucapkan pertanyaan Anda, " +
                     "atau pilih salah satu contoh pertanyaan."
             }
         ).apply {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         kartuJawaban.addView(teksJawaban)
-        akar.addView(kartuJawaban)
-
-        // Kolom pertanyaan tersendiri.
-        val kartuTanya = kartu()
-        kartuTanya.addView(labelKartu("PERTANYAAN ANDA"))
-        kolomPertanyaan = EditText(this).apply {
-            hint = "Contoh: berapa 123 ditambah 456"
-            textSize = 18f
-            setTextColor(WARNA_TEKS)
-            setHintTextColor(WARNA_TEKS_LEMBUT)
-            background = latarKartu(WARNA_LATAR, WARNA_GARIS)
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(10) }
-            minLines = 2
-            gravity = Gravity.TOP
-        }
-        kartuTanya.addView(kolomPertanyaan)
-        akar.addView(kartuTanya)
-
-        akar.addView(tombolUtama("Kirim pertanyaan") {
-            tanyakan(kolomPertanyaan?.text?.toString().orEmpty())
-        })
-        akar.addView(tombolKedua("Simpan percakapan") { simpanPercakapan() })
+        isi.addView(kartuJawaban)
+        isi.addView(tombolKedua("Simpan percakapan") { simpanPercakapan() })
 
         if (prefs.getBoolean(KUNCI_CONTOH, true)) {
-            akar.addView(TextView(this).apply {
+            isi.addView(TextView(this).apply {
                 text = "Contoh pertanyaan"
                 textSize = 20f
                 setTypeface(typeface, Typeface.BOLD)
@@ -285,10 +283,143 @@ class MainActivity : Activity() {
             })
             // Daftar pilihan vertikal: satu contoh per baris.
             for (contoh in CONTOH) {
-                akar.addView(barisPilihan(contoh) {
+                isi.addView(barisPilihan(contoh) {
                     kolomPertanyaan?.setText(contoh)
                     tanyakan(contoh)
                 })
+            }
+        }
+        akar.addView(ScrollView(this).apply {
+            isFillViewport = true
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+            addView(isi)
+        })
+
+        // Bilah bawah percakapan.
+        val bilah = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.WHITE)
+            setPadding(dp(14), dp(10), dp(14), dp(14))
+        }
+        val otomatis = prefs.getBoolean(KUNCI_MODEL_OTOMATIS, true)
+        bilah.addView(Button(this).apply {
+            text = if (otomatis) "Model otomatis: PLA v1" else "Model: PLA v1"
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(WARNA_UTAMA)
+            background = latarKartu(WARNA_LATAR, WARNA_GARIS)
+            contentDescription =
+                if (otomatis) "Memilih model secara otomatis, sekarang PLA v1. Ketuk untuk mematikan."
+                else "Memilih model secara otomatis mati, model PLA v1. Ketuk untuk menyalakan."
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            setOnClickListener {
+                prefs.edit().putBoolean(KUNCI_MODEL_OTOMATIS, !otomatis).apply()
+                tampilkan(Layar.NGOBROL)
+            }
+        })
+        val barisIsian = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(10) }
+        }
+        barisIsian.addView(Button(this).apply {
+            text = "Mikrofon"
+            isAllCaps = false
+            textSize = 16f
+            setTextColor(WARNA_UTAMA)
+            background = latarKartu(Color.WHITE, WARNA_UTAMA)
+            contentDescription = "Mikrofon, bicara untuk bertanya"
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+            setOnClickListener { mulaiBicara() }
+        })
+        kolomPertanyaan = EditText(this).apply {
+            hint = "Tulis pertanyaan"
+            textSize = 18f
+            setTextColor(WARNA_TEKS)
+            setHintTextColor(WARNA_TEKS_LEMBUT)
+            background = latarKartu(WARNA_LATAR, WARNA_GARIS)
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                .apply { leftMargin = dp(10); rightMargin = dp(10) }
+            maxLines = 3
+        }
+        barisIsian.addView(kolomPertanyaan)
+        barisIsian.addView(Button(this).apply {
+            text = "Kirim"
+            isAllCaps = false
+            textSize = 16f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = latarKartu(WARNA_UTAMA, WARNA_UTAMA)
+            contentDescription = "Kirim pertanyaan"
+            setPadding(dp(18), dp(12), dp(18), dp(12))
+            setOnClickListener { tanyakan(kolomPertanyaan?.text?.toString().orEmpty()) }
+        })
+        bilah.addView(barisIsian)
+        akar.addView(bilah)
+        return akar
+    }
+
+    /** Tombol Mikrofon: izin hanya diminta saat tombol ini diketuk. */
+    private fun mulaiBicara() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), KODE_IZIN_MIKROFON)
+            return
+        }
+        bukaPengenalanSuara()
+    }
+
+    private fun bukaPengenalanSuara() {
+        val niat = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Silakan bicara")
+        }
+        try {
+            @Suppress("DEPRECATION")
+            startActivityForResult(niat, KODE_SUARA)
+        } catch (e: Exception) {
+            tampilkanJawaban(
+                "Maaf, pengenalan suara belum tersedia di HP ini. " +
+                    "Silakan tulis pertanyaannya di kolom bawah."
+            )
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == KODE_IZIN_MIKROFON) {
+            if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                bukaPengenalanSuara()
+            } else {
+                tampilkanJawaban(
+                    "Izin mikrofon belum diberikan, jadi saya belum bisa mendengar. " +
+                        "Silakan tulis pertanyaannya di kolom bawah."
+                )
+            }
+        }
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == KODE_SUARA && resultCode == RESULT_OK) {
+            val hasil = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()?.trim().orEmpty()
+            if (hasil.isNotEmpty()) {
+                kolomPertanyaan?.setText(hasil)
+                tanyakan(hasil)
             }
         }
     }
@@ -504,9 +635,10 @@ class MainActivity : Activity() {
         kepala(akar, "Kebijakan")
         val kartu = kartu()
         kartu.addView(teksIsi(
-            "Aplikasi ini berjalan sepenuhnya di ponsel Anda. Tidak ada izin " +
-                "yang diminta, tidak ada internet, tidak ada pelacakan, dan tidak " +
-                "ada iklan.\n\n" +
+            "Aplikasi ini berjalan di ponsel Anda, tanpa internet, tanpa " +
+                "pelacakan, dan tanpa iklan. Satu-satunya izin adalah mikrofon, " +
+                "dan itu pun hanya diminta saat Anda mengetuk tombol Mikrofon " +
+                "untuk bertanya dengan suara.\n\n" +
                 "Pertanyaan yang Anda tulis diproses di ponsel ini saja dan tidak " +
                 "dikirim ke mana pun. Percakapan tersimpan hanya ada di ponsel Anda " +
                 "dan bisa Anda hapus kapan saja dari menu Percakapan tersimpan.\n\n" +
@@ -574,6 +706,9 @@ class MainActivity : Activity() {
 
         private const val KUNCI_TERSIMPAN = "percakapan_tersimpan"
         private const val KUNCI_MODEL = "model_terpilih"
+        private const val KUNCI_MODEL_OTOMATIS = "model_otomatis"
+        private const val KODE_IZIN_MIKROFON = 7
+        private const val KODE_SUARA = 8
         private const val KUNCI_CONTOH = "tampilkan_contoh"
         private const val KUNCI_SIMPAN_OTOMATIS = "simpan_otomatis"
 

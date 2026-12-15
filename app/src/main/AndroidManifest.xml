@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Tanpa izin apa pun: model berjalan penuh di ponsel, tanpa internet. -->
+    <!-- Model berjalan penuh di ponsel tanpa internet. Satu-satunya izin
+         adalah mikrofon, diminta hanya saat tombol Mikrofon diketuk. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
     <application
         android:label="PLA AI Mandiri"
         android:icon="@drawable/ic_launcher"

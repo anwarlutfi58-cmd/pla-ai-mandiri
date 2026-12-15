@@ -37,6 +37,8 @@ PY
 
 ketuk_teks "Ngobrol dengan kecerdasan buatan"
 adb exec-out screencap -p > tangkapan/02-ngobrol.png
+adb shell input swipe 540 1500 540 700 300
+sleep 2
 ketuk_teks "Berapa 123 ditambah 456"
 adb shell input swipe 540 700 540 1600 300
 sleep 2
