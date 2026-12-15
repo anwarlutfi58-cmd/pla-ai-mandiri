@@ -9,6 +9,10 @@
         <intent>
             <action android:name="android.speech.RecognitionService" />
         </intent>
+        <intent>
+            <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+        </intent>
+        <package android:name="com.pla.player" />
     </queries>
     <application
         android:label="PLA AI Mandiri"

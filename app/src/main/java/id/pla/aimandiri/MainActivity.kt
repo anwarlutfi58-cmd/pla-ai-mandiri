@@ -4,7 +4,11 @@ import android.app.Activity
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.app.SearchManager
 import android.content.pm.PackageManager
+import android.media.AudioManager
+import android.provider.MediaStore
+import android.view.KeyEvent
 import android.speech.RecognizerIntent
 import android.graphics.Color
 import android.graphics.Typeface
@@ -49,6 +53,7 @@ class MainActivity : Activity() {
     private var gulirNgobrol: ScrollView? = null
     // Percakapan dua arah ala WhatsApp: (dariPengguna, isi pesan).
     private val pesan = mutableListOf<Pair<Boolean, String>>()
+    private var menungguJudulLagu = false
     private var pertanyaanTerakhir = ""
     private var jawabanTerakhir = ""
     private var detailIndeks = -1
@@ -492,7 +497,14 @@ class MainActivity : Activity() {
         kolomPertanyaan?.setText("")
         tambahPesan(true, bersih)
         pertanyaanTerakhir = bersih
-        val jawaban = mesinJawab.jawab(bersih) ?: run {
+        val jawaban = if (menungguJudulLagu) {
+            menungguJudulLagu = false
+            if (bersih.lowercase().startsWith("batal")) {
+                "Baik, tidak jadi memutar lagu."
+            } else {
+                putarLagu(bersih.removePrefix("lagu ").trim())
+            }
+        } else mesinJawab.jawab(bersih) ?: run {
             val hasil = model.paham(bersih)
             val maksud = hasil.maksud
             if (maksud == null || maksud == "lainnya" || hasil.keyakinan < model.ambangYakin) {
@@ -500,7 +512,7 @@ class MainActivity : Activity() {
                     "seperti putar musik, baca layar, buka aplikasi, atau tanya jam. " +
                     "Coba tulis dengan kata yang lebih sederhana, ya."
             } else {
-                jawaban(maksud)
+                jawabanPerintah(maksud, bersih)
             }
         }
         jawabanTerakhir = jawaban
@@ -717,6 +729,103 @@ class MainActivity : Activity() {
     }
 
     // ---------- jawaban perintah ----------
+
+    /**
+     * Perintah yang benar-benar dijalankan, bukan hanya dijawab.
+     * Putar musik tanpa menyebut lagu: tanyakan dulu lagu apa.
+     * Lagu disebut: pemutaran dijalankan lewat pemutar di ponsel.
+     */
+    private fun jawabanPerintah(maksud: String, kalimat: String): String = when (maksud) {
+        "putar_musik", "cari_lagu" -> {
+            val judul = judulLaguDari(kalimat)
+            if (judul.isEmpty()) {
+                menungguJudulLagu = true
+                "Lagu apa yang mau diputar? Sebutkan judul atau penyanyinya, " +
+                    "nanti langsung saya putarkan."
+            } else {
+                putarLagu(judul)
+            }
+        }
+        "jeda_musik" -> {
+            tombolMedia(KeyEvent.KEYCODE_MEDIA_PAUSE)
+            "Siap, musik dijeda."
+        }
+        "berhenti_musik" -> {
+            tombolMedia(KeyEvent.KEYCODE_MEDIA_STOP)
+            "Siap, musik dihentikan."
+        }
+        "lagu_berikutnya" -> {
+            tombolMedia(KeyEvent.KEYCODE_MEDIA_NEXT)
+            "Siap, lanjut ke lagu berikutnya."
+        }
+        "lagu_sebelumnya" -> {
+            tombolMedia(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
+            "Siap, kembali ke lagu sebelumnya."
+        }
+        else -> jawaban(maksud)
+    }
+
+    /** Ambil judul lagu dari kalimat perintah, kosong bila tidak disebut. */
+    private fun judulLaguDari(kalimat: String): String {
+        var sisa = " " + kalimat.lowercase()
+            .replace(Regex("[^a-z0-9 ]"), " ") + " "
+        val buang = listOf(
+            "tolong", "putarkan", "putar", "mainkan", "dengarkan", "nyalakan",
+            "carikan", "cari", "musik", "lagu", "dong", "ya", "untuk", "saya",
+            "aku", "kesukaan", "favorit", "sekarang", "dulu", "ingin", "mau",
+            "pengen", "berjudul", "judulnya", "yang", "di", "ke"
+        )
+        for (kata in buang) sisa = sisa.replace(" $kata ", " ")
+        return sisa.trim().replace(Regex(" +"), " ")
+    }
+
+    /**
+     * Jalankan pemutaran sungguhan: perintah putar-dari-pencarian
+     * standar Android, diutamakan ke PLA Player. Bila tidak ada
+     * pemutar yang menerima, jujur dikatakan dan PLA Player dibuka.
+     */
+    private fun putarLagu(judul: String): String {
+        val niat = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
+            putExtra(SearchManager.QUERY, judul)
+            putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/audio")
+            putExtra(MediaStore.EXTRA_MEDIA_TITLE, judul)
+        }
+        val kePlaPlayer = Intent(niat).setPackage("com.pla.player")
+        return try {
+            when {
+                kePlaPlayer.resolveActivity(packageManager) != null -> {
+                    startActivity(kePlaPlayer)
+                    "Siap, lagu \"$judul\" saya putarkan di PLA Player."
+                }
+                niat.resolveActivity(packageManager) != null -> {
+                    startActivity(niat)
+                    "Siap, lagu \"$judul\" saya putarkan lewat pemutar musik di ponsel ini."
+                }
+                else -> {
+                    val buka = packageManager.getLaunchIntentForPackage("com.pla.player")
+                    if (buka != null) {
+                        startActivity(buka)
+                        "Saya bukakan PLA Player. Lagu \"$judul\" silakan dicari " +
+                            "di kolom pencarian PLA Player, karena pemutar di ponsel " +
+                            "ini belum menerima perintah putar langsung dari saya."
+                    } else {
+                        "Maaf, di ponsel ini belum ada pemutar musik yang menerima " +
+                            "perintah putar lagu \"$judul\" dari saya. Pasang PLA Player " +
+                            "dari PLA Store dulu, ya."
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            "Maaf, pemutaran lagu \"$judul\" belum berhasil dijalankan. " +
+                "Coba sebutkan judulnya sekali lagi."
+        }
+    }
+
+    private fun tombolMedia(kode: Int) {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, kode))
+        audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, kode))
+    }
 
     private fun jawaban(maksud: String): String = when (maksud) {
         "salam" -> "Halo juga, senang bisa membantu. Silakan tanya apa saja."
