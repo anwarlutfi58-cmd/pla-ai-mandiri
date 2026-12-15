@@ -4,6 +4,12 @@
     <!-- Model berjalan penuh di ponsel tanpa internet. Satu-satunya izin
          adalah mikrofon, diminta hanya saat tombol Mikrofon diketuk. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Mencari lagu di penyimpanan lokal HP (wilayah pla-Manager),
+         hanya diminta saat pengguna meminta putar/cari lagu. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
 
     <queries>
         <intent>

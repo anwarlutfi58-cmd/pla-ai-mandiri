@@ -54,6 +54,8 @@ sleep 1
 adb shell input keyevent 4
 sleep 1
 ketuk_teks "Kirim pertanyaan"
+sleep 2
+ketuk_teks "Allow"
 adb exec-out screencap -p > tangkapan/04-putar-lagu.png
 adb shell input keyevent 4
 sleep 2

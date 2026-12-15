@@ -7,6 +7,8 @@ import android.content.Intent
 import android.app.SearchManager
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.speech.RecognizerIntent
@@ -54,6 +56,8 @@ class MainActivity : Activity() {
     // Percakapan dua arah ala WhatsApp: (dariPengguna, isi pesan).
     private val pesan = mutableListOf<Pair<Boolean, String>>()
     private var menungguJudulLagu = false
+    private var judulMenungguIzin: String? = null
+    private var judulMenungguInternet: String? = null
     private var pertanyaanTerakhir = ""
     private var jawabanTerakhir = ""
     private var detailIndeks = -1
@@ -461,6 +465,22 @@ class MainActivity : Activity() {
         requestCode: Int, permissions: Array<out String>, grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == KODE_IZIN_LAGU) {
+            val judul = judulMenungguIzin
+            judulMenungguIzin = null
+            if (judul != null) {
+                if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
+                    tampilkanJawaban(cariLaguLokal(judul))
+                } else {
+                    judulMenungguInternet = judul
+                    tampilkanJawaban(
+                        "Izin membaca lagu di HP belum diberikan, jadi saya belum " +
+                            "bisa mencari \"$judul\" di pla-Manager. Mau saya carikan " +
+                            "di internet? Jawab ya kalau setuju, tidak kalau tidak mau."
+                    )
+                }
+            }
+        }
         if (requestCode == KODE_IZIN_MIKROFON) {
             if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) {
                 bukaPengenalanSuara()
@@ -497,7 +517,19 @@ class MainActivity : Activity() {
         kolomPertanyaan?.setText("")
         tambahPesan(true, bersih)
         pertanyaanTerakhir = bersih
-        val jawaban = if (menungguJudulLagu) {
+        val jawaban = if (judulMenungguInternet != null) {
+            val judul = judulMenungguInternet!!
+            judulMenungguInternet = null
+            val k = bersih.lowercase()
+            if (k.startsWith("ya") || k.contains("setuju") || k.contains("boleh") ||
+                k.contains("internet")
+            ) {
+                putarLaguInternet(judul)
+            } else {
+                "Baik, tidak jadi mencari di internet. Lagu \"$judul\" tetap " +
+                    "bisa dicari sendiri di pla-Manager."
+            }
+        } else if (menungguJudulLagu) {
             menungguJudulLagu = false
             if (bersih.lowercase().startsWith("batal")) {
                 "Baik, tidak jadi memutar lagu."
@@ -858,11 +890,90 @@ class MainActivity : Activity() {
     }
 
     /**
-     * Jalankan pemutaran sungguhan: perintah putar-dari-pencarian
-     * standar Android, diutamakan ke PLA Player. Bila tidak ada
-     * pemutar yang menerima, jujur dikatakan dan PLA Player dibuka.
+     * Urutan wajib Lutfi: cari lagu di penyimpanan lokal HP lewat
+     * wilayah pla-Manager terlebih dahulu, tanpa internet. Internet
+     * hanya bila tidak ketemu dan pengguna setuju.
      */
     private fun putarLagu(judul: String): String {
+        val izin = if (Build.VERSION.SDK_INT >= 33) {
+            Manifest.permission.READ_MEDIA_AUDIO
+        } else {
+            Manifest.permission.READ_EXTERNAL_STORAGE
+        }
+        if (checkSelfPermission(izin) != PackageManager.PERMISSION_GRANTED) {
+            judulMenungguIzin = judul
+            requestPermissions(arrayOf(izin), KODE_IZIN_LAGU)
+            return "Saya cari dulu lagu \"$judul\" di penyimpanan HP Anda lewat " +
+                "pla-Manager, tanpa internet. Izinkan dulu akses lagu di HP ini, ya."
+        }
+        return cariLaguLokal(judul)
+    }
+
+    private fun cariLaguLokal(judul: String): String {
+        val kata = judul.lowercase().split(" ").filter { it.length > 2 }
+        var terbaik: Pair<Uri, String>? = null
+        var skorTerbaik = 0
+        try {
+            contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(
+                    MediaStore.Audio.Media._ID,
+                    MediaStore.Audio.Media.TITLE,
+                    MediaStore.Audio.Media.DISPLAY_NAME
+                ),
+                null, null, null
+            )?.use { kursor ->
+                while (kursor.moveToNext()) {
+                    val nama = (kursor.getString(1) ?: "") + " " + (kursor.getString(2) ?: "")
+                    val skor = kata.count { nama.lowercase().contains(it) }
+                    if (skor > skorTerbaik) {
+                        skorTerbaik = skor
+                        terbaik = Uri.withAppendedPath(
+                            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                            kursor.getLong(0).toString()
+                        ) to nama.trim()
+                    }
+                }
+            }
+        } catch (e: Exception) {
+            // Penyimpanan belum bisa dibaca; lanjut ke tawaran berikutnya.
+        }
+        val ketemu = terbaik
+        if (ketemu != null && skorTerbaik > 0) {
+            val niat = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(ketemu.first, "audio/*")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            val keManager = Intent(niat).setPackage("com.pla.manajer")
+            return try {
+                if (keManager.resolveActivity(packageManager) != null) {
+                    startActivity(keManager)
+                } else {
+                    startActivity(niat)
+                }
+                "Ketemu di HP Anda, tanpa internet. Lagu \"${ketemu.second}\" saya putarkan."
+            } catch (e: Exception) {
+                "Lagunya ketemu di HP Anda, tetapi pemutarnya belum bisa dibuka. " +
+                    "Buka pla-Manager lalu putar \"${ketemu.second}\"."
+            }
+        }
+        // Tidak ketemu lokal: buka pla-Manager dengan perintah cari,
+        // lalu tawarkan internet hanya dengan persetujuan pengguna.
+        judulMenungguInternet = judul
+        val bukaManager = packageManager.getLaunchIntentForPackage("com.pla.manajer")
+        if (bukaManager != null) {
+            bukaManager.putExtra("pla_perintah", "cari_lagu")
+            bukaManager.putExtra("pla_isi", judul)
+            try { startActivity(bukaManager) } catch (e: Exception) { }
+        }
+        return "Lagu \"$judul\" belum ketemu di penyimpanan HP Anda. " +
+            "Saya bukakan pla-Manager untuk mencarinya di sana. " +
+            "Kalau tetap tidak ketemu, mau saya carikan di internet? " +
+            "Jawab ya kalau setuju, tidak kalau tidak mau."
+    }
+
+    /** Internet hanya sesudah pengguna setuju. */
+    private fun putarLaguInternet(judul: String): String {
         val niat = Intent(MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).apply {
             putExtra(SearchManager.QUERY, judul)
             putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/audio")
@@ -873,29 +984,19 @@ class MainActivity : Activity() {
             when {
                 kePlaPlayer.resolveActivity(packageManager) != null -> {
                     startActivity(kePlaPlayer)
-                    "Siap, lagu \"$judul\" saya putarkan di PLA Player."
+                    "Siap, atas persetujuan Anda lagu \"$judul\" saya carikan " +
+                        "di internet lewat PLA Player."
                 }
                 niat.resolveActivity(packageManager) != null -> {
                     startActivity(niat)
-                    "Siap, lagu \"$judul\" saya putarkan lewat pemutar musik di ponsel ini."
+                    "Siap, atas persetujuan Anda lagu \"$judul\" saya carikan " +
+                        "di internet lewat pemutar musik di ponsel ini."
                 }
-                else -> {
-                    val buka = packageManager.getLaunchIntentForPackage("com.pla.player")
-                    if (buka != null) {
-                        startActivity(buka)
-                        "Saya bukakan PLA Player. Lagu \"$judul\" silakan dicari " +
-                            "di kolom pencarian PLA Player, karena pemutar di ponsel " +
-                            "ini belum menerima perintah putar langsung dari saya."
-                    } else {
-                        "Maaf, di ponsel ini belum ada pemutar musik yang menerima " +
-                            "perintah putar lagu \"$judul\" dari saya. Pasang PLA Player " +
-                            "dari PLA Store dulu, ya."
-                    }
-                }
+                else -> "Maaf, di ponsel ini belum ada pemutar yang menerima " +
+                    "pencarian lagu \"$judul\" di internet."
             }
         } catch (e: Exception) {
-            "Maaf, pemutaran lagu \"$judul\" belum berhasil dijalankan. " +
-                "Coba sebutkan judulnya sekali lagi."
+            "Maaf, pencarian lagu \"$judul\" di internet belum berhasil dijalankan."
         }
     }
 
@@ -968,6 +1069,7 @@ class MainActivity : Activity() {
         private const val KUNCI_MODEL_OTOMATIS = "model_otomatis"
         private const val KODE_IZIN_MIKROFON = 7
         private const val KODE_SUARA = 8
+        private const val KODE_IZIN_LAGU = 9
         private const val KUNCI_CONTOH = "tampilkan_contoh"
         private const val KUNCI_SIMPAN_OTOMATIS = "simpan_otomatis"
 
