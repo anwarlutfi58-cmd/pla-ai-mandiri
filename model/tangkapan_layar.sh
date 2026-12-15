@@ -58,7 +58,7 @@ adb exec-out screencap -p > tangkapan/04-tersimpan.png
 adb shell input keyevent 4
 sleep 2
 ketuk_teks "Pengaturan"
-tangkap 05-pengaturan.png
+adb exec-out screencap -p > tangkapan/05-pengaturan.png
 ketuk_teks "Model kecerdasan buatan"
-adb exec-out screencap -p > tangkapan/05-model.png
+adb exec-out screencap -p > tangkapan/06-model.png
 ls -l tangkapan
