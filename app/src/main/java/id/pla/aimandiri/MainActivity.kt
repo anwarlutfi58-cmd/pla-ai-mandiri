@@ -276,7 +276,7 @@ class MainActivity : Activity() {
         }
         kepala(isi, "Ngobrol dengan kecerdasan buatan")
 
-        if (prefs.getBoolean(KUNCI_CONTOH, true)) {
+        if (prefs.getBoolean(KUNCI_CONTOH, true) && pesan.none { it.first }) {
             isi.addView(TextView(this).apply {
                 text = "Contoh pertanyaan"
                 textSize = 18f
@@ -512,6 +512,9 @@ class MainActivity : Activity() {
         }
         jawabanTerakhir = jawaban
         tambahPesan(false, jawaban)
+        // Sesudah pertanyaan pertama, contoh pertanyaan hilang supaya
+        // yang tampil percakapannya saja, seperti WhatsApp.
+        if (pesan.count { it.first } == 1) tampilkan(Layar.NGOBROL)
         wadahPesan?.announceForAccessibility(jawaban)
         if (prefs.getBoolean(KUNCI_SIMPAN_OTOMATIS, false)) simpanPercakapan(diam = true)
     }
