@@ -1,7 +1,7 @@
 {
  "nama_model": "PLA v1",
- "total": 10452,
- "total_ribuan": 10.452,
+ "total": 10523,
+ "total_ribuan": 10.523,
  "kelompok": {
   "bahasa": {
    "berkas": "bahasa.json",
@@ -27,6 +27,11 @@
    "berkas": "pengetahuan.json",
    "jumlah": 77,
    "jumlah_ribuan": 0.077
+  },
+  "percakapan": {
+   "berkas": "percakapan.json",
+   "jumlah": 71,
+   "jumlah_ribuan": 0.071
   },
   "satuan-dan-angka": {
    "berkas": "satuan-dan-angka.json",

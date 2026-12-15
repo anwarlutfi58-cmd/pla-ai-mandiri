@@ -1,6 +1,6 @@
 # Laporan Bank Soal PLA v1
 
-Total pertanyaan berbeda yang wajib dijawab benar: **10.452**
+Total pertanyaan berbeda yang wajib dijawab benar: **10.523**
 
 | Kategori | Jumlah soal |
 |---|---|
@@ -17,6 +17,7 @@ Total pertanyaan berbeda yang wajib dijawab benar: **10.452**
 | konversi satuan | 1.400 |
 | kuadrat | 250 |
 | pengetahuan umum | 77 |
+| percakapan sehari-hari | 71 |
 | persen | 700 |
 | sinonim | 122 |
 
@@ -29,6 +30,7 @@ Total pertanyaan berbeda yang wajib dijawab benar: **10.452**
 | hitungan | 7.500 | 7.500 ribu |
 | kalender-dan-waktu | 95 | 0.095 ribu |
 | pengetahuan | 77 | 0.077 ribu |
+| percakapan | 71 | 0.071 ribu |
 | satuan-dan-angka | 2.300 | 2.300 ribu |
 
 Bank soal ini dijalankan seluruhnya oleh uji unit Android di GitHub Actions ke mesin jawab aplikasi. Build gagal bila ada satu soal saja yang salah, jadi angka di atas terverifikasi, bukan klaim. Bank hanya boleh bertambah, tidak boleh berkurang.
