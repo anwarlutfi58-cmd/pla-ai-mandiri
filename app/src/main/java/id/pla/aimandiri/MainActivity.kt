@@ -846,8 +846,8 @@ class MainActivity : Activity() {
         return when {
             k.startsWith("ingat ") || k.startsWith("tolong ingat ") -> {
                 val isi = kalimat
-                    .replace(Regex("(?i)^tolong ingat\s+"), "")
-                    .replace(Regex("(?i)^ingat\s+"), "")
+                    .replace(Regex("(?i)^tolong ingat\\s+"), "")
+                    .replace(Regex("(?i)^ingat\\s+"), "")
                     .trim().removeSuffix(".")
                 if (isi.isBlank()) {
                     "Mau saya ingat apa? Contohnya: ingat nama saya Lutfi."
@@ -877,7 +877,7 @@ class MainActivity : Activity() {
                 }
             }
             k.startsWith("lupakan ") -> {
-                val isi = kalimat.replace(Regex("(?i)^lupakan\s+"), "").trim()
+                val isi = kalimat.replace(Regex("(?i)^lupakan\\s+"), "").trim()
                 val baru = JSONArray()
                 var terhapus = 0
                 for (i in 0 until ingatan.length()) {
