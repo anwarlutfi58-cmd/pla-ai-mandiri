@@ -542,7 +542,10 @@ class MainActivity : Activity() {
                 }
             }
         }
-        val jawaban = if (jawabanPersetujuan != null) {
+        val jawabanIngatan = jawabanIngatan(bersih)
+        val jawaban = if (jawabanIngatan != null) {
+            jawabanIngatan
+        } else if (jawabanPersetujuan != null) {
             jawabanPersetujuan
         } else if (menungguJudulLagu) {
             menungguJudulLagu = false
@@ -686,8 +689,11 @@ class MainActivity : Activity() {
         val terpilih = prefs.getString(KUNCI_MODEL, "pla_v1")
         akar.addView(barisPilihan(
             "PLA v1" + if (terpilih == "pla_v1") " (dipilih)" else "",
-            "Menjawab pertanyaan ribuan di ponsel tanpa internet. " +
-                "Kemampuan naik 10 ribu pertanyaan setiap hari."
+            "Tingkatan awal menuju mini 50 juta pertanyaan. Menjawab " +
+                "pertanyaan ribuan di ponsel tanpa internet, kemampuan " +
+                "naik 10 ribu pertanyaan terverifikasi setiap hari. " +
+                "Tingkatan berikutnya muncul di daftar ini otomatis " +
+                "kalau sudah benar-benar dibuat."
         ) {
             prefs.edit().putString(KUNCI_MODEL, "pla_v1").apply()
             tampilkan(Layar.MODEL)
@@ -822,6 +828,69 @@ class MainActivity : Activity() {
         "volume_naik" -> { aturVolume(true); jawaban(maksud) }
         "volume_turun" -> { aturVolume(false); jawaban(maksud) }
         else -> jawaban(maksud)
+    }
+
+    /**
+     * Ingatan profesional PLA v1: fakta yang diminta pengguna untuk
+     * diingat disimpan jelas di ponsel, bisa ditanyakan lagi persis
+     * seperti dicatat, dan bisa dilupakan atas perintah. Bukan
+     * ingatan kabur: yang tidak dicatat tidak dikarang.
+     */
+    private fun jawabanIngatan(kalimat: String): String? {
+        val k = kalimat.lowercase().trim()
+        val ingatan = try {
+            JSONArray(prefs.getString(KUNCI_INGATAN, "[]"))
+        } catch (e: Exception) { JSONArray() }
+        fun simpan(daftar: JSONArray) =
+            prefs.edit().putString(KUNCI_INGATAN, daftar.toString()).apply()
+        return when {
+            k.startsWith("ingat ") || k.startsWith("tolong ingat ") -> {
+                val isi = kalimat
+                    .replace(Regex("(?i)^tolong ingat\s+"), "")
+                    .replace(Regex("(?i)^ingat\s+"), "")
+                    .trim().removeSuffix(".")
+                if (isi.isBlank()) {
+                    "Mau saya ingat apa? Contohnya: ingat nama saya Lutfi."
+                } else {
+                    val baru = JSONArray()
+                    var sudah = false
+                    for (i in 0 until ingatan.length()) {
+                        val lama = ingatan.getString(i)
+                        if (lama.equals(isi, ignoreCase = true)) sudah = true
+                        baru.put(lama)
+                    }
+                    if (!sudah) baru.put(isi)
+                    simpan(baru)
+                    "Siap, saya ingat dengan jelas: $isi. " +
+                        "Tanyakan \"apa yang kamu ingat tentang saya\" untuk membukanya lagi."
+                }
+            }
+            k.contains("apa yang kamu ingat") || k.contains("kamu ingat apa") ||
+                k == "ingatanmu apa saja" -> {
+                if (ingatan.length() == 0) {
+                    "Belum ada yang Anda minta saya ingat. Bilang saja: " +
+                        "ingat, lalu sebutkan yang mau diingat."
+                } else {
+                    val daftar = (0 until ingatan.length())
+                        .joinToString(". ") { "${it + 1}. ${ingatan.getString(it)}" }
+                    "Yang saya ingat dengan jelas tentang Anda: $daftar."
+                }
+            }
+            k.startsWith("lupakan ") -> {
+                val isi = kalimat.replace(Regex("(?i)^lupakan\s+"), "").trim()
+                val baru = JSONArray()
+                var terhapus = 0
+                for (i in 0 until ingatan.length()) {
+                    val lama = ingatan.getString(i)
+                    if (lama.contains(isi, ignoreCase = true)) terhapus++
+                    else baru.put(lama)
+                }
+                simpan(baru)
+                if (terhapus > 0) "Baik, sudah saya lupakan: $isi."
+                else "Itu tidak ada di ingatan saya, jadi tidak ada yang dilupakan."
+            }
+            else -> null
+        }
     }
 
     /** Daftar aplikasi PLA yang menyatu dengan PLA AI Mandiri. */
@@ -1081,6 +1150,7 @@ class MainActivity : Activity() {
         private val WARNA_GARIS = Color.rgb(220, 228, 224)
 
         private const val KUNCI_TERSIMPAN = "percakapan_tersimpan"
+        private const val KUNCI_INGATAN = "ingatan_pengguna"
         private const val KUNCI_MODEL = "model_terpilih"
         private const val KUNCI_MODEL_OTOMATIS = "model_otomatis"
         private const val KODE_IZIN_MIKROFON = 7

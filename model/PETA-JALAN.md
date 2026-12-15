@@ -16,6 +16,33 @@ sampai tuntas, tidak dicampur.
 - PLA v1 boleh mengenali perintah browsing supaya penggunanya paham
   arahnya, tetapi browsing sungguhan bukan tugas PLA v1.
 
+## Tingkatan tiap model (rancangan Lutfi 15 Desember 2026)
+
+- Tiap model punya tingkatan yang bisa dipilih pengguna, naik
+  bertingkat: PLA v1 mini sekitar 50 juta pertanyaan, menengah
+  sekitar 100 juta, lalu tingkatan berikutnya naik lagi. Begitu
+  pula model kedua, ketiga, dan seterusnya.
+- Daftar pilihan di aplikasi hanya menampilkan tingkatan yang
+  benar-benar sudah ada. Tingkatan berikutnya tidak dimunculkan
+  dulu; ia muncul otomatis di daftar yang sama kalau sudah dibuat.
+- Yang ada sekarang: PLA v1 tingkatan awal menuju mini 50 juta.
+  Bank soal terverifikasi naik 10 ribu per hari dalam pengumpulan,
+  diterapkan ke aplikasi sebagai paket mingguan.
+
+## Ingatan profesional (rancangan Lutfi 15 Desember 2026)
+
+- AI wajib punya ingatan yang profesional: ingat dengan jelas,
+  bukan ingatan yang kabur.
+- Fakta yang diminta pengguna untuk diingat ("ingat nama saya
+  ...") disimpan persis seperti dicatat di ponsel, bisa
+  ditanyakan lagi ("apa yang kamu ingat tentang saya") dan
+  dibuka kembali apa adanya, bisa dilupakan atas perintah.
+- Percakapan tersimpan menyimpan seluruh rangkaian gelembung dan
+  bisa dibuka lagi persis seperti semula.
+- Yang tidak dicatat tidak dikarang. Ingatan hanya di ponsel,
+  tidak dikirim ke mana pun.
+- Rinciannya di `model/RANCANGAN-TINGKATAN-DAN-INGATAN.md`.
+
 ## Model kedua — browsing internet atas perintah pengguna
 
 - Memahami perintah browsing, mencari di internet, lalu merangkum
