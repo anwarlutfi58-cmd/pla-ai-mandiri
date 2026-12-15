@@ -967,7 +967,8 @@ class MainActivity : Activity() {
             try { startActivity(bukaManager) } catch (e: Exception) { }
         }
         return "Lagu \"$judul\" belum ketemu di penyimpanan HP Anda. " +
-            "Saya bukakan pla-Manager untuk mencarinya di sana. " +
+            (if (bukaManager != null) "Saya bukakan pla-Manager untuk mencarinya di sana. "
+             else "pla-Manager belum terpasang di ponsel ini. ") +
             "Kalau tetap tidak ketemu, mau saya carikan di internet? " +
             "Jawab ya kalau setuju, tidak kalau tidak mau."
     }
