@@ -9,8 +9,8 @@ sleep 4
 adb exec-out screencap -p > tangkapan/01-beranda.png
 
 cari_titik() {
-  adb shell uiautomator dump /sdcard/layar.xml >/dev/null
-  adb pull /sdcard/layar.xml /tmp/layar.xml >/dev/null
+  adb shell uiautomator dump /sdcard/layar.xml >/dev/null 2>&1 || return 1
+  adb pull /sdcard/layar.xml /tmp/layar.xml >/dev/null 2>&1 || return 1
   python3 - "$1" <<'PYEOF'
 import re, sys
 xml = open('/tmp/layar.xml', encoding='utf-8').read()
