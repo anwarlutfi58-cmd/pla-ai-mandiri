@@ -8,37 +8,44 @@ adb shell am start -n id.pla.aimandiri/.MainActivity
 sleep 4
 adb exec-out screencap -p > tangkapan/01-beranda.png
 
-ketuk_teks() {
+cari_titik() {
   adb shell uiautomator dump /sdcard/layar.xml >/dev/null
   adb pull /sdcard/layar.xml /tmp/layar.xml >/dev/null
-  python3 - "$1" <<'PY' > /tmp/titik.txt
+  python3 - "$1" <<'PYEOF'
 import re, sys
 xml = open('/tmp/layar.xml', encoding='utf-8').read()
 target = sys.argv[1]
-for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-    if target in m.group(1):
-        x = (int(m.group(2)) + int(m.group(4))) // 2
-        y = (int(m.group(3)) + int(m.group(5))) // 2
-        print(x, y)
-        break
-else:
-    for m in re.finditer(r'content-desc="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+for atribut in ('text', 'content-desc'):
+    for m in re.finditer(atribut + r'="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
         if target in m.group(1):
-            x = (int(m.group(2)) + int(m.group(4))) // 2
-            y = (int(m.group(3)) + int(m.group(5))) // 2
-            print(x, y)
-            break
-PY
-  read -r X Y < /tmp/titik.txt
-  echo "Ketuk '$1' di $X,$Y"
-  adb shell input tap "$X" "$Y"
+            print((int(m.group(2)) + int(m.group(4))) // 2, (int(m.group(3)) + int(m.group(5))) // 2)
+            sys.exit(0)
+sys.exit(1)
+PYEOF
+}
+
+ketuk_teks() {
+  local titik=""
+  for percobaan in 1 2 3 4 5 6; do
+    if titik=$(cari_titik "$1"); then break; fi
+    if [ "$percobaan" -le 3 ]; then
+      adb shell input swipe 540 1500 540 700 300
+    else
+      adb shell input swipe 540 700 540 1600 300
+    fi
+    sleep 1
+  done
+  if [ -z "$titik" ]; then
+    echo "Tidak ketemu di layar: $1" >&2
+    return 1
+  fi
+  echo "Ketuk '$1' di $titik"
+  adb shell input tap $titik
   sleep 2
 }
 
 ketuk_teks "Ngobrol dengan kecerdasan buatan"
 adb exec-out screencap -p > tangkapan/02-ngobrol.png
-adb shell input swipe 540 1500 540 700 300
-sleep 2
 ketuk_teks "Berapa 123 ditambah 456"
 adb shell input swipe 540 700 540 1600 300
 sleep 2
