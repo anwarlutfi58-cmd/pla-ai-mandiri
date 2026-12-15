@@ -258,14 +258,14 @@ class MainActivity : Activity() {
 
     /**
      * Percakapan dua arah seperti WhatsApp: pertanyaan pengguna jadi
-     * gelembung di kanan, jawaban PLA v1 di kiri, berurutan ke bawah,
+     * gelembung di kanan, jawaban PLA di kiri, berurutan ke bawah,
      * kolom teks kosong lagi sesudah terkirim. Bilah bawah tetap
      * berisi tombol memilih model secara otomatis, Simpan percakapan,
      * Mikrofon, kolom isian teks, dan Kirim.
      */
     private fun bangunNgobrol(): LinearLayout {
         if (pesan.isEmpty()) {
-            pesan.add(false to "Halo, saya PLA v1. Silakan tulis atau ucapkan " +
+            pesan.add(false to "Halo, saya PLA. Silakan tulis atau ucapkan " +
                 "pertanyaan Anda, atau pilih salah satu contoh pertanyaan.")
         }
         val akar = LinearLayout(this).apply {
@@ -398,7 +398,9 @@ class MainActivity : Activity() {
         return akar
     }
 
-    /** Satu gelembung pesan: pengguna di kanan, PLA v1 di kiri. */
+    /** Satu gelembung pesan: pengguna di kanan, PLA di kiri.
+     * Nama model tidak tampil di percakapan, cukup di daftar
+     * pilihan model (koreksi Lutfi 15 Desember 2026). */
     private fun gelembung(dariPengguna: Boolean, teks: String): LinearLayout {
         val baris = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -418,7 +420,7 @@ class MainActivity : Activity() {
                 if (dariPengguna) WARNA_UTAMA else WARNA_GARIS
             )
             setPadding(dp(16), dp(12), dp(16), dp(12))
-            contentDescription = (if (dariPengguna) "Anda: " else "PLA v1: ") + teks
+            contentDescription = (if (dariPengguna) "Anda: " else "PLA: ") + teks
         })
         return baris
     }
@@ -1126,7 +1128,7 @@ class MainActivity : Activity() {
             "Pijat Lutfi Anwar supaya jadwal dan transportasinya diatur."
         "cari_internet" -> "Browsing itu tugas model kedua nanti: mencari di " +
             "internet atas perintah Anda, lalu merangkum jawabannya dalam Bahasa " +
-            "Indonesia. Saya PLA v1, tugas saya menjawab pertanyaan ribuan di " +
+            "Indonesia. Saya PLA, tugas saya menjawab pertanyaan ribuan di " +
             "ponsel tanpa internet."
         else -> "Siap, saya bantu."
     }
