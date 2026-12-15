@@ -40,8 +40,9 @@ adb exec-out screencap -p > tangkapan/02-ngobrol.png
 ketuk_teks "Contoh: berapa 123"
 adb shell input text "Berapa%20123%20ditambah%20456"
 sleep 1
+adb shell input keyevent 4
+sleep 2
 ketuk_teks "Kirim pertanyaan"
-adb shell input keyevent 111
 sleep 2
 adb exec-out screencap -p > tangkapan/03-jawaban.png
 ls -l tangkapan
