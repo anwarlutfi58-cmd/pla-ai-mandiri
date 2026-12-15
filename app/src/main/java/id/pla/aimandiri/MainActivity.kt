@@ -80,6 +80,7 @@ class MainActivity : Activity() {
         }
         when (tujuan) {
             Layar.BERANDA -> isiBeranda(akar)
+            Layar.NGOBROL -> Unit // ditangani bangunNgobrol() di atas
             Layar.TERSIMPAN -> isiTersimpan(akar)
             Layar.DETAIL -> isiDetail(akar)
             Layar.MODEL -> isiModel(akar)
