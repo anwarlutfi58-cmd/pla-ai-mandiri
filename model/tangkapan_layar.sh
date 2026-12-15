@@ -49,7 +49,7 @@ adb exec-out screencap -p > tangkapan/02-ngobrol.png
 ketuk_teks "Tolong putarkan musik dong"
 adb exec-out screencap -p > tangkapan/03-tanya-lagu.png
 ketuk_teks "Tulis pertanyaan"
-adb shell input text "Ada%20Apa%20Denganmu"
+adb shell input text "Ada%sApa%sDenganmu"
 sleep 1
 adb shell input keyevent 4
 sleep 1
