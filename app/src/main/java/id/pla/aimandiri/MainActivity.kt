@@ -34,7 +34,7 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
 
-    private enum class Layar { BERANDA, NGOBROL, TERSIMPAN, DETAIL, PENGATURAN, TENTANG, KEBIJAKAN }
+    private enum class Layar { BERANDA, NGOBROL, TERSIMPAN, DETAIL, MODEL, PENGATURAN, TENTANG, KEBIJAKAN }
 
     private lateinit var model: ModelAi
     private lateinit var mesinJawab: MesinJawab
@@ -75,6 +75,7 @@ class MainActivity : Activity() {
             Layar.NGOBROL -> isiNgobrol(akar)
             Layar.TERSIMPAN -> isiTersimpan(akar)
             Layar.DETAIL -> isiDetail(akar)
+            Layar.MODEL -> isiModel(akar)
             Layar.PENGATURAN -> isiPengaturan(akar)
             Layar.TENTANG -> isiTentang(akar)
             Layar.KEBIJAKAN -> isiKebijakan(akar)
@@ -212,6 +213,10 @@ class MainActivity : Activity() {
             "Percakapan tersimpan",
             "Percakapan yang Anda simpan terkumpul di sini."
         ) { tampilkan(Layar.TERSIMPAN) })
+        akar.addView(barisPilihan(
+            "Model kecerdasan buatan",
+            "PLA v1 dipilih. Ketuk untuk melihat daftar model."
+        ) { tampilkan(Layar.MODEL) })
         akar.addView(barisPilihan(
             "Pengaturan",
             "Atur contoh pertanyaan dan penyimpanan percakapan."
@@ -404,6 +409,45 @@ class MainActivity : Activity() {
         })
     }
 
+    // ---------- Pemilih model ----------
+
+    /**
+     * Daftar pilihan model vertikal, seperti pemilih model Gemini:
+     * model yang tersedia bisa dipilih, model berikutnya masuk daftar
+     * yang sama. Sekarang baru PLA v1 yang tersedia.
+     */
+    private fun isiModel(akar: LinearLayout) {
+        kepala(
+            akar,
+            "Model kecerdasan buatan",
+            "Pilih model yang dipakai. Model baru nanti masuk daftar ini."
+        )
+        val terpilih = prefs.getString(KUNCI_MODEL, "pla_v1")
+        akar.addView(barisPilihan(
+            "PLA v1" + if (terpilih == "pla_v1") " (dipilih)" else "",
+            "Menjawab pertanyaan ribuan di ponsel tanpa internet. " +
+                "Kemampuan naik 10 ribu pertanyaan setiap hari."
+        ) {
+            prefs.edit().putString(KUNCI_MODEL, "pla_v1").apply()
+            tampilkan(Layar.MODEL)
+        })
+        akar.addView(barisPilihan(
+            "Model kedua (belum tersedia)",
+            "Browsing internet atas perintah pengguna. Dibuat sesudah " +
+                "PLA v1 tembus 50 juta pertanyaan."
+        ) { })
+        akar.addView(barisPilihan(
+            "Model ketiga (belum tersedia)",
+            "Agen yang bisa bertindak atas perintah dan persetujuan " +
+                "pengguna. Dibuat sesudah model kedua."
+        ) { })
+        akar.addView(barisPilihan(
+            "Pembuat gambar (belum tersedia)",
+            "Membuat gambar dari teks dengan hasil yang bagus. " +
+                "Dibuat sesudah model ketiga."
+        ) { })
+    }
+
     // ---------- Pengaturan ----------
 
     private fun isiPengaturan(akar: LinearLayout) {
@@ -529,6 +573,7 @@ class MainActivity : Activity() {
         private val WARNA_GARIS = Color.rgb(220, 228, 224)
 
         private const val KUNCI_TERSIMPAN = "percakapan_tersimpan"
+        private const val KUNCI_MODEL = "model_terpilih"
         private const val KUNCI_CONTOH = "tampilkan_contoh"
         private const val KUNCI_SIMPAN_OTOMATIS = "simpan_otomatis"
 
