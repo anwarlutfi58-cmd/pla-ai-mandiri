@@ -13,6 +13,14 @@
             <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
         </intent>
         <package android:name="com.pla.player" />
+        <package android:name="id.pla.store" />
+        <package android:name="com.pla.game" />
+        <package android:name="com.pla.manajer" />
+        <package android:name="com.pla.voice" />
+        <package android:name="com.pla.tts" />
+        <package android:name="id.pla.installer" />
+        <package android:name="com.pla.roomplayer" />
+        <package android:name="com.pla.humantap" />
     </queries>
     <application
         android:label="PLA AI Mandiri"

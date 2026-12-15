@@ -55,15 +55,24 @@ adb shell input keyevent 4
 sleep 1
 ketuk_teks "Kirim pertanyaan"
 adb exec-out screencap -p > tangkapan/04-putar-lagu.png
+adb shell input keyevent 4
+sleep 2
+ketuk_teks "Tulis pertanyaan"
+adb shell input text "Buka%saplikasi%sPLA%sStore"
+sleep 1
+adb shell input keyevent 4
+sleep 1
+ketuk_teks "Kirim pertanyaan"
+adb exec-out screencap -p > tangkapan/05-buka-store.png
 ketuk_teks "Simpan percakapan"
 adb shell input keyevent 4
 sleep 2
 ketuk_teks "Percakapan tersimpan"
-adb exec-out screencap -p > tangkapan/05-tersimpan.png
+adb exec-out screencap -p > tangkapan/06-tersimpan.png
 adb shell input keyevent 4
 sleep 2
 ketuk_teks "Pengaturan"
-adb exec-out screencap -p > tangkapan/06-pengaturan.png
+adb exec-out screencap -p > tangkapan/07-pengaturan.png
 ketuk_teks "Model kecerdasan buatan"
-adb exec-out screencap -p > tangkapan/07-model.png
+adb exec-out screencap -p > tangkapan/08-model.png
 ls -l tangkapan

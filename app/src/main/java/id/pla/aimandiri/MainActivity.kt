@@ -762,7 +762,85 @@ class MainActivity : Activity() {
             tombolMedia(KeyEvent.KEYCODE_MEDIA_PREVIOUS)
             "Siap, kembali ke lagu sebelumnya."
         }
+        "buka_aplikasi" -> {
+            val aplikasi = aplikasiDari(kalimat)
+            if (aplikasi == null) jawaban(maksud) else bukaAplikasi(aplikasi)
+        }
+        "instal_aplikasi" -> {
+            val aplikasi = aplikasiDari(kalimat)
+            if (aplikasi == null) jawaban(maksud)
+            else kePlaStore("instal", aplikasi)
+        }
+        "perbarui_aplikasi" -> kePlaStore("perbarui", aplikasiDari(kalimat))
+        "volume_naik" -> { aturVolume(true); jawaban(maksud) }
+        "volume_turun" -> { aturVolume(false); jawaban(maksud) }
         else -> jawaban(maksud)
+    }
+
+    /** Daftar aplikasi PLA yang menyatu dengan PLA AI Mandiri. */
+    private data class AplikasiPla(val nama: String, val paket: String, val alias: List<String>)
+
+    private val aplikasiPla = listOf(
+        AplikasiPla("PLA Player", "com.pla.player", listOf("pla player", "player", "pemutar")),
+        AplikasiPla("PLA Store", "id.pla.store", listOf("pla store", "store", "toko")),
+        AplikasiPla("PLA Game", "com.pla.game", listOf("pla game", "game", "permainan")),
+        AplikasiPla("pla-Manager", "com.pla.manajer", listOf("pla manager", "manager", "manajer", "pengelola berkas")),
+        AplikasiPla("PLA Voice Keyboard", "com.pla.voice", listOf("voice keyboard", "keyboard", "papan ketik")),
+        AplikasiPla("TTS2", "com.pla.tts", listOf("tts2", "tts", "suara")),
+        AplikasiPla("PLA Installer", "id.pla.installer", listOf("pla installer", "installer", "pemasang")),
+        AplikasiPla("PLA Room Player", "com.pla.roomplayer", listOf("room player", "room")),
+        AplikasiPla("Tap-Tap Layar", "com.pla.humantap", listOf("tap tap", "tap-tap")),
+    )
+
+    private fun aplikasiDari(kalimat: String): AplikasiPla? {
+        val k = kalimat.lowercase()
+        return aplikasiPla.maxByOrNull { app ->
+            app.alias.filter { k.contains(it) }.maxOfOrNull { it.length } ?: 0
+        }?.takeIf { app -> app.alias.any { k.contains(it) } }
+    }
+
+    private fun bukaAplikasi(aplikasi: AplikasiPla): String {
+        val niat = packageManager.getLaunchIntentForPackage(aplikasi.paket)
+        return if (niat != null) {
+            startActivity(niat)
+            "Siap, ${aplikasi.nama} saya bukakan."
+        } else {
+            "${aplikasi.nama} belum terpasang di ponsel ini. " +
+                "Mau saya bukakan PLA Store untuk memasangnya? " +
+                "Bilang saja: instal ${aplikasi.nama}."
+        }
+    }
+
+    /**
+     * Instal/perbarui lewat PLA Store, dengan perintah terlampir
+     * supaya PLA Store tahu aplikasi mana yang dimaksud.
+     */
+    private fun kePlaStore(perintah: String, aplikasi: AplikasiPla?): String {
+        val niat = packageManager.getLaunchIntentForPackage("id.pla.store")
+            ?: return "PLA Store belum terpasang di ponsel ini, jadi saya belum " +
+                "bisa memasang atau memperbarui aplikasi lewat toko PLA."
+        niat.putExtra("pla_perintah", perintah)
+        if (aplikasi != null) {
+            niat.putExtra("pla_aplikasi", aplikasi.nama)
+            niat.putExtra("pla_paket", aplikasi.paket)
+        }
+        startActivity(niat)
+        return if (perintah == "instal" && aplikasi != null) {
+            "Siap, saya bukakan PLA Store untuk memasang ${aplikasi.nama}. " +
+                "Ketuk Instal aplikasi di sana untuk memasangnya."
+        } else {
+            "Siap, saya bukakan PLA Store untuk memeriksa pembaruan. " +
+                "Ketuk Segarkan, lalu Perbarui aplikasi pada aplikasi yang ada pembaruannya."
+        }
+    }
+
+    private fun aturVolume(naik: Boolean) {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        audio.adjustStreamVolume(
+            AudioManager.STREAM_MUSIC,
+            if (naik) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER,
+            AudioManager.FLAG_SHOW_UI
+        )
     }
 
     /** Ambil judul lagu dari kalimat perintah, kosong bila tidak disebut. */
@@ -840,10 +918,14 @@ class MainActivity : Activity() {
         "lagu_berikutnya" -> "Siap, lanjut ke lagu berikutnya."
         "lagu_sebelumnya" -> "Siap, kembali ke lagu sebelumnya."
         "cari_lagu" -> "Siap, sebutkan judul atau penyanyi lagu yang dicari."
-        "baca_layar" -> "Siap, isi layar dibacakan."
-        "buka_aplikasi" -> "Siap, aplikasinya dibuka."
-        "instal_aplikasi" -> "Siap, aplikasi diinstal dari PLA Store."
-        "perbarui_aplikasi" -> "Siap, pembaruan aplikasi diperiksa di PLA Store."
+        "baca_layar" -> "Membaca isi layar aplikasi lain butuh layanan " +
+            "aksesibilitas PLA yang sedang disiapkan tahap berikutnya. " +
+            "Untuk sekarang TalkBack atau CSR Anda yang membacakan layar."
+        "buka_aplikasi" -> "Aplikasi apa yang mau dibuka? Sebutkan namanya, " +
+            "misalnya PLA Player, PLA Store, atau PLA Game."
+        "instal_aplikasi" -> "Aplikasi apa yang mau diinstal? Sebutkan namanya, " +
+            "nanti saya bukakan PLA Store untuk memasangnya."
+        "perbarui_aplikasi" -> "Saya bukakan PLA Store untuk memeriksa pembaruan."
         "volume_naik" -> "Siap, volume dinaikkan."
         "volume_turun" -> "Siap, volume diturunkan."
         "atur_kecepatan_suara" -> "Siap, kecepatan suara diatur dari daftar angka."
