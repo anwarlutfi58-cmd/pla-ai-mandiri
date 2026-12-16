@@ -338,6 +338,16 @@ KELOMPOK = {
     "bilangan-romawi": ["angka ke romawi", "romawi ke angka"],
     "suhu": ["celsius ke fahrenheit", "fahrenheit ke celsius"],
     "bilangan-istimewa": ["genap ganjil", "bilangan prima", "banyak faktor"],
+    "waktu-dan-tanggal-hitungan": ["menit dalam jam", "detik dalam menit",
+                                   "jam dalam hari", "hari dalam minggu",
+                                   "bulan dalam tahun", "hari ditambah"],
+    "belanja-dan-uang": ["total belanja", "uang kembalian",
+                         "harga setelah diskon"],
+    "perbandingan-dan-skala": ["sederhanakan perbandingan",
+                               "jarak sebenarnya skala", "kecepatan rata rata"],
+    "pola-bilangan": ["suku berikutnya pola", "suku ke n pola"],
+    "konversi-luas-volume-data": ["konversi luas", "konversi volume kubik",
+                                  "konversi data digital"],
 }
 KATEGORI_KE_KELOMPOK = {k: g for g, daftar in KELOMPOK.items() for k in daftar}
 
@@ -589,6 +599,152 @@ def main():
         tambah("banyak faktor", f"berapa banyak faktor dari {n}",
                f"mempunyai {banyak} faktor.")
 
+    # --- kelompok waktu-dan-tanggal-hitungan (17 Desember 2026, pengumpulan)
+    for n in rng.sample(range(2, 3000), 700):
+        tambah("menit dalam jam", f"berapa menit dalam {n} jam",
+               f"= {format_id(n * 60)} menit.")
+    for n in rng.sample(range(2, 4000), 600):
+        tambah("detik dalam menit", f"berapa detik dalam {n} menit",
+               f"= {format_id(n * 60)} detik.")
+    for n in rng.sample(range(2, 2000), 500):
+        tambah("jam dalam hari", f"berapa jam dalam {n} hari",
+               f"= {format_id(n * 24)} jam.")
+    for n in rng.sample(range(2, 2000), 400):
+        tambah("hari dalam minggu", f"berapa hari dalam {n} minggu",
+               f"= {format_id(n * 7)} hari.")
+    for n in rng.sample(range(2, 1000), 300):
+        tambah("bulan dalam tahun", f"berapa bulan dalam {n} tahun",
+               f"= {format_id(n * 12)} bulan.")
+    for i, hari in enumerate(HARI):
+        for n in rng.sample(range(1, 366), 100):
+            tambah("hari ditambah",
+                   f"hari {hari.lower()} ditambah {n} hari jadi hari apa",
+                   f"adalah hari {HARI[(i + n) % 7]}.")
+
+    # --- kelompok belanja-dan-uang (17 Desember 2026, pengumpulan)
+    barang = ["buku tulis", "pensil", "pulpen", "penghapus", "penggaris",
+              "roti", "susu kotak", "telur", "mie instan", "sabun mandi",
+              "sampo", "pasta gigi", "beras sekilo", "gula sekilo",
+              "minyak goreng", "kopi sachet", "teh celup", "biskuit",
+              "kerupuk", "tempe"]
+    dibuat = 0
+    while dibuat < 900:
+        nama = rng.choice(barang)
+        harga = rng.randint(2, 200) * 500
+        banyak = rng.randint(2, 50)
+        if tambah("total belanja",
+                  f"harga satu {nama} rp{harga} beli {banyak} berapa totalnya",
+                  f"= Rp{format_id(harga * banyak)}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 800:
+        uang = rng.choice([10000, 20000, 50000, 100000, 150000, 200000])
+        harga = rng.randint(2, uang // 500 - 1) * 500
+        if tambah("uang kembalian",
+                  f"uang rp{uang} harga barang rp{harga} kembali berapa",
+                  f"= Rp{format_id(uang - harga)}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 800:
+        harga = rng.randint(10, 2000) * 1000
+        diskon = rng.choice([5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90])
+        bayar = harga * (100 - diskon) // 100
+        if tambah("harga setelah diskon",
+                  f"harga rp{harga} diskon {diskon} persen jadi berapa",
+                  f"= Rp{format_id(bayar)}."):
+            dibuat += 1
+
+    # --- kelompok perbandingan-dan-skala (17 Desember 2026, pengumpulan)
+    dibuat = 0
+    while dibuat < 800:
+        a, b = rng.randint(2, 900), rng.randint(2, 900)
+        bagi = math.gcd(a, b)
+        if tambah("sederhanakan perbandingan",
+                  f"sederhanakan perbandingan {a} : {b}",
+                  f"= {a // bagi}:{b // bagi}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 700:
+        skala = rng.choice([1000, 2000, 5000, 10000, 20000, 25000, 50000,
+                            100000, 200000, 250000, 500000, 1000000])
+        jarak_peta = rng.randint(1, 60)
+        km = jarak_peta * skala / 100000
+        if tambah("jarak sebenarnya skala",
+                  f"skala peta 1:{skala} jarak di peta {jarak_peta} cm "
+                  f"jarak sebenarnya berapa km",
+                  f"= {format_id(km)} km."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 700:
+        kecepatan = rng.randint(5, 150)
+        waktu = rng.randint(1, 15)
+        jarak = kecepatan * waktu
+        if tambah("kecepatan rata rata",
+                  f"jarak {jarak} km ditempuh {waktu} jam "
+                  f"kecepatan rata rata berapa km per jam",
+                  f"= {format_id(kecepatan)} km per jam."):
+            dibuat += 1
+
+    # --- kelompok pola-bilangan (17 Desember 2026, pengumpulan)
+    dibuat = 0
+    while dibuat < 900:
+        awal, beda = rng.randint(1, 900), rng.randint(2, 90)
+        suku = [awal + beda * i for i in range(4)]
+        tanya = ("pola bilangan " + " ".join(str(s) for s in suku) +
+                 " suku berikutnya apa")
+        if tambah("suku berikutnya pola", tanya,
+                  f"= {format_id(awal + beda * 4)}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 800:
+        awal, beda = rng.randint(1, 500), rng.randint(2, 60)
+        ke = rng.randint(5, 120)
+        suku = [awal + beda * i for i in range(3)]
+        tanya = ("pola bilangan " + " ".join(str(s) for s in suku) +
+                 f" suku ke {ke} berapa")
+        if tambah("suku ke n pola", tanya,
+                  f"= {format_id(awal + beda * (ke - 1))}."):
+            dibuat += 1
+
+    # --- kelompok konversi-luas-volume-data (17 Desember 2026, pengumpulan)
+    luas = [("meter persegi", "sentimeter persegi", 10000.0),
+            ("kilometer persegi", "hektare", 100.0),
+            ("hektare", "meter persegi", 10000.0),
+            ("meter persegi", "hektare", 0.0001),
+            ("sentimeter persegi", "meter persegi", 0.0001),
+            ("kilometer persegi", "meter persegi", 1000000.0)]
+    dibuat = 0
+    while dibuat < 600:
+        dari, ke, faktor = rng.choice(luas)
+        nilai = rng.randint(1, 900)
+        if tambah("konversi luas", f"{nilai} {dari} berapa {ke}",
+                  f"= {format_id(nilai * faktor)} {ke}."):
+            dibuat += 1
+    volume = [("meter kubik", "liter", 1000.0),
+              ("sentimeter kubik", "mililiter", 1.0),
+              ("liter", "sentimeter kubik", 1000.0),
+              ("meter kubik", "sentimeter kubik", 1000000.0),
+              ("liter", "meter kubik", 0.001)]
+    dibuat = 0
+    while dibuat < 500:
+        dari, ke, faktor = rng.choice(volume)
+        nilai = rng.randint(1, 900)
+        if tambah("konversi volume kubik", f"{nilai} {dari} berapa {ke}",
+                  f"= {format_id(nilai * faktor)} {ke}."):
+            dibuat += 1
+    # Data digital memakai hitungan biner yang lazim di buku pelajaran:
+    # 1 kilobyte = 1024 byte, dan seterusnya.
+    data = [("kilobyte", "byte", 1024), ("megabyte", "kilobyte", 1024),
+            ("gigabyte", "megabyte", 1024), ("terabyte", "gigabyte", 1024),
+            ("megabyte", "byte", 1024 * 1024)]
+    dibuat = 0
+    while dibuat < 600:
+        dari, ke, faktor = rng.choice(data)
+        nilai = rng.randint(1, 900)
+        if tambah("konversi data digital", f"{nilai} {dari} berapa {ke}",
+                  f"= {format_id(nilai * faktor)} {ke}."):
+            dibuat += 1
+
     rng.shuffle(bank)
     pengetahuan = {
         "nama_model": "PLA v1",
@@ -649,7 +805,9 @@ def main():
               "",
               "Catatan jujur: sebagian besar soal adalah hitungan, konversi "
               "satuan, angka ke kata, pecahan, geometri, bilangan romawi, "
-              "suhu, dan bilangan istimewa, yang memang bisa dijawab PLA v1 "
+              "suhu, bilangan istimewa, waktu dan tanggal hitungan, belanja "
+              "dan uang, perbandingan dan skala, pola bilangan, serta "
+              "konversi luas/volume/data digital, yang memang bisa dijawab PLA v1 "
               "tanpa batas jumlah. Soal pengetahuan (geografi, kalender, "
               "fakta umum, sinonim/antonim, percakapan) jumlahnya lebih "
               "kecil dan ditambah bertahap setiap hari. Kemampuan umum di "

@@ -41,7 +41,12 @@ class MesinJawab(pengetahuanJson: String) {
     fun jawab(pertanyaan: String): String? {
         val teks = normalisasi(pertanyaan)
         if (teks.isBlank()) return null
-        return jawabPecahan(teks)
+        return jawabWaktuTanggalHitungan(teks)
+            ?: jawabBelanjaUang(teks)
+            ?: jawabPerbandinganSkala(teks)
+            ?: jawabPolaBilangan(teks)
+            ?: jawabKonversiLuasVolumeData(teks)
+            ?: jawabPecahan(teks)
             ?: jawabGeometri(teks)
             ?: jawabRomawi(teks)
             ?: jawabSuhu(teks)
@@ -55,6 +60,120 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabIbukota(teks)
             ?: jawabSinonimAntonim(teks)
             ?: jawabFakta(teks)
+    }
+
+    // Kelompok waktu-dan-tanggal-hitungan.
+    private fun jawabWaktuTanggalHitungan(teks: String): String? {
+        val pola = listOf(
+            Triple(Regex("""berapa menit dalam (\d+) jam"""), 60L, "menit"),
+            Triple(Regex("""berapa detik dalam (\d+) menit"""), 60L, "detik"),
+            Triple(Regex("""berapa jam dalam (\d+) hari"""), 24L, "jam"),
+            Triple(Regex("""berapa hari dalam (\d+) minggu"""), 7L, "hari"),
+            Triple(Regex("""berapa bulan dalam (\d+) tahun"""), 12L, "bulan")
+        )
+        for ((regex, faktor, satuan) in pola) {
+            regex.find(teks)?.let { m ->
+                val n = m.groupValues[1].toLong()
+                return "${formatId(n.toDouble())} dikali $faktor = " +
+                    "${formatId((n * faktor).toDouble())} $satuan."
+            }
+        }
+        Regex("""hari (senin|selasa|rabu|kamis|jumat|sabtu|minggu) ditambah (\d+) hari""")
+            .find(teks)?.let { m ->
+                val i = HARI.indexOfFirst { it.lowercase() == m.groupValues[1] }
+                val n = m.groupValues[2].toLong()
+                val hasil = HARI[((i + n) % 7).toInt()]
+                return "Hari ${HARI[i]} ditambah ${formatId(n.toDouble())} hari " +
+                    "adalah hari $hasil."
+            }
+        return null
+    }
+
+    // Kelompok belanja-dan-uang.
+    private fun jawabBelanjaUang(teks: String): String? {
+        Regex("""harga satu .+ rp(\d+) beli (\d+) berapa totalnya""").find(teks)?.let { m ->
+            val harga = m.groupValues[1].toLong(); val banyak = m.groupValues[2].toLong()
+            return "Total belanja = Rp${formatId((harga * banyak).toDouble())}."
+        }
+        Regex("""uang rp(\d+) harga barang rp(\d+) kembali berapa""").find(teks)?.let { m ->
+            val uang = m.groupValues[1].toLong(); val harga = m.groupValues[2].toLong()
+            return "Uang kembali = Rp${formatId((uang - harga).toDouble())}."
+        }
+        Regex("""harga rp(\d+) diskon (\d+) persen jadi berapa""").find(teks)?.let { m ->
+            val harga = m.groupValues[1].toDouble(); val diskon = m.groupValues[2].toDouble()
+            return "Harga setelah diskon = Rp${formatId(harga * (100 - diskon) / 100)}."
+        }
+        return null
+    }
+
+    // Kelompok perbandingan-dan-skala.
+    private fun jawabPerbandinganSkala(teks: String): String? {
+        Regex("""sederhanakan perbandingan (\d+) : (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            val bagi = fpb(a, b)
+            return "Perbandingan ${formatId(a.toDouble())} : ${formatId(b.toDouble())} " +
+                "disederhanakan = ${a / bagi}:${b / bagi}."
+        }
+        Regex("""skala peta 1:(\d+) jarak di peta (\d+) cm jarak sebenarnya berapa km""")
+            .find(teks)?.let { m ->
+                val skala = m.groupValues[1].toDouble()
+                val jarakPeta = m.groupValues[2].toDouble()
+                return "Jarak sebenarnya = ${formatId(jarakPeta * skala / 100000)} km."
+            }
+        Regex("""jarak (\d+) km ditempuh (\d+) jam kecepatan rata rata berapa km per jam""")
+            .find(teks)?.let { m ->
+                val jarak = m.groupValues[1].toDouble(); val waktu = m.groupValues[2].toDouble()
+                if (waktu == 0.0) return "Waktu tempuh tidak boleh nol."
+                return "Kecepatan rata-rata = ${formatId(jarak / waktu)} km per jam."
+            }
+        return null
+    }
+
+    // Kelompok pola-bilangan (pola aritmetika: beda tetap).
+    private fun jawabPolaBilangan(teks: String): String? {
+        Regex("""pola bilangan (-?\d+) (-?\d+) (-?\d+) (-?\d+) suku berikutnya""")
+            .find(teks)?.let { m ->
+                val suku = (1..4).map { m.groupValues[it].toLong() }
+                val beda = suku[1] - suku[0]
+                return "Suku berikutnya = ${formatId((suku[3] + beda).toDouble())}."
+            }
+        Regex("""pola bilangan (-?\d+) (-?\d+) (-?\d+) suku ke (\d+) berapa""")
+            .find(teks)?.let { m ->
+                val awal = m.groupValues[1].toLong()
+                val beda = m.groupValues[2].toLong() - awal
+                val ke = m.groupValues[4].toLong()
+                return "Suku ke-$ke = ${formatId((awal + beda * (ke - 1)).toDouble())}."
+            }
+        return null
+    }
+
+    // Kelompok konversi-luas-volume-data.
+    // Data digital memakai hitungan biner: 1 kilobyte = 1024 byte.
+    private fun jawabKonversiLuasVolumeData(teks: String): String? {
+        val faktor = mapOf(
+            ("meter persegi" to "sentimeter persegi") to 10000.0,
+            ("kilometer persegi" to "hektare") to 100.0,
+            ("hektare" to "meter persegi") to 10000.0,
+            ("meter persegi" to "hektare") to 0.0001,
+            ("sentimeter persegi" to "meter persegi") to 0.0001,
+            ("kilometer persegi" to "meter persegi") to 1000000.0,
+            ("meter kubik" to "liter") to 1000.0,
+            ("sentimeter kubik" to "mililiter") to 1.0,
+            ("liter" to "sentimeter kubik") to 1000.0,
+            ("meter kubik" to "sentimeter kubik") to 1000000.0,
+            ("liter" to "meter kubik") to 0.001,
+            ("kilobyte" to "byte") to 1024.0,
+            ("megabyte" to "kilobyte") to 1024.0,
+            ("gigabyte" to "megabyte") to 1024.0,
+            ("terabyte" to "gigabyte") to 1024.0,
+            ("megabyte" to "byte") to 1048576.0
+        )
+        val m = Regex("""(\d+(?:[.,]\d+)?) ([a-z ]+?) berapa ([a-z ]+)$""").find(teks)
+            ?: return null
+        val dari = m.groupValues[2].trim(); val ke = m.groupValues[3].trim()
+        val pengali = faktor[dari to ke] ?: return null
+        val nilai = angka(m.groupValues[1])
+        return "${formatId(nilai)} $dari = ${formatId(nilai * pengali)} $ke."
     }
 
     // Kelompok pecahan-dan-desimal.

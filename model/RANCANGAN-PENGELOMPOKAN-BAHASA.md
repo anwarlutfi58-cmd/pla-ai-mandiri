@@ -41,12 +41,24 @@ panjang, enak dipakai, dan bisa menampung ribuan.
   (16 Desember 2026, 1.500 soal).
 - `bilangan-istimewa` — genap/ganjil, bilangan prima, banyak faktor
   (16 Desember 2026, 1.500 soal).
+- `waktu-dan-tanggal-hitungan` — menit/detik/jam/hari/bulan hitungan
+  dan hari ditambah sekian hari (17 Desember 2026, 3.200 soal).
+- `belanja-dan-uang` — total belanja, uang kembalian, harga setelah
+  diskon (17 Desember 2026, 2.500 soal).
+- `perbandingan-dan-skala` — sederhanakan perbandingan, jarak
+  sebenarnya dari skala peta, kecepatan rata-rata
+  (17 Desember 2026, 2.200 soal).
+- `pola-bilangan` — suku berikutnya dan suku ke-n pola aritmetika
+  (17 Desember 2026, 1.700 soal).
+- `konversi-luas-volume-data` — konversi luas, volume kubik, dan data
+  digital biner 1024 (17 Desember 2026, 1.700 soal).
 
-Total 16 Desember 2026: 21.023 soal (21,023 ribu), naik 10.500 dari
-10.523. Kelompok baru berikutnya ditambahkan sebagai berkas sendiri,
-contoh: waktu dan tanggal hitungan, belanja dan mata uang,
-perbandingan dan skala, pola bilangan, konversi luas/volume/data
-digital, dan pengetahuan Indonesia dan dunia tambahan.
+Total terkumpul 17 Desember 2026: 32.323 soal (32,323 ribu), naik
+11.300 dari 21.023 pada paket 16 Desember 2026. Pengumpulan 17 Desember
+ini disimpan di cabang pengumpulan-mingguan dan baru diterapkan ke
+aplikasi pada paket mingguan 23 Desember 2026. Kelompok baru berikutnya
+ditambahkan sebagai berkas sendiri, contoh: pengetahuan Indonesia dan
+dunia tambahan.
 
 ## Cara menampung jutaan sampai 50 juta
 

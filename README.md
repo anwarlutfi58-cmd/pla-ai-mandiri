@@ -47,8 +47,13 @@ kata, kalender, ibukota 38 provinsi dan negara-negara, fakta umum,
 sinonim, antonim, percakapan sehari-hari, pecahan dan desimal,
 geometri (luas dan keliling), bilangan romawi, suhu Celsius dan
 Fahrenheit, serta bilangan genap/ganjil/prima dan banyak faktor.
-Bank soal terverifikasi 21.023 pertanyaan (21,023 ribu) per
-16 Desember 2026, naik 10.500 dari 10.523 hari sebelumnya. Kemampuannya diukur dengan bank soal
+Bank soal terverifikasi 21.023 pertanyaan (21,023 ribu) pada paket
+16 Desember 2026. Pengumpulan harian 17 Desember 2026 di cabang
+pengumpulan-mingguan menambah kelompok waktu dan tanggal hitungan,
+belanja dan uang, perbandingan dan skala, pola bilangan, serta
+konversi luas/volume/data digital, sehingga terkumpul 32.323
+pertanyaan (32,323 ribu), naik 11.300; pengumpulan ini baru diterapkan
+ke aplikasi pada paket mingguan 23 Desember 2026. Kemampuannya diukur dengan bank soal
 `app/src/test/resources/bank-soal/` (terkelompok per kelompok bahasa + manifest) yang dibuat
 `model/buat_bank_soal.py` dari data kurasi sendiri; uji unit Android
 menjalankan seluruh bank soal itu dan build gagal bila ada satu soal
