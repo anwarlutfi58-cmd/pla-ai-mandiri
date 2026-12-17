@@ -46,6 +46,8 @@ ketuk_teks() {
 
 ketuk_teks "Ngobrol dengan kecerdasan buatan"
 adb exec-out screencap -p > tangkapan/02-ngobrol.png
+ketuk_teks "Daftar pertanyaan"
+adb exec-out screencap -p > tangkapan/02b-daftar-pertanyaan.png
 ketuk_teks "Tolong putarkan musik dong"
 adb exec-out screencap -p > tangkapan/03-tanya-lagu.png
 ketuk_teks "Tulis pertanyaan"

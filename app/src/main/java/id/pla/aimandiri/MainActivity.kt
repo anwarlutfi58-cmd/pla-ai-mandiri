@@ -45,7 +45,7 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
 
-    private enum class Layar { BERANDA, NGOBROL, TERSIMPAN, DETAIL, MODEL, PENGATURAN, TENTANG, KEBIJAKAN }
+    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, TENTANG, KEBIJAKAN }
 
     private lateinit var model: ModelAi
     private lateinit var mesinJawab: MesinJawab
@@ -79,7 +79,12 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (layar == Layar.BERANDA) super.onBackPressed()
-        else tampilkan(if (layar == Layar.DETAIL) Layar.TERSIMPAN else Layar.BERANDA)
+        else tampilkan(when (layar) {
+            Layar.DETAIL -> Layar.TERSIMPAN
+            Layar.DAFTAR_PERTANYAAN -> Layar.NGOBROL
+            Layar.MODEL, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
+            else -> Layar.BERANDA
+        })
     }
 
     // ---------- kerangka layar ----------
@@ -98,6 +103,7 @@ class MainActivity : Activity() {
         when (tujuan) {
             Layar.BERANDA -> isiBeranda(akar)
             Layar.NGOBROL -> Unit // ditangani bangunNgobrol() di atas
+            Layar.DAFTAR_PERTANYAAN -> isiDaftarPertanyaan(akar)
             Layar.TERSIMPAN -> isiTersimpan(akar)
             Layar.DETAIL -> isiDetail(akar)
             Layar.MODEL -> isiModel(akar)
@@ -255,7 +261,7 @@ class MainActivity : Activity() {
         ) { tampilkan(Layar.TERSIMPAN) })
         akar.addView(barisPilihan(
             "Pengaturan",
-            "Model, contoh pertanyaan, penyimpanan, Tentang, dan Kebijakan."
+            "Model, Tentang, dan Kebijakan."
         ) { tampilkan(Layar.PENGATURAN) })
     }
 
@@ -271,7 +277,7 @@ class MainActivity : Activity() {
     private fun bangunNgobrol(): LinearLayout {
         if (pesan.isEmpty()) {
             pesan.add(false to "Halo, saya PLA. Silakan tulis atau ucapkan " +
-                "pertanyaan Anda, atau pilih salah satu contoh pertanyaan.")
+                "pertanyaan Anda, atau ketuk Daftar pertanyaan di bawah.")
         }
         val akar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -283,8 +289,7 @@ class MainActivity : Activity() {
         }
         kepala(isi, "Ngobrol dengan kecerdasan buatan")
 
-        if (prefs.getBoolean(KUNCI_CONTOH, true) && pesan.none { it.first }) {
-            isi.addView(TextView(this).apply {
+        isi.addView(TextView(this).apply {
                 text = "Contoh pertanyaan"
                 textSize = 18f
                 setTypeface(typeface, Typeface.BOLD)
@@ -344,6 +349,21 @@ class MainActivity : Activity() {
                 tampilkan(Layar.NGOBROL)
             }
         })
+        barisAtas.addView(Button(this).apply {
+            text = "Daftar pertanyaan"
+            isAllCaps = false
+            textSize = 15f
+            setTextColor(WARNA_UTAMA)
+            background = latarKartu(WARNA_LATAR, WARNA_GARIS)
+            contentDescription = "Daftar pertanyaan, ketuk untuk memilih " +
+                "pertanyaan yang langsung terkirim"
+            setPadding(dp(14), dp(8), dp(14), dp(8))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { leftMargin = dp(10) }
+            setOnClickListener { tampilkan(Layar.DAFTAR_PERTANYAAN) }
+        })
         bilah.addView(barisAtas)
 
         val barisIsian = LinearLayout(this).apply {
@@ -390,6 +410,25 @@ class MainActivity : Activity() {
         akar.addView(bilah)
         gulirKeBawah()
         return akar
+    }
+
+    /**
+     * Daftar pertanyaan mengumpul di sini (koreksi Lutfi 17 Desember
+     * 2026): tidak berjejer di layar percakapan dan tidak hilang
+     * sesudah bertanya. Ketuk salah satu, langsung terkirim.
+     */
+    private fun isiDaftarPertanyaan(akar: LinearLayout) {
+        kepala(
+            akar,
+            "Daftar pertanyaan",
+            "Ketuk salah satu, pertanyaan langsung terkirim."
+        )
+        for (contoh in CONTOH) {
+            akar.addView(barisPilihan(contoh) {
+                tampilkan(Layar.NGOBROL)
+                tanyakan(contoh)
+            })
+        }
     }
 
     /** Satu gelembung pesan: pengguna di kanan, PLA di kiri.
@@ -622,9 +661,6 @@ class MainActivity : Activity() {
         }
         jawabanTerakhir = jawaban
         tambahPesan(false, jawaban)
-        // Sesudah pertanyaan pertama, contoh pertanyaan hilang supaya
-        // yang tampil percakapannya saja, seperti WhatsApp.
-        if (pesan.count { it.first } == 1) tampilkan(Layar.NGOBROL)
         wadahPesan?.announceForAccessibility(jawaban)
         simpanPercakapan(diam = true) // percakapan tersimpan otomatis
     }
@@ -760,11 +796,6 @@ class MainActivity : Activity() {
 
     private fun isiPengaturan(akar: LinearLayout) {
         kepala(akar, "Pengaturan")
-        akar.addView(saklar(
-            "Tampilkan contoh pertanyaan",
-            "Daftar contoh pertanyaan di layar Ngobrol.",
-            KUNCI_CONTOH, true
-        ))
         akar.addView(barisPilihan(
             "Model kecerdasan buatan",
             "PLA v1 dipilih. Ketuk untuk melihat daftar model."
