@@ -912,6 +912,18 @@ class MainActivity : Activity() {
             }
         })
         akar.addView(barisPilihan(
+            "Urutan pilihan asisten",
+            if (prefs.getBoolean("asisten_mikrofon_dulu", true)) {
+                "Mikrofon di atas, Percakapan di bawah. Ketuk untuk menukar letaknya."
+            } else {
+                "Percakapan di atas, Mikrofon di bawah. Ketuk untuk menukar letaknya."
+            }
+        ) {
+            val sekarang = prefs.getBoolean("asisten_mikrofon_dulu", true)
+            prefs.edit().putBoolean("asisten_mikrofon_dulu", !sekarang).apply()
+            tampilkan(Layar.PENGATURAN)
+        })
+        akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
         ) { tampilkan(Layar.TENTANG) })

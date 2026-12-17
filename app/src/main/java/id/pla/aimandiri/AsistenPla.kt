@@ -10,6 +10,7 @@ import android.speech.RecognitionService
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
@@ -38,28 +39,28 @@ class PengenalSuaraPla : RecognitionService() {
 class SesiAsistenPla(context: android.content.Context) :
     VoiceInteractionSession(context) {
 
+    private enum class Cara { BELUM_PILIH, MIKROFON, PERCAKAPAN }
+
+    private var cara = Cara.BELUM_PILIH
+    private var wadah: LinearLayout? = null
     private var status: TextView? = null
     private var pengenal: SpeechRecognizer? = null
     private var teksAwalKolom: String = ""
 
     override fun onCreateContentView(): View {
-        val akar = LinearLayout(context).apply {
+        wadah = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(48, 40, 48, 40)
         }
-        status = TextView(context).apply {
-            text = "PLA mendengarkan. Silakan bicara, ucapan ditulis " +
-                "ke kolom yang sedang aktif."
-            textSize = 18f
-        }
-        akar.addView(status)
-        return akar
+        tampilkanPilihan()
+        return wadah!!
     }
 
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
         teksAwalKolom = LayananAksesibilitasPla.teksKolomFokus()
-        mulaiMendengar()
+        cara = Cara.BELUM_PILIH
+        tampilkanPilihan()
     }
 
     override fun onHide() {
@@ -67,6 +68,80 @@ class SesiAsistenPla(context: android.content.Context) :
         pengenal?.destroy()
         pengenal = null
         super.onHide()
+    }
+
+    /**
+     * Pengguna memilih sendiri (Lutfi, 18 Desember 2026): Mikrofon
+     * berarti PLA menulis sebagai tangan ke kolom aplikasi lain;
+     * Percakapan berarti tampil seperti asisten, tanya jawab dengan
+     * PLA. Pilihan kamera menyusul bila kemampuan melihat sudah ada,
+     * tidak dimunculkan sebelum benar-benar ada. Urutan pilihan bisa
+     * diatur pengguna di Pengaturan PLA.
+     */
+    private fun tampilkanPilihan() {
+        val akar = wadah ?: return
+        akar.removeAllViews()
+        status = TextView(context).apply {
+            text = "PLA. Mau yang mana?"
+            textSize = 20f
+        }
+        akar.addView(status)
+        val tombolMikrofon = Button(context).apply {
+            text = "Mikrofon, menulis di kolom"
+            isAllCaps = false
+            contentDescription = "Mikrofon, PLA menulis ucapan Anda " +
+                "sebagai tangan ke kolom yang sedang aktif"
+            setOnClickListener {
+                cara = Cara.MIKROFON
+                status?.text = "PLA mendengarkan. Silakan bicara, " +
+                    "ucapan ditulis ke kolom yang sedang aktif."
+                mulaiMendengar()
+            }
+        }
+        val tombolPercakapan = Button(context).apply {
+            text = "Percakapan dengan PLA"
+            isAllCaps = false
+            contentDescription = "Percakapan dengan PLA, bertanya dan " +
+                "dijawab PLA seperti asisten"
+            setOnClickListener {
+                cara = Cara.PERCAKAPAN
+                status?.text = "Halo, saya PLA. Silakan bertanya."
+                mulaiMendengar()
+            }
+        }
+        val mikrofonDulu = context
+            .getSharedPreferences("pla_ai_mandiri", android.content.Context.MODE_PRIVATE)
+            .getBoolean("asisten_mikrofon_dulu", true)
+        if (mikrofonDulu) {
+            akar.addView(tombolMikrofon)
+            akar.addView(tombolPercakapan)
+        } else {
+            akar.addView(tombolPercakapan)
+            akar.addView(tombolMikrofon)
+        }
+    }
+
+    private fun tampilkanHasilPercakapan(tanya: String, jawab: String) {
+        val akar = wadah ?: return
+        akar.removeAllViews()
+        status = TextView(context).apply {
+            text = "Anda: $tanya\nPLA: $jawab"
+            textSize = 18f
+        }
+        akar.addView(status)
+        akar.addView(Button(context).apply {
+            text = "Bicara lagi"
+            isAllCaps = false
+            setOnClickListener { mulaiMendengar() }
+        })
+        akar.addView(Button(context).apply {
+            text = "Ganti pilihan"
+            isAllCaps = false
+            setOnClickListener {
+                cara = Cara.BELUM_PILIH
+                tampilkanPilihan()
+            }
+        })
     }
 
     private fun mulaiMendengar() {
@@ -91,25 +166,39 @@ class SesiAsistenPla(context: android.content.Context) :
                 val hasil = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()?.trim().orEmpty()
-                if (hasil.isNotEmpty()) {
-                    val rapi = TandaBaca.rapikan(hasil, selesai = true)
+                if (hasil.isEmpty()) return
+                val rapi = TandaBaca.rapikan(hasil, selesai = true)
+                if (cara == Cara.MIKROFON) {
                     val gabung = gabungkan(teksAwalKolom, rapi)
-                    val tertulis = LayananAksesibilitasPla.tulisKeKolomFokus(gabung)
+                    val tertulis =
+                        LayananAksesibilitasPla.tulisKeKolomFokus(gabung)
                     status?.text = if (tertulis) {
                         "Sudah ditulis di kolom: $rapi"
                     } else {
                         "Ucapan: $rapi. Kolom aktif belum ditemukan, " +
                             "aktifkan penulisan PLA di Pengaturan aksesibilitas."
                     }
+                } else {
+                    val jawaban = try {
+                        MesinJawab(
+                            context.assets.open("pengetahuan.json")
+                                .bufferedReader().readText()
+                        ).jawab(rapi)
+                    } catch (e: Exception) {
+                        null
+                    } ?: "Maaf, saya belum bisa menjawab itu. " +
+                        "Kemampuan saya masih bertambah."
+                    tampilkanHasilPercakapan(rapi, jawaban)
                 }
             }
             override fun onPartialResults(partialResults: Bundle?) {
                 val sebagian = partialResults
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
                     ?.firstOrNull()?.trim().orEmpty()
-                if (sebagian.isNotEmpty()) {
-                    val rapi = TandaBaca.rapikan(sebagian, selesai = false)
-                    status?.text = rapi
+                if (sebagian.isEmpty()) return
+                val rapi = TandaBaca.rapikan(sebagian, selesai = false)
+                status?.text = rapi
+                if (cara == Cara.MIKROFON) {
                     LayananAksesibilitasPla.tulisKeKolomFokus(
                         gabungkan(teksAwalKolom, rapi)
                     )
