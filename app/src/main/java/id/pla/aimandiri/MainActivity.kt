@@ -47,7 +47,7 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
 
-    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, TENTANG, KEBIJAKAN }
+    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, REKAM_SUARA, TENTANG, KEBIJAKAN }
 
     private lateinit var model: ModelAi
     private lateinit var mesinJawab: MesinJawab
@@ -84,7 +84,7 @@ class MainActivity : Activity() {
         else tampilkan(when (layar) {
             Layar.DETAIL -> Layar.TERSIMPAN
             Layar.DAFTAR_PERTANYAAN -> Layar.NGOBROL
-            Layar.MODEL, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
+            Layar.MODEL, Layar.REKAM_SUARA, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
             else -> Layar.BERANDA
         })
     }
@@ -110,6 +110,7 @@ class MainActivity : Activity() {
             Layar.DETAIL -> isiDetail(akar)
             Layar.MODEL -> isiModel(akar)
             Layar.PENGATURAN -> isiPengaturan(akar)
+            Layar.REKAM_SUARA -> isiRekamSuara(akar)
             Layar.TENTANG -> isiTentang(akar)
             Layar.KEBIJAKAN -> isiKebijakan(akar)
         }
@@ -1005,6 +1006,12 @@ class MainActivity : Activity() {
             tampilkan(Layar.PENGATURAN)
         })
         akar.addView(barisPilihan(
+            "Rekam suara PLA",
+            "Suara ciri khas PLA dilatih dari rekaman suara Anda sendiri, " +
+                "bukan mengambil dari internet. Ketuk untuk mulai merekam " +
+                "kalimat demi kalimat."
+        ) { tampilkan(Layar.REKAM_SUARA) })
+        akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
         ) { tampilkan(Layar.TENTANG) })
@@ -1565,6 +1572,7 @@ class MainActivity : Activity() {
         private const val KODE_SUARA = 8
         private const val KODE_IZIN_LAGU = 9
         private const val KODE_IZIN_KIRIM = 11
+        private const val KODE_IZIN_SUARA = 12
         private const val KUNCI_CONTOH = "tampilkan_contoh"
         private const val KUNCI_SIMPAN_OTOMATIS = "simpan_otomatis"
 
