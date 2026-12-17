@@ -13,6 +13,8 @@ import android.os.Build
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.speech.RecognizerIntent
+import android.speech.RecognitionListener
+import android.speech.SpeechRecognizer
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -522,21 +524,103 @@ class MainActivity : Activity() {
         bukaPengenalanSuara()
     }
 
+    private var pengenalSuara: SpeechRecognizer? = null
+
+    /**
+     * Kemampuan mendengar dan menulis di kolom secara real time
+     * (Lutfi, 18 Desember 2026): ucapan ditulis ke kolom pertanyaan
+     * selagi bicara, lengkap dengan tanda baca, lalu pengguna
+     * memeriksanya dan mengetuk Kirim.
+     */
     private fun bukaPengenalanSuara() {
-        val niat = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Silakan bicara")
-        }
-        try {
-            @Suppress("DEPRECATION")
-            startActivityForResult(niat, KODE_SUARA)
-        } catch (e: Exception) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             tampilkanJawaban(
                 "Maaf, pengenalan suara belum tersedia di HP ini. " +
                     "Silakan tulis pertanyaannya di kolom bawah."
             )
+            return
         }
+        pengenalSuara?.destroy()
+        val pengenal = SpeechRecognizer.createSpeechRecognizer(this)
+        pengenalSuara = pengenal
+        pengenal.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {
+                kolomPertanyaan?.announceForAccessibility(
+                    "Silakan bicara, ucapan Anda ditulis di kolom pertanyaan."
+                )
+            }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) {
+                if (kolomPertanyaan?.text.isNullOrBlank()) {
+                    tampilkanJawaban(
+                        "Maaf, ucapan belum terdengar jelas. Ketuk Mikrofon " +
+                            "lagi, atau tulis pertanyaannya di kolom bawah."
+                    )
+                }
+            }
+            override fun onResults(results: Bundle?) {
+                val hasil = results
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()?.trim().orEmpty()
+                if (hasil.isNotEmpty()) {
+                    val rapi = rapikanTandaBaca(hasil, selesai = true)
+                    kolomPertanyaan?.setText(rapi)
+                    kolomPertanyaan?.setSelection(rapi.length)
+                    kolomPertanyaan?.announceForAccessibility(
+                        "Ucapan sudah ditulis di kolom pertanyaan: $rapi " +
+                            "Ketuk Kirim untuk bertanya."
+                    )
+                }
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                val sebagian = partialResults
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()?.trim().orEmpty()
+                if (sebagian.isNotEmpty()) {
+                    val rapi = rapikanTandaBaca(sebagian, selesai = false)
+                    kolomPertanyaan?.setText(rapi)
+                    kolomPertanyaan?.setSelection(rapi.length)
+                }
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val niat = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        }
+        pengenal.startListening(niat)
+    }
+
+    /** Tanda baca ucapan: kata titik/koma/tanda tanya jadi tandanya. */
+    private fun rapikanTandaBaca(teks: String, selesai: Boolean): String {
+        var hasil = teks.trim()
+            .replace(Regex("(?i)\\s+tanda tanya\\b"), "?")
+            .replace(Regex("(?i)\\s+tanda seru\\b"), "!")
+            .replace(Regex("(?i)\\s+titik\\b"), ".")
+            .replace(Regex("(?i)\\s+koma\\b"), ",")
+            .replace(Regex("\\s+([.,?!])"), "$1")
+        hasil = hasil.replace(Regex("(^|[.?!]\\s+)([a-z])")) {
+            it.groupValues[1] + it.groupValues[2].uppercase()
+        }
+        if (selesai && hasil.isNotEmpty() &&
+            hasil.last() !in ".?!"
+        ) {
+            val kataTanya = listOf(
+                "apa", "siapa", "kapan", "di mana", "dimana", "kenapa",
+                "mengapa", "bagaimana", "berapa", "mana"
+            )
+            val awal = hasil.lowercase()
+            hasil += if (kataTanya.any { awal.startsWith(it) }) "?" else "."
+        }
+        return hasil
     }
 
     override fun onRequestPermissionsResult(
