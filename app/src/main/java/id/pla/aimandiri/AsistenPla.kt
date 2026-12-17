@@ -178,7 +178,7 @@ class SesiAsistenPla(context: android.content.Context) :
                         "Ucapan: $rapi. Kolom aktif belum ditemukan, " +
                             "aktifkan penulisan PLA di Pengaturan aksesibilitas."
                     }
-                } else {
+                } else if (!jalankanPerintahKirim(rapi)) {
                     val jawaban = try {
                         MesinJawab(
                             context.assets.open("pengetahuan.json")
@@ -216,6 +216,81 @@ class SesiAsistenPla(context: android.content.Context) :
             putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         }
         p.startListening(niat)
+    }
+
+    /**
+     * Aturan buatan pengguna sendiri, seperti Tasker tetapi buatan
+     * PLA sendiri: kata pemicu menjalankan perintah yang diatur
+     * pengguna di Pengaturan. Perintah kirim WhatsApp/SMS selalu
+     * ditegaskan dulu dengan tombol sebelum benar-benar dikirim.
+     * Cara Mikrofon di kolom tidak melewati sini, jadi tidak perlu
+     * kontak dan tidak ditanya mau dikirim ke siapa.
+     */
+    private fun jalankanPerintahKirim(kalimat: String): Boolean {
+        var perintah = kalimat
+        val prefs = context.getSharedPreferences(
+            "pla_ai_mandiri", android.content.Context.MODE_PRIVATE
+        )
+        try {
+            val aturan = org.json.JSONArray(
+                prefs.getString("aturan_asisten", "[]")
+            )
+            for (i in 0 until aturan.length()) {
+                val satu = aturan.getJSONObject(i)
+                if (kalimat.lowercase().contains(
+                        satu.getString("pemicu").lowercase()
+                    )
+                ) {
+                    perintah = satu.getString("perintah")
+                    break
+                }
+            }
+        } catch (e: Exception) {
+        }
+        val kirim = PengirimPesan.bacaPerintah(perintah) ?: return false
+        val nomor = PengirimPesan.nomorTujuan(context, kirim.tujuan)
+        val akar = wadah ?: return true
+        akar.removeAllViews()
+        val lewat = if (kirim.lewatWhatsApp) "WhatsApp" else "SMS"
+        status = TextView(context).apply {
+            text = if (nomor == null) {
+                "Kontak ${kirim.tujuan} belum ditemukan. Periksa nama " +
+                    "kontaknya, atau sebut nomornya langsung."
+            } else {
+                "Kirim $lewat ke ${kirim.tujuan} ($nomor), isinya: " +
+                    kirim.isi
+            }
+            textSize = 18f
+        }
+        akar.addView(status)
+        if (nomor != null) {
+            akar.addView(Button(context).apply {
+                text = "Kirim sekarang"
+                isAllCaps = false
+                setOnClickListener {
+                    val berhasil = if (kirim.lewatWhatsApp) {
+                        PengirimPesan.bukaWhatsApp(context, nomor, kirim.isi)
+                    } else {
+                        PengirimPesan.kirimSms(context, nomor, kirim.isi)
+                    }
+                    status?.text = when {
+                        berhasil && kirim.lewatWhatsApp ->
+                            "WhatsApp dibuka pada percakapan ${kirim.tujuan}, " +
+                                "teksnya sudah tertulis. Ketuk tombol kirim " +
+                                "di WhatsApp untuk mengirimnya."
+                        berhasil -> "SMS terkirim ke ${kirim.tujuan}."
+                        else -> "Belum bisa dikirim. Periksa izin SMS dan " +
+                            "kontak di Pengaturan PLA."
+                    }
+                }
+            })
+        }
+        akar.addView(Button(context).apply {
+            text = "Batal"
+            isAllCaps = false
+            setOnClickListener { tampilkanPilihan() }
+        })
+        return true
     }
 
     private fun gabungkan(awal: String, baru: String): String =

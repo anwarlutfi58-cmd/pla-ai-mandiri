@@ -47,7 +47,7 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
 
-    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, TENTANG, KEBIJAKAN }
+    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, ATURAN, TENTANG, KEBIJAKAN }
 
     private lateinit var model: ModelAi
     private lateinit var mesinJawab: MesinJawab
@@ -84,7 +84,7 @@ class MainActivity : Activity() {
         else tampilkan(when (layar) {
             Layar.DETAIL -> Layar.TERSIMPAN
             Layar.DAFTAR_PERTANYAAN -> Layar.NGOBROL
-            Layar.MODEL, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
+            Layar.MODEL, Layar.ATURAN, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
             else -> Layar.BERANDA
         })
     }
@@ -110,6 +110,7 @@ class MainActivity : Activity() {
             Layar.DETAIL -> isiDetail(akar)
             Layar.MODEL -> isiModel(akar)
             Layar.PENGATURAN -> isiPengaturan(akar)
+            Layar.ATURAN -> isiAturan(akar)
             Layar.TENTANG -> isiTentang(akar)
             Layar.KEBIJAKAN -> isiKebijakan(akar)
         }
@@ -924,6 +925,24 @@ class MainActivity : Activity() {
             tampilkan(Layar.PENGATURAN)
         })
         akar.addView(barisPilihan(
+            "Aturan asisten buatan sendiri",
+            "Atur kata pemicu dan perintahnya, seperti Tasker tetapi " +
+                "buatan PLA sendiri."
+        ) { tampilkan(Layar.ATURAN) })
+        akar.addView(barisPilihan(
+            "Izin kirim SMS dan kontak",
+            "Supaya PLA bisa mengirim SMS dan mencari nama kontak " +
+                "atas perintah Anda."
+        ) {
+            requestPermissions(
+                arrayOf(
+                    Manifest.permission.SEND_SMS,
+                    Manifest.permission.READ_CONTACTS
+                ),
+                KODE_IZIN_KIRIM
+            )
+        })
+        akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
         ) { tampilkan(Layar.TENTANG) })
@@ -931,6 +950,81 @@ class MainActivity : Activity() {
             "Kebijakan",
             "Privasi dan cara aplikasi ini menjaga data Anda."
         ) { tampilkan(Layar.KEBIJAKAN) })
+    }
+
+    /**
+     * Aturan asisten buatan pengguna sendiri: kata pemicu yang
+     * diucapkan menjalankan perintah yang diatur, misalnya pemicu
+     * "kabar istri" menjalankan "kirim WhatsApp ke Wi Sri isi ...".
+     */
+    private fun isiAturan(akar: LinearLayout) {
+        kepala(
+            akar,
+            "Aturan asisten buatan sendiri",
+            "Tulis kata pemicu dan perintahnya. Contoh pemicu: kabar " +
+                "istri. Contoh perintah: kirim WhatsApp ke Wi Sri isi " +
+                "saya sudah pulang."
+        )
+        val kolomPemicu = EditText(this).apply {
+            hint = "Kata pemicu"
+            contentDescription = "Kata pemicu"
+            textSize = 17f
+        }
+        val kolomPerintah = EditText(this).apply {
+            hint = "Perintah yang dijalankan"
+            contentDescription = "Perintah yang dijalankan"
+            textSize = 17f
+        }
+        akar.addView(kolomPemicu)
+        akar.addView(kolomPerintah)
+        akar.addView(Button(this).apply {
+            text = "Simpan aturan"
+            isAllCaps = false
+            setOnClickListener {
+                val pemicu = kolomPemicu.text.toString().trim()
+                val perintah = kolomPerintah.text.toString().trim()
+                if (pemicu.isEmpty() || perintah.isEmpty()) {
+                    kolomPemicu.announceForAccessibility(
+                        "Kata pemicu dan perintahnya diisi dulu."
+                    )
+                    return@setOnClickListener
+                }
+                val aturan = try {
+                    JSONArray(prefs.getString("aturan_asisten", "[]"))
+                } catch (e: Exception) {
+                    JSONArray()
+                }
+                aturan.put(JSONObject().apply {
+                    put("pemicu", pemicu)
+                    put("perintah", perintah)
+                })
+                prefs.edit().putString("aturan_asisten", aturan.toString())
+                    .apply()
+                tampilkan(Layar.ATURAN)
+            }
+        })
+        val aturan = try {
+            JSONArray(prefs.getString("aturan_asisten", "[]"))
+        } catch (e: Exception) {
+            JSONArray()
+        }
+        for (i in 0 until aturan.length()) {
+            val satu = aturan.getJSONObject(i)
+            val pemicu = satu.optString("pemicu")
+            val perintah = satu.optString("perintah")
+            akar.addView(barisPilihan(
+                pemicu,
+                "$perintah. Ketuk untuk menghapus aturan ini."
+            ) {
+                val baru = JSONArray()
+                for (j in 0 until aturan.length()) {
+                    if (j != i) baru.put(aturan.getJSONObject(j))
+                }
+                prefs.edit().putString("aturan_asisten", baru.toString())
+                    .apply()
+                tampilkan(Layar.ATURAN)
+            })
+        }
     }
 
     /** Minta PLA dijadikan asisten bawaan HP (tombol Home tekan tahan). */
@@ -1446,6 +1540,7 @@ class MainActivity : Activity() {
         private const val KODE_IZIN_MIKROFON = 7
         private const val KODE_SUARA = 8
         private const val KODE_IZIN_LAGU = 9
+        private const val KODE_IZIN_KIRIM = 11
         private const val KUNCI_CONTOH = "tampilkan_contoh"
         private const val KUNCI_SIMPAN_OTOMATIS = "simpan_otomatis"
 

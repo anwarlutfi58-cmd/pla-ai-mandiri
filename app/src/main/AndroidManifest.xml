@@ -4,6 +4,10 @@
     <!-- Model berjalan penuh di ponsel tanpa internet. Satu-satunya izin
          adalah mikrofon, diminta hanya saat tombol Mikrofon diketuk. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Kirim SMS dan membaca kontak hanya atas perintah pengguna
+         lewat asisten, sesudah layar penegasan diketuk. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Mencari lagu di penyimpanan lokal HP (wilayah pla-Manager),
          hanya diminta saat pengguna meminta putar/cari lagu. -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
