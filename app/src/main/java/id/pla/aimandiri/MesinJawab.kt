@@ -41,7 +41,12 @@ class MesinJawab(pengetahuanJson: String) {
     fun jawab(pertanyaan: String): String? {
         val teks = normalisasi(pertanyaan)
         if (teks.isBlank()) return null
-        return jawabWaktuTanggalHitungan(teks)
+        return jawabGeometriLanjutan(teks)
+            ?: jawabPecahanLanjutan(teks)
+            ?: jawabBerpangkatKelipatan(teks)
+            ?: jawabStatistika(teks)
+            ?: jawabSatuanJumlah(teks)
+            ?: jawabWaktuTanggalHitungan(teks)
             ?: jawabBelanjaUang(teks)
             ?: jawabPerbandinganSkala(teks)
             ?: jawabPolaBilangan(teks)
@@ -61,6 +66,118 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabSinonimAntonim(teks)
             ?: jawabFakta(teks)
     }
+
+    // Kelompok geometri-lanjutan-dan-bangun-ruang.
+    private fun jawabGeometriLanjutan(teks: String): String? {
+        Regex("""luas jajar genjang alas (\d+) cm tinggi (\d+) cm""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val t = m.groupValues[2].toLong()
+            return "Luas jajar genjang = ${formatId((a * t).toDouble())} cm persegi."
+        }
+        Regex("""luas trapesium sisi sejajar (\d+) cm dan (\d+) cm tinggi (\d+) cm""")
+            .find(teks)?.let { m ->
+                val a = m.groupValues[1].toDouble(); val b = m.groupValues[2].toDouble()
+                val t = m.groupValues[3].toDouble()
+                return "Luas trapesium = ${formatId((a + b) * t / 2)} cm persegi."
+            }
+        Regex("""keliling segitiga sisi (\d+) cm (\d+) cm dan (\d+) cm""").find(teks)?.let { m ->
+            val jumlah = (1..3).sumOf { m.groupValues[it].toLong() }
+            return "Keliling segitiga = ${formatId(jumlah.toDouble())} cm."
+        }
+        Regex("""volume kubus rusuk (\d+) cm""").find(teks)?.let { m ->
+            val r = m.groupValues[1].toLong()
+            return "Volume kubus = ${formatId((r * r * r).toDouble())} cm kubik."
+        }
+        Regex("""volume balok panjang (\d+) cm lebar (\d+) cm tinggi (\d+) cm""")
+            .find(teks)?.let { m ->
+                val hasil = (1..3).fold(1L) { acc, i -> acc * m.groupValues[i].toLong() }
+                return "Volume balok = ${formatId(hasil.toDouble())} cm kubik."
+            }
+        return null
+    }
+
+    // Kelompok pecahan-lanjutan: kali, bagi, dan pecahan ke persen.
+    private fun jawabPecahanLanjutan(teks: String): String? {
+        Regex("""(\d+)/(\d+) (dikali|dibagi) (\d+)/(\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            val c = m.groupValues[4].toLong(); val d = m.groupValues[5].toLong()
+            if (b == 0L || d == 0L || (m.groupValues[3] == "dibagi" && c == 0L))
+                return "Pecahan tidak boleh berpenyebut nol dan tidak bisa dibagi nol."
+            val kali = m.groupValues[3] == "dikali"
+            val pembilang = if (kali) a * c else a * d
+            val penyebut = if (kali) b * d else b * c
+            val bagi = fpb(pembilang, penyebut)
+            val p = pembilang / bagi; val q = penyebut / bagi
+            val hasil = if (q == 1L) "$p" else "$p/$q"
+            return "$a/$b ${if (kali) "x" else ":"} $c/$d = $hasil."
+        }
+        Regex("""pecahan (\d+)/(\d+) dalam persen""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toDouble(); val b = m.groupValues[2].toDouble()
+            if (b == 0.0) return "Penyebut pecahan tidak boleh nol."
+            return "Pecahan ${m.groupValues[1]}/${m.groupValues[2]} dalam persen = " +
+                "${formatId(a * 100 / b)} persen."
+        }
+        return null
+    }
+
+    // Kelompok bilangan-berpangkat-dan-kelipatan.
+    private fun jawabBerpangkatKelipatan(teks: String): String? {
+        Regex("""(\d+) pangkat tiga""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            return "${formatId(n.toDouble())} pangkat tiga = " +
+                "${formatId((n * n * n).toDouble())}."
+        }
+        Regex("""fpb dari (\d+) dan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            return "FPB dari ${formatId(a.toDouble())} dan ${formatId(b.toDouble())} " +
+                "= ${formatId(fpb(a, b).toDouble())}."
+        }
+        Regex("""kpk dari (\d+) dan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            return "KPK dari ${formatId(a.toDouble())} dan ${formatId(b.toDouble())} " +
+                "= ${formatId((a / fpb(a, b) * b).toDouble())}."
+        }
+        Regex("""kelipatan ke (\d+) dari (\d+)""").find(teks)?.let { m ->
+            val ke = m.groupValues[1].toLong(); val n = m.groupValues[2].toLong()
+            return "Kelipatan ke-$ke dari ${formatId(n.toDouble())} = " +
+                "${formatId((ke * n).toDouble())}."
+        }
+        return null
+    }
+
+    // Kelompok statistika-dasar: rata-rata, median, jangkauan.
+    private fun jawabStatistika(teks: String): String? {
+        val pola = Regex("""(rata rata|median|jangkauan) bilangan ([\d ]+) berapa""")
+        val m = pola.find(teks) ?: return null
+        val data = m.groupValues[2].trim().split(" ").mapNotNull { it.toLongOrNull() }
+        if (data.isEmpty()) return null
+        return when (m.groupValues[1]) {
+            "rata rata" -> "Rata-rata bilangan itu = " +
+                "${formatId(data.sum().toDouble() / data.size)}."
+            "median" -> {
+                val urut = data.sorted()
+                val tengah = if (urut.size % 2 == 1) urut[urut.size / 2].toDouble()
+                    else (urut[urut.size / 2 - 1] + urut[urut.size / 2]) / 2.0
+                "Median bilangan itu = ${formatId(tengah)}."
+            }
+            else -> "Jangkauan bilangan itu = " +
+                "${formatId((data.maxOrNull()!! - data.minOrNull()!!).toDouble())}."
+        }
+    }
+
+    // Kelompok satuan-jumlah: lusin, kodi, gros, rim.
+    private fun jawabSatuanJumlah(teks: String): String? {
+        val faktor = mapOf(
+            ("lusin" to "buah") to 12L, ("kodi" to "buah") to 20L,
+            ("gros" to "buah") to 144L, ("rim" to "lembar") to 500L
+        )
+        val m = Regex("""(\d+) (lusin|kodi|gros|rim) berapa (buah|lembar)""")
+            .find(teks) ?: return null
+        val pengali = faktor[m.groupValues[2] to m.groupValues[3]] ?: return null
+        val n = m.groupValues[1].toLong()
+        return "${formatId(n.toDouble())} ${m.groupValues[2]} = " +
+            "${formatId((n * pengali).toDouble())} ${m.groupValues[3]}."
+    }
+
 
     // Kelompok waktu-dan-tanggal-hitungan.
     private fun jawabWaktuTanggalHitungan(teks: String): String? {

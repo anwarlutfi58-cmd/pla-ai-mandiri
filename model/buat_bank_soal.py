@@ -149,6 +149,30 @@ FAKTA = [
     ("apa makanan khas lamongan", "Makanan khas Lamongan antara lain soto Lamongan dan tahu campur.", "soto Lamongan"),
     ("lamongan berada di provinsi apa", "Lamongan berada di provinsi Jawa Timur.", "Jawa Timur"),
     ("apa sambal favorit lutfi", "Sambal dan tempe adalah makanan favorit Lutfi.", "tempe"),
+    ("apa bunyi sila kedua pancasila", "Sila kedua Pancasila: Kemanusiaan yang adil dan beradab.", "Kemanusiaan yang adil dan beradab"),
+    ("apa bunyi sila ketiga pancasila", "Sila ketiga Pancasila: Persatuan Indonesia.", "Persatuan Indonesia"),
+    ("apa bunyi sila keempat pancasila", "Sila keempat Pancasila: Kerakyatan yang dipimpin oleh hikmat kebijaksanaan dalam permusyawaratan perwakilan.", "Kerakyatan"),
+    ("siapa yang membacakan proklamasi kemerdekaan", "Proklamasi Kemerdekaan Indonesia dibacakan oleh Ir. Soekarno pada 17 Agustus 1945.", "Soekarno"),
+    ("di mana proklamasi kemerdekaan dibacakan", "Proklamasi Kemerdekaan dibacakan di Jalan Pegangsaan Timur nomor 56, Jakarta.", "Pegangsaan Timur"),
+    ("apa semboyan negara indonesia", "Semboyan negara Indonesia adalah Bhinneka Tunggal Ika, artinya berbeda-beda tetapi tetap satu.", "Bhinneka Tunggal Ika"),
+    ("apa lagu kebangsaan indonesia", "Lagu kebangsaan Indonesia adalah Indonesia Raya, ciptaan Wage Rudolf Supratman.", "Indonesia Raya"),
+    ("siapa pencipta lagu indonesia raya", "Lagu Indonesia Raya diciptakan oleh Wage Rudolf Supratman.", "Supratman"),
+    ("apa warna bendera indonesia", "Bendera Indonesia berwarna merah dan putih.", "merah dan putih"),
+    ("apa nama bendera indonesia", "Bendera Indonesia bernama Sang Saka Merah Putih.", "Sang Saka Merah Putih"),
+    ("laut apa di sebelah utara pulau jawa", "Di sebelah utara Pulau Jawa adalah Laut Jawa.", "Laut Jawa"),
+    ("samudra apa di sebelah barat sumatera", "Di sebelah barat Sumatera adalah Samudra Hindia.", "Samudra Hindia"),
+    ("samudra apa di sebelah timur indonesia", "Di sebelah timur Indonesia adalah Samudra Pasifik.", "Samudra Pasifik"),
+    ("pulau apa yang dijuluki pulau dewata", "Pulau yang dijuluki Pulau Dewata adalah Bali.", "Bali"),
+    ("kota apa yang dijuluki kota pahlawan", "Kota yang dijuluki Kota Pahlawan adalah Surabaya.", "Surabaya"),
+    ("kota apa yang dijuluki kota kembang", "Kota yang dijuluki Kota Kembang adalah Bandung.", "Bandung"),
+    ("hewan apa yang menjadi lambang wwf", "Hewan lambang WWF adalah panda raksasa.", "panda"),
+    ("apa hewan khas pulau komodo", "Hewan khas Pulau Komodo adalah komodo, kadal terbesar di dunia.", "komodo"),
+    ("buah apa yang dijuluki raja buah", "Buah yang dijuluki raja buah adalah durian.", "durian"),
+    ("alat musik tradisional dari jawa barat apa", "Alat musik tradisional dari Jawa Barat antara lain angklung.", "angklung"),
+    ("tari tradisional dari aceh apa", "Tari tradisional dari Aceh antara lain Tari Saman.", "Tari Saman"),
+    ("rumah adat dari sumatera barat apa", "Rumah adat dari Sumatera Barat adalah Rumah Gadang.", "Rumah Gadang"),
+    ("senjata tradisional dari jawa apa", "Senjata tradisional dari Jawa antara lain keris.", "keris"),
+    ("apa kepanjangan nkri", "NKRI adalah Negara Kesatuan Republik Indonesia.", "Negara Kesatuan Republik Indonesia"),
 ]
 
 SINONIM = {
@@ -348,6 +372,16 @@ KELOMPOK = {
     "pola-bilangan": ["suku berikutnya pola", "suku ke n pola"],
     "konversi-luas-volume-data": ["konversi luas", "konversi volume kubik",
                                   "konversi data digital"],
+    "geometri-lanjutan-dan-bangun-ruang": ["luas jajar genjang",
+                                           "luas trapesium", "keliling segitiga",
+                                           "volume kubus", "volume balok"],
+    "pecahan-lanjutan": ["kali pecahan", "bagi pecahan", "pecahan ke persen"],
+    "bilangan-berpangkat-dan-kelipatan": ["pangkat tiga", "fpb", "kpk",
+                                           "kelipatan ke n"],
+    "statistika-dasar": ["rata rata bilangan", "median bilangan",
+                         "jangkauan bilangan"],
+    "satuan-jumlah": ["lusin ke buah", "kodi ke buah", "gros ke buah",
+                      "rim ke lembar"],
 }
 KATEGORI_KE_KELOMPOK = {k: g for g, daftar in KELOMPOK.items() for k in daftar}
 
@@ -745,6 +779,126 @@ def main():
                   f"= {format_id(nilai * faktor)} {ke}."):
             dibuat += 1
 
+    # --- kelompok geometri-lanjutan-dan-bangun-ruang (18 Desember 2026, pengumpulan)
+    dibuat = 0
+    while dibuat < 700:
+        alas, tinggi = rng.randint(2, 600), rng.randint(2, 600)
+        if tambah("luas jajar genjang",
+                  f"berapa luas jajar genjang alas {alas} cm tinggi {tinggi} cm",
+                  f"= {format_id(alas * tinggi)} cm persegi."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 700:
+        a, b, tinggi = rng.randint(2, 500), rng.randint(2, 500), rng.randint(2, 500)
+        if tambah("luas trapesium",
+                  f"berapa luas trapesium sisi sejajar {a} cm dan {b} cm tinggi {tinggi} cm",
+                  f"= {format_id((a + b) * tinggi / 2)} cm persegi."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 600:
+        a, b = rng.randint(3, 500), rng.randint(3, 500)
+        c = rng.randint(abs(a - b) + 1, a + b - 1)
+        if tambah("keliling segitiga",
+                  f"berapa keliling segitiga sisi {a} cm {b} cm dan {c} cm",
+                  f"= {format_id(a + b + c)} cm."):
+            dibuat += 1
+    for n in rng.sample(range(2, 2000), 500):
+        tambah("volume kubus", f"berapa volume kubus rusuk {n} cm",
+               f"= {format_id(n ** 3)} cm kubik.")
+    dibuat = 0
+    while dibuat < 700:
+        p, l, t = rng.randint(2, 300), rng.randint(2, 300), rng.randint(2, 300)
+        if tambah("volume balok",
+                  f"berapa volume balok panjang {p} cm lebar {l} cm tinggi {t} cm",
+                  f"= {format_id(p * l * t)} cm kubik."):
+            dibuat += 1
+
+    # --- kelompok pecahan-lanjutan (18 Desember 2026, pengumpulan)
+    dibuat = 0
+    while dibuat < 900:
+        a, b, c, d = (rng.randint(1, 30), rng.randint(2, 30),
+                      rng.randint(1, 30), rng.randint(2, 30))
+        hasil = sederhanakan(a * c, b * d)
+        if tambah("kali pecahan", f"berapa {a}/{b} dikali {c}/{d}", f"= {hasil}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 900:
+        a, b, c, d = (rng.randint(1, 30), rng.randint(2, 30),
+                      rng.randint(1, 30), rng.randint(2, 30))
+        hasil = sederhanakan(a * d, b * c)
+        if tambah("bagi pecahan", f"berapa {a}/{b} dibagi {c}/{d}", f"= {hasil}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 600:
+        b = rng.choice([2, 4, 5, 10, 20, 25, 50, 100])
+        a = rng.randint(1, 300)
+        if tambah("pecahan ke persen", f"pecahan {a}/{b} dalam persen berapa",
+                  f"= {format_id(a * 100 / b)} persen."):
+            dibuat += 1
+
+    # --- kelompok bilangan-berpangkat-dan-kelipatan (18 Desember 2026)
+    for n in rng.sample(range(2, 3000), 500):
+        tambah("pangkat tiga", f"berapa {n} pangkat tiga",
+               f"= {format_id(n ** 3)}.")
+    dibuat = 0
+    while dibuat < 800:
+        a, b = rng.randint(2, 2000), rng.randint(2, 2000)
+        if tambah("fpb", f"berapa fpb dari {a} dan {b}",
+                   f"= {format_id(math.gcd(a, b))}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 800:
+        a, b = rng.randint(2, 300), rng.randint(2, 300)
+        if tambah("kpk", f"berapa kpk dari {a} dan {b}",
+                   f"= {format_id(a * b // math.gcd(a, b))}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 600:
+        n, ke = rng.randint(2, 900), rng.randint(2, 200)
+        if tambah("kelipatan ke n", f"kelipatan ke {ke} dari {n} berapa",
+                  f"= {format_id(n * ke)}."):
+            dibuat += 1
+
+    # --- kelompok statistika-dasar (18 Desember 2026, pengumpulan)
+    dibuat = 0
+    while dibuat < 800:
+        rata = rng.randint(10, 500)
+        empat = [rng.randint(1, 900) for _ in range(4)]
+        kelima = 5 * rata - sum(empat)
+        if kelima < 1 or kelima > 2000:
+            continue
+        data = empat + [kelima]
+        rng.shuffle(data)
+        tanya = "rata rata bilangan " + " ".join(str(x) for x in data) + " berapa"
+        if tambah("rata rata bilangan", tanya, f"= {format_id(rata)}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 600:
+        data = rng.sample(range(1, 1000), 5)
+        tanya = "median bilangan " + " ".join(str(x) for x in data) + " berapa"
+        if tambah("median bilangan", tanya, f"= {format_id(sorted(data)[2])}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 600:
+        data = rng.sample(range(1, 2000), 5)
+        tanya = "jangkauan bilangan " + " ".join(str(x) for x in data) + " berapa"
+        if tambah("jangkauan bilangan", tanya,
+                  f"= {format_id(max(data) - min(data))}."):
+            dibuat += 1
+
+    # --- kelompok satuan-jumlah (18 Desember 2026, pengumpulan)
+    # 1 lusin = 12 buah, 1 kodi = 20 buah, 1 gros = 144 buah,
+    # 1 rim = 500 lembar.
+    for kategori, satuan, tujuan, faktor, jumlah in [
+            ("lusin ke buah", "lusin", "buah", 12, 400),
+            ("kodi ke buah", "kodi", "buah", 20, 400),
+            ("gros ke buah", "gros", "buah", 144, 300),
+            ("rim ke lembar", "rim", "lembar", 500, 300)]:
+        for n in rng.sample(range(2, 5000), jumlah):
+            tambah(kategori, f"{n} {satuan} berapa {tujuan}",
+                   f"= {format_id(n * faktor)} {tujuan}.")
+
+
     rng.shuffle(bank)
     pengetahuan = {
         "nama_model": "PLA v1",
@@ -807,7 +961,7 @@ def main():
               "satuan, angka ke kata, pecahan, geometri, bilangan romawi, "
               "suhu, bilangan istimewa, waktu dan tanggal hitungan, belanja "
               "dan uang, perbandingan dan skala, pola bilangan, serta "
-              "konversi luas/volume/data digital, yang memang bisa dijawab PLA v1 "
+              "konversi luas/volume/data digital, geometri lanjutan dan bangun ruang, pecahan lanjutan, bilangan berpangkat dan kelipatan, statistika dasar, serta satuan jumlah, yang memang bisa dijawab PLA v1 "
               "tanpa batas jumlah. Soal pengetahuan (geografi, kalender, "
               "fakta umum, sinonim/antonim, percakapan) jumlahnya lebih "
               "kecil dan ditambah bertahap setiap hari. Kemampuan umum di "

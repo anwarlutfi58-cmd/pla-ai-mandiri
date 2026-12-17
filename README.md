@@ -53,7 +53,13 @@ pengumpulan-mingguan menambah kelompok waktu dan tanggal hitungan,
 belanja dan uang, perbandingan dan skala, pola bilangan, serta
 konversi luas/volume/data digital, sehingga terkumpul 32.323
 pertanyaan (32,323 ribu), naik 11.300; pengumpulan ini baru diterapkan
-ke aplikasi pada paket mingguan 23 Desember 2026. Kemampuannya diukur dengan bank soal
+ke aplikasi pada paket mingguan 23 Desember 2026. Pengumpulan
+18 Desember 2026 menambah geometri lanjutan dan bangun ruang, pecahan
+lanjutan, bilangan berpangkat dan kelipatan, statistika dasar, satuan
+jumlah (lusin/kodi/gros/rim), serta 24 fakta pengetahuan Indonesia,
+sehingga terkumpul 44.047 pertanyaan (44,047 ribu), naik 11.724 dari
+32.323 kemarin. Pengumpulan minggu ini (17–18 Desember) naik 23.024 dari
+paket 16 Desember dan baru diterapkan pada paket mingguan 23 Desember 2026. Kemampuannya diukur dengan bank soal
 `app/src/test/resources/bank-soal/` (terkelompok per kelompok bahasa + manifest) yang dibuat
 `model/buat_bank_soal.py` dari data kurasi sendiri; uji unit Android
 menjalankan seluruh bank soal itu dan build gagal bila ada satu soal

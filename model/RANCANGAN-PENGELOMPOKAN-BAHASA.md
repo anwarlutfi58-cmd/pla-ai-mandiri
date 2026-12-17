@@ -53,12 +53,23 @@ panjang, enak dipakai, dan bisa menampung ribuan.
 - `konversi-luas-volume-data` — konversi luas, volume kubik, dan data
   digital biner 1024 (17 Desember 2026, 1.700 soal).
 
-Total terkumpul 17 Desember 2026: 32.323 soal (32,323 ribu), naik
-11.300 dari 21.023 pada paket 16 Desember 2026. Pengumpulan 17 Desember
-ini disimpan di cabang pengumpulan-mingguan dan baru diterapkan ke
-aplikasi pada paket mingguan 23 Desember 2026. Kelompok baru berikutnya
-ditambahkan sebagai berkas sendiri, contoh: pengetahuan Indonesia dan
-dunia tambahan.
+- `geometri-lanjutan-dan-bangun-ruang` — luas jajar genjang/trapesium,
+  keliling segitiga, volume kubus/balok (18 Desember 2026, 3.200 soal).
+- `pecahan-lanjutan` — kali/bagi pecahan, pecahan ke persen
+  (18 Desember 2026, 2.400 soal).
+- `bilangan-berpangkat-dan-kelipatan` — pangkat tiga, FPB, KPK,
+  kelipatan ke-n (18 Desember 2026, 2.700 soal).
+- `statistika-dasar` — rata-rata, median, jangkauan
+  (18 Desember 2026, 2.000 soal).
+- `satuan-jumlah` — lusin, kodi, gros, rim (18 Desember 2026, 1.400 soal).
+- Pengetahuan Indonesia ditambah 24 fakta kurasi sendiri
+  (18 Desember 2026).
+
+Total terkumpul 18 Desember 2026: 44.047 soal (44,047 ribu), naik
+11.724 dari 32.323 pada 17 Desember 2026, dan naik 23.024 dari 21.023
+pada paket 16 Desember 2026. Pengumpulan 17–18 Desember ini disimpan di
+cabang pengumpulan-mingguan dan baru diterapkan ke aplikasi pada paket
+mingguan 23 Desember 2026.
 
 ## Cara menampung jutaan sampai 50 juta
 

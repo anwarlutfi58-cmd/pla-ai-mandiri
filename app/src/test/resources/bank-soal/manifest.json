@@ -1,7 +1,7 @@
 {
  "nama_model": "PLA v1",
- "total": 32323,
- "total_ribuan": 32.323,
+ "total": 44047,
+ "total_ribuan": 44.047,
  "kelompok": {
   "bahasa": {
    "berkas": "bahasa.json",
@@ -12,6 +12,11 @@
    "berkas": "belanja-dan-uang.json",
    "jumlah": 2500,
    "jumlah_ribuan": 2.5
+  },
+  "bilangan-berpangkat-dan-kelipatan": {
+   "berkas": "bilangan-berpangkat-dan-kelipatan.json",
+   "jumlah": 2700,
+   "jumlah_ribuan": 2.7
   },
   "bilangan-istimewa": {
    "berkas": "bilangan-istimewa.json",
@@ -33,6 +38,11 @@
    "jumlah": 3000,
    "jumlah_ribuan": 3.0
   },
+  "geometri-lanjutan-dan-bangun-ruang": {
+   "berkas": "geometri-lanjutan-dan-bangun-ruang.json",
+   "jumlah": 3200,
+   "jumlah_ribuan": 3.2
+  },
   "hitungan": {
    "berkas": "hitungan.json",
    "jumlah": 7500,
@@ -53,10 +63,15 @@
    "jumlah": 3000,
    "jumlah_ribuan": 3.0
   },
+  "pecahan-lanjutan": {
+   "berkas": "pecahan-lanjutan.json",
+   "jumlah": 2400,
+   "jumlah_ribuan": 2.4
+  },
   "pengetahuan": {
    "berkas": "pengetahuan.json",
-   "jumlah": 77,
-   "jumlah_ribuan": 0.077
+   "jumlah": 101,
+   "jumlah_ribuan": 0.101
   },
   "perbandingan-dan-skala": {
    "berkas": "perbandingan-dan-skala.json",
@@ -77,6 +92,16 @@
    "berkas": "satuan-dan-angka.json",
    "jumlah": 2300,
    "jumlah_ribuan": 2.3
+  },
+  "satuan-jumlah": {
+   "berkas": "satuan-jumlah.json",
+   "jumlah": 1400,
+   "jumlah_ribuan": 1.4
+  },
+  "statistika-dasar": {
+   "berkas": "statistika-dasar.json",
+   "jumlah": 2000,
+   "jumlah_ribuan": 2.0
   },
   "suhu": {
    "berkas": "suhu.json",
