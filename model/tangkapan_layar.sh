@@ -87,7 +87,6 @@ adb shell input keyevent 4
 sleep 1
 ketuk_teks "Kirim pertanyaan"
 adb exec-out screencap -p > tangkapan/07-ingatan.png
-ketuk_teks "Simpan percakapan"
 adb shell input keyevent 4
 sleep 2
 ketuk_teks "Percakapan tersimpan"
