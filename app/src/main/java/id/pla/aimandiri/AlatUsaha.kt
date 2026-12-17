@@ -78,6 +78,12 @@ object AlatUsaha {
                 cadangkan(context, prefs)
             teks.startsWith("cari berkas") || teks.startsWith("cari lagu") ->
                 cariBerkas(context, kalimat)
+            teks.contains("wifi") || teks.contains("wi-fi") ->
+                konektivitas(context, "wifi", teks)
+            teks.contains("bluetooth") ->
+                konektivitas(context, "bluetooth", teks)
+            teks.contains("data seluler") || teks.contains("data internet") ->
+                konektivitas(context, "data", teks)
             teks.contains("senter") -> senter(context, teks)
             teks.contains("volume naik") || teks.contains("besarkan suara") ->
                 volume(context, true)
@@ -216,6 +222,44 @@ object AlatUsaha {
             "Tidak ketemu berkas atau lagu bernama $kata di HP ini."
         } else {
             "Ketemu di HP ini: " + hasil.joinToString(", ") + "."
+        }
+    }
+
+    /**
+     * Menyalakan dan mematikan data seluler, Wi-Fi, dan Bluetooth,
+     * menyesuaikan merek HP: Samsung, Xiaomi, Vivo, Oppo, Realme,
+     * dan lain-lain (Lutfi, 18 Desember 2026). Android tidak
+     * mengizinkan aplikasi biasa mengubahnya diam-diam, jadi PLA
+     * membuka pengaturan cepat HP itu sendiri dan mengetuk ubinnya
+     * lewat layanan aksesibilitas PLA; bila layanan belum aktif,
+     * panel pengaturannya dibuka untuk diketuk pengguna.
+     */
+    private fun konektivitas(
+        context: Context, target: String, teks: String
+    ): String {
+        val merek = Build.MANUFACTURER.replaceFirstChar { it.uppercase() }
+        val nama = when (target) {
+            "wifi" -> "Wi-Fi"
+            "bluetooth" -> "Bluetooth"
+            else -> "data seluler"
+        }
+        if (LayananAksesibilitasPla.ketukUbinPengaturanCepat(target)) {
+            return "$nama diatur lewat pengaturan cepat HP $merek Anda."
+        }
+        val panel = when (target) {
+            "wifi" -> android.provider.Settings.Panel.ACTION_WIFI
+            "bluetooth" -> android.provider.Settings.ACTION_BLUETOOTH_SETTINGS
+            else -> android.provider.Settings.ACTION_DATA_ROAMING_SETTINGS
+        }
+        return try {
+            context.startActivity(
+                Intent(panel).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+            "Panel $nama HP $merek dibuka. Aktifkan Penulisan PLA di " +
+                "aplikasi lain supaya berikutnya PLA yang mengetukkan " +
+                "ubinnya sendiri."
+        } catch (e: Exception) {
+            "Panel $nama belum bisa dibuka di HP $merek ini."
         }
     }
 
