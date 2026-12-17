@@ -890,6 +890,28 @@ class MainActivity : Activity() {
             "PLA v1 dipilih. Ketuk untuk melihat daftar model."
         ) { tampilkan(Layar.MODEL) })
         akar.addView(barisPilihan(
+            "Jadikan PLA asisten HP",
+            "Tekan tahan tombol Home dari aplikasi mana pun, lalu bicara. " +
+                "Ucapan ditulis ke kolom yang sedang aktif."
+        ) { mintaJadiAsisten() })
+        akar.addView(barisPilihan(
+            "Penulisan PLA di aplikasi lain",
+            "Aktifkan supaya ucapan bisa ditulis ke kolom WhatsApp dan " +
+                "aplikasi lain yang sedang dibuka."
+        ) {
+            try {
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                )
+            } catch (e: Exception) {
+                tampilkanJawaban(
+                    "Pengaturan aksesibilitas belum bisa dibuka dari sini. " +
+                        "Buka Pengaturan HP, lalu Aksesibilitas, lalu " +
+                        "Penulisan PLA di aplikasi lain."
+                )
+            }
+        })
+        akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
         ) { tampilkan(Layar.TENTANG) })
@@ -897,6 +919,41 @@ class MainActivity : Activity() {
             "Kebijakan",
             "Privasi dan cara aplikasi ini menjaga data Anda."
         ) { tampilkan(Layar.KEBIJAKAN) })
+    }
+
+    /** Minta PLA dijadikan asisten bawaan HP (tombol Home tekan tahan). */
+    private fun mintaJadiAsisten() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                val pengelolaPeran = getSystemService(
+                    android.app.role.RoleManager::class.java
+                )
+                if (pengelolaPeran != null &&
+                    pengelolaPeran.isRoleAvailable(
+                        android.app.role.RoleManager.ROLE_ASSISTANT
+                    ) &&
+                    !pengelolaPeran.isRoleHeld(
+                        android.app.role.RoleManager.ROLE_ASSISTANT
+                    )
+                ) {
+                    startActivity(
+                        pengelolaPeran.createRequestRoleIntent(
+                            android.app.role.RoleManager.ROLE_ASSISTANT
+                        )
+                    )
+                    return
+                }
+            }
+            startActivity(
+                Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
+            )
+        } catch (e: Exception) {
+            tampilkanJawaban(
+                "Pengaturan asisten belum bisa dibuka dari sini. Buka " +
+                    "Pengaturan HP, cari Aplikasi bawaan, lalu Asisten, " +
+                    "dan pilih PLA."
+            )
+        }
     }
 
     private fun saklar(judul: String, keterangan: String, kunci: String, bawaan: Boolean): Switch =
