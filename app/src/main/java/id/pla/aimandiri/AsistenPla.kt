@@ -219,34 +219,13 @@ class SesiAsistenPla(context: android.content.Context) :
     }
 
     /**
-     * Aturan buatan pengguna sendiri, seperti Tasker tetapi buatan
-     * PLA sendiri: kata pemicu menjalankan perintah yang diatur
-     * pengguna di Pengaturan. Perintah kirim WhatsApp/SMS selalu
+     * Perintah kirim WhatsApp/SMS selalu
      * ditegaskan dulu dengan tombol sebelum benar-benar dikirim.
      * Cara Mikrofon di kolom tidak melewati sini, jadi tidak perlu
      * kontak dan tidak ditanya mau dikirim ke siapa.
      */
     private fun jalankanPerintahKirim(kalimat: String): Boolean {
-        var perintah = kalimat
-        val prefs = context.getSharedPreferences(
-            "pla_ai_mandiri", android.content.Context.MODE_PRIVATE
-        )
-        try {
-            val aturan = org.json.JSONArray(
-                prefs.getString("aturan_asisten", "[]")
-            )
-            for (i in 0 until aturan.length()) {
-                val satu = aturan.getJSONObject(i)
-                if (kalimat.lowercase().contains(
-                        satu.getString("pemicu").lowercase()
-                    )
-                ) {
-                    perintah = satu.getString("perintah")
-                    break
-                }
-            }
-        } catch (e: Exception) {
-        }
+        val perintah = kalimat
         val kirim = PengirimPesan.bacaPerintah(perintah) ?: return false
         val nomor = PengirimPesan.nomorTujuan(context, kirim.tujuan)
         val akar = wadah ?: return true
