@@ -787,9 +787,12 @@ class MainActivity : Activity() {
                 }
             }
         }
+        val jawabanAlat = AlatUsaha.jawab(this, bersih)
         val jawabanKeluhan = jawabanKeluhanLagu(bersih)
         val jawabanIngatan = jawabanIngatan(bersih)
-        val jawaban = if (jawabanKeluhan != null) {
+        val jawaban = if (jawabanAlat != null) {
+            jawabanAlat
+        } else if (jawabanKeluhan != null) {
             jawabanKeluhan
         } else if (jawabanIngatan != null) {
             jawabanIngatan
