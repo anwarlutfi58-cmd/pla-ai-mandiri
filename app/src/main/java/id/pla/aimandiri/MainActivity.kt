@@ -973,6 +973,35 @@ class MainActivity : Activity() {
             tampilkan(Layar.PENGATURAN)
         })
         akar.addView(barisPilihan(
+            "Penjawab WhatsApp otomatis",
+            if (prefs.getBoolean("penjawab_wa_aktif", false)) {
+                "Aktif. Pelanggan yang bertanya harga, jam buka, alamat, " +
+                    "dan pesan jadwal dijawab PLA sendiri. Ketuk untuk " +
+                    "mematikan."
+            } else {
+                "Mati. Ketuk untuk mengaktifkan, PLA menjawab pelanggan " +
+                    "WhatsApp memakai keterangan usaha Anda."
+            }
+        ) {
+            val aktif = prefs.getBoolean("penjawab_wa_aktif", false)
+            prefs.edit().putBoolean("penjawab_wa_aktif", !aktif).apply()
+            if (!aktif) {
+                try {
+                    startActivity(
+                        Intent(
+                            "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"
+                        )
+                    )
+                } catch (e: Exception) {
+                    tampilkanJawaban(
+                        "Buka Pengaturan HP, cari Akses notifikasi, lalu " +
+                            "izinkan Penjawab WhatsApp PLA."
+                    )
+                }
+            }
+            tampilkan(Layar.PENGATURAN)
+        })
+        akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
         ) { tampilkan(Layar.TENTANG) })
