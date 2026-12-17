@@ -599,26 +599,44 @@ class MainActivity : Activity() {
         pengenal.startListening(niat)
     }
 
-    /** Tanda baca ucapan: kata titik/koma/tanda tanya jadi tandanya. */
+    /**
+     * Tanda baca dipahami PLA sendiri (Lutfi, 18 Desember 2026):
+     * pengguna tidak perlu mengucapkan titik atau koma. PLA yang
+     * menentukan tanda yang cocok dari isi kalimatnya.
+     */
     private fun rapikanTandaBaca(teks: String, selesai: Boolean): String {
         var hasil = teks.trim()
-            .replace(Regex("(?i)\\s+tanda tanya\\b"), "?")
-            .replace(Regex("(?i)\\s+tanda seru\\b"), "!")
-            .replace(Regex("(?i)\\s+titik\\b"), ".")
-            .replace(Regex("(?i)\\s+koma\\b"), ",")
             .replace(Regex("\\s+([.,?!])"), "$1")
+        // Koma sebelum kata penghubung pertentangan dan penjelas.
+        for (kata in listOf(
+            "tapi", "tetapi", "namun", "sedangkan", "melainkan",
+            "sehingga", "karena itu", "oleh karena itu"
+        )) {
+            hasil = hasil.replace(
+                Regex("(?i)(?<!,)(\\s+)($kata\\b)"), ", $2"
+            )
+        }
+        // Koma sesudah sapaan dan kata pembuka kalimat.
+        hasil = hasil.replace(
+            Regex("(?i)^(halo|hai|assalamualaikum|selamat pagi|" +
+                "selamat siang|selamat sore|selamat malam)(\\s+)"),
+            "$1, "
+        )
+        // Huruf besar di awal kalimat.
         hasil = hasil.replace(Regex("(^|[.?!]\\s+)([a-z])")) {
             it.groupValues[1] + it.groupValues[2].uppercase()
         }
-        if (selesai && hasil.isNotEmpty() &&
-            hasil.last() !in ".?!"
-        ) {
+        if (selesai && hasil.isNotEmpty() && hasil.last() !in ".?!") {
+            val rendah = hasil.lowercase()
             val kataTanya = listOf(
                 "apa", "siapa", "kapan", "di mana", "dimana", "kenapa",
-                "mengapa", "bagaimana", "berapa", "mana"
+                "mengapa", "bagaimana", "berapa", "mana", "apakah",
+                "bisakah", "maukah", "sudahkah", "belumkah"
             )
-            val awal = hasil.lowercase()
-            hasil += if (kataTanya.any { awal.startsWith(it) }) "?" else "."
+            val pertanyaan = kataTanya.any {
+                rendah.startsWith(it) || rendah.contains(" $it ")
+            }
+            hasil += if (pertanyaan) "?" else "."
         }
         return hasil
     }
