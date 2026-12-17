@@ -290,19 +290,6 @@ class MainActivity : Activity() {
         kepala(isi, "Ngobrol dengan kecerdasan buatan")
 
         isi.addView(TextView(this).apply {
-                text = "Contoh pertanyaan"
-                textSize = 18f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(WARNA_TEKS)
-                setPadding(dp(2), dp(18), 0, dp(6))
-                ViewCompat.setAccessibilityHeading(this, true)
-            })
-            for (contoh in CONTOH) {
-                isi.addView(barisPilihan(contoh) { tanyakan(contoh) })
-            }
-        }
-
-        isi.addView(TextView(this).apply {
             text = "Percakapan"
             textSize = 18f
             setTypeface(typeface, Typeface.BOLD)
