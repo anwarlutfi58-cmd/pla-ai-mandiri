@@ -476,8 +476,60 @@ class MainActivity : Activity() {
                 })
             }
             kolom.addView(barisNilai)
+            tambahSaranKarya(kolom, teks)
         }
         return kolom
+    }
+
+    /**
+     * Saran karya baru di bawah hasil karya (Lutfi, 18 Desember 2026):
+     * antara 1 sampai 10 saran tergantung kesukaan pengguna. Makin
+     * sering pengguna meminta karya sejenis, makin banyak sarannya,
+     * sampai 10. Saran diketuk, PLA membuatkan yang baru, bukan yang
+     * sama seperti sebelumnya.
+     */
+    private fun tambahSaranKarya(kolom: LinearLayout, jawaban: String) {
+        val jenis = when {
+            jawaban.startsWith("Kata mutiara") -> "kata mutiara"
+            jawaban.startsWith("Puisi") -> "puisi"
+            jawaban.startsWith("Lirik") -> "lirik lagu"
+            jawaban.startsWith("Awal novel") -> "novel"
+            else -> return
+        }
+        val sering = prefs.getInt("karya_" + jenis.replace(" ", "_"), 0)
+        val jumlah = (2 + sering).coerceIn(1, 10)
+        val temaSaran = listOf(
+            "sabar", "ibu", "rezeki", "perjuangan", "rindu",
+            "syukur", "persahabatan", "kehidupan desa", "doa", "harapan"
+        )
+        val judul = TextView(this).apply {
+            text = "Saran $jenis baru, ketuk untuk dibuatkan:"
+            textSize = 15f
+            setTextColor(WARNA_TEKS)
+            setPadding(dp(8), dp(8), dp(8), dp(4))
+            contentDescription = text
+        }
+        kolom.addView(judul)
+        for (tema in temaSaran.take(jumlah)) {
+            kolom.addView(Button(this).apply {
+                text = "Buatkan $jenis tentang $tema"
+                isAllCaps = false
+                textSize = 15f
+                gravity = Gravity.START
+                setTextColor(WARNA_UTAMA)
+                background = latarKartu(Color.WHITE, WARNA_GARIS)
+                contentDescription =
+                    "Buatkan $jenis baru tentang $tema, berbeda dari sebelumnya"
+                setPadding(dp(16), dp(8), dp(16), dp(8))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(4); leftMargin = dp(8); rightMargin = dp(64) }
+                setOnClickListener {
+                    tanyakan("Buatkan $jenis tentang $tema yang baru")
+                }
+            })
+        }
     }
 
     /** Catat penilaian pengguna; PLA belajar dari suka/tidak suka. */
@@ -504,6 +556,19 @@ class MainActivity : Activity() {
     }
 
     private fun tambahPesan(dariPengguna: Boolean, teks: String) {
+        if (!dariPengguna) {
+            val jenis = when {
+                teks.startsWith("Kata mutiara") -> "kata_mutiara"
+                teks.startsWith("Puisi") -> "puisi"
+                teks.startsWith("Lirik") -> "lirik_lagu"
+                teks.startsWith("Awal novel") -> "novel"
+                else -> null
+            }
+            if (jenis != null) {
+                val kunci = "karya_$jenis"
+                prefs.edit().putInt(kunci, prefs.getInt(kunci, 0) + 1).apply()
+            }
+        }
         pesan.add(dariPengguna to teks)
         wadahPesan?.addView(gelembung(dariPengguna, teks, pesan.size - 1))
         gulirKeBawah()

@@ -64,7 +64,7 @@ object AlatKarya {
         daftar[((benih % daftar.size) + daftar.size) % daftar.size]
 
     private fun benih(tema: String, geser: Int): Int =
-        tema.hashCode() + (System.currentTimeMillis() / 60000).toInt() + geser
+        tema.hashCode() + System.nanoTime().toInt() + geser * 31
 
     private fun puisi(tema: String): String {
         val g1 = pilih(GAMBARAN, benih(tema, 1))
