@@ -890,27 +890,11 @@ class MainActivity : Activity() {
             "PLA v1 dipilih. Ketuk untuk melihat daftar model."
         ) { tampilkan(Layar.MODEL) })
         akar.addView(barisPilihan(
-            "Jadikan PLA asisten HP",
-            "Tekan tahan tombol Home dari aplikasi mana pun, lalu bicara. " +
-                "Ucapan ditulis ke kolom yang sedang aktif."
-        ) { mintaJadiAsisten() })
-        akar.addView(barisPilihan(
-            "Penulisan PLA di aplikasi lain",
-            "Aktifkan supaya ucapan bisa ditulis ke kolom WhatsApp dan " +
-                "aplikasi lain yang sedang dibuka."
-        ) {
-            try {
-                startActivity(
-                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
-                )
-            } catch (e: Exception) {
-                tampilkanJawaban(
-                    "Pengaturan aksesibilitas belum bisa dibuka dari sini. " +
-                        "Buka Pengaturan HP, lalu Aksesibilitas, lalu " +
-                        "Penulisan PLA di aplikasi lain."
-                )
-            }
-        })
+            "Aktifkan asisten PLA",
+            "Sekali ketuk, PLA mengurus sisanya di latar belakang. " +
+                "Sesudah aktif, tekan tahan tombol Home dari aplikasi " +
+                "mana pun, lalu bicara."
+        ) { aktifkanAsistenPla() })
         akar.addView(barisPilihan(
             "Urutan pilihan asisten",
             if (prefs.getBoolean("asisten_mikrofon_dulu", true)) {
@@ -924,19 +908,6 @@ class MainActivity : Activity() {
             tampilkan(Layar.PENGATURAN)
         })
         akar.addView(barisPilihan(
-            "Izin kirim SMS dan kontak",
-            "Supaya PLA bisa mengirim SMS dan mencari nama kontak " +
-                "atas perintah Anda."
-        ) {
-            requestPermissions(
-                arrayOf(
-                    Manifest.permission.SEND_SMS,
-                    Manifest.permission.READ_CONTACTS
-                ),
-                KODE_IZIN_KIRIM
-            )
-        })
-        akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
         ) { tampilkan(Layar.TENTANG) })
@@ -946,39 +917,76 @@ class MainActivity : Activity() {
         ) { tampilkan(Layar.KEBIJAKAN) })
     }
 
-    /** Minta PLA dijadikan asisten bawaan HP (tombol Home tekan tahan). */
-    private fun mintaJadiAsisten() {
-        try {
-            if (Build.VERSION.SDK_INT >= 29) {
-                val pengelolaPeran = getSystemService(
-                    android.app.role.RoleManager::class.java
+    /**
+     * Kecerdasan diatur di latar belakang (Lutfi, 18 Desember 2026):
+     * pengguna tidak mengotak-atik pengaturan. Satu ketuk di sini,
+     * PLA memeriksa sendiri yang belum aktif dan mengantar pengguna
+     * ke langkah itu saja, berurutan sampai asisten siap.
+     */
+    private fun aktifkanAsistenPla() {
+        // Langkah 1: PLA jadi asisten bawaan HP.
+        if (Build.VERSION.SDK_INT >= 29) {
+            val pengelolaPeran = getSystemService(
+                android.app.role.RoleManager::class.java
+            )
+            if (pengelolaPeran != null &&
+                pengelolaPeran.isRoleAvailable(
+                    android.app.role.RoleManager.ROLE_ASSISTANT
+                ) &&
+                !pengelolaPeran.isRoleHeld(
+                    android.app.role.RoleManager.ROLE_ASSISTANT
                 )
-                if (pengelolaPeran != null &&
-                    pengelolaPeran.isRoleAvailable(
-                        android.app.role.RoleManager.ROLE_ASSISTANT
-                    ) &&
-                    !pengelolaPeran.isRoleHeld(
-                        android.app.role.RoleManager.ROLE_ASSISTANT
-                    )
-                ) {
+            ) {
+                try {
                     startActivity(
                         pengelolaPeran.createRequestRoleIntent(
                             android.app.role.RoleManager.ROLE_ASSISTANT
                         )
                     )
-                    return
+                } catch (e: Exception) {
+                    tampilkanJawaban(
+                        "Buka Pengaturan HP, cari Aplikasi bawaan, lalu " +
+                            "Asisten, dan pilih PLA."
+                    )
                 }
+                return
             }
-            startActivity(
-                Intent(android.provider.Settings.ACTION_VOICE_INPUT_SETTINGS)
-            )
-        } catch (e: Exception) {
-            tampilkanJawaban(
-                "Pengaturan asisten belum bisa dibuka dari sini. Buka " +
-                    "Pengaturan HP, cari Aplikasi bawaan, lalu Asisten, " +
-                    "dan pilih PLA."
-            )
         }
+        // Langkah 2: penulisan di kolom aplikasi lain.
+        val layananAktif = android.provider.Settings.Secure.getString(
+            contentResolver,
+            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ).orEmpty()
+        if (!layananAktif.contains(packageName)) {
+            try {
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                )
+            } catch (e: Exception) {
+                tampilkanJawaban(
+                    "Buka Pengaturan HP, lalu Aksesibilitas, lalu " +
+                        "Penulisan PLA di aplikasi lain."
+                )
+            }
+            return
+        }
+        // Langkah 3: izin kirim SMS dan kontak.
+        val izinKurang = arrayOf(
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.RECORD_AUDIO
+        ).filter {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (izinKurang.isNotEmpty()) {
+            requestPermissions(izinKurang.toTypedArray(), KODE_IZIN_KIRIM)
+            return
+        }
+        tampilkanJawaban(
+            "Asisten PLA sudah aktif. Tekan tahan tombol Home dari " +
+                "aplikasi mana pun, lalu pilih Mikrofon untuk menulis " +
+                "di kolom, atau Percakapan untuk bertanya dan memerintah PLA."
+        )
     }
 
     private fun saklar(judul: String, keterangan: String, kunci: String, bawaan: Boolean): Switch =
