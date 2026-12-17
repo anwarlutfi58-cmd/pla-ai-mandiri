@@ -1006,12 +1006,6 @@ class MainActivity : Activity() {
             tampilkan(Layar.PENGATURAN)
         })
         akar.addView(barisPilihan(
-            "Rekam suara PLA",
-            "Suara ciri khas PLA dilatih dari rekaman suara Anda sendiri, " +
-                "bukan mengambil dari internet. Ketuk untuk mulai merekam " +
-                "kalimat demi kalimat."
-        ) { tampilkan(Layar.REKAM_SUARA) })
-        akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
         ) { tampilkan(Layar.TENTANG) })
