@@ -41,7 +41,8 @@ class MesinJawab(pengetahuanJson: String) {
     fun jawab(pertanyaan: String): String? {
         val teks = normalisasi(pertanyaan)
         if (teks.isBlank()) return null
-        return jawabGeometriLanjutan(teks)
+        return KalenderNusantara.jawab(teks)
+            ?: jawabGeometriLanjutan(teks)
             ?: jawabPecahanLanjutan(teks)
             ?: jawabBerpangkatKelipatan(teks)
             ?: jawabStatistika(teks)
