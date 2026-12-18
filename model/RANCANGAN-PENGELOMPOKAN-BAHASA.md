@@ -71,6 +71,27 @@ pada paket 16 Desember 2026. Pengumpulan 17–18 Desember ini disimpan di
 cabang pengumpulan-mingguan dan baru diterapkan ke aplikasi pada paket
 mingguan 23 Desember 2026.
 
+- `kalender-nusantara` — urutan bulan Hijriah dan Jawa, pasaran, weton,
+  neptu, tahun windu (19 Desember 2026, 177 soal).
+- `lingkaran-dan-sudut` — luas/keliling lingkaran (pi 3,14) dan sudut
+  ketiga segitiga (19 Desember 2026, 100 soal contoh pola).
+- `persamaan-dan-jarak` — persamaan linear sederhana, jarak dan waktu
+  tempuh, tahun kabisat (19 Desember 2026, 160 soal contoh pola).
+- `perintah-aplikasi-pla` — cara instal/perbarui/buka lewat PLA Store,
+  putar lagu, volume, jam, weton, ingatan, Beranda (19 Desember 2026,
+  20 soal).
+- Pengetahuan Indonesia/pelajaran ditambah 36 fakta, percakapan 24,
+  sinonim dan antonim masing-masing 20 kata baru (19 Desember 2026).
+
+Pengumpulan 19 Desember 2026 menggantikan 13.280 soal variasi angka
+berulang dari pola lama dengan 597 kemampuan sungguhan di atas. Total
+bank soal menjadi 31.364 soal dalam 26 kelompok dan 80 kategori; total
+turun karena penggantian soal berulang, kemampuan sungguhannya naik dan
+tidak turun. Sisa kelompok yang masih menggelembung digantikan bertahap
+pada putaran berikutnya sampai contoh per pola tinggal secukupnya.
+Pengumpulan tetap di cabang pengumpulan-mingguan, paket mingguan
+berikutnya 23 Desember 2026.
+
 ## Cara menampung jutaan sampai 50 juta
 
 - Bank soal disimpan per kelompok (`app/src/test/resources/bank-soal/`

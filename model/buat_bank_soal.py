@@ -15,8 +15,10 @@ Hasil:
   yang salah — jadi angka kemampuan tidak bisa dikarang)
 - model/laporan-bank-soal.md            (rincian jumlah per kategori)
 
-Aturan naik: bank soal hanya boleh bertambah. Kategori baru ditambahkan
-di bawah tanpa menghapus kategori lama, supaya kemampuan tidak pernah turun.
+Aturan naik: kemampuan sungguhan tidak boleh turun dan kategori lama
+tidak dihapus. Sejak 18 Desember 2026 soal variasi angka berulang
+digantikan bertahap kemampuan sungguhan (total soal boleh turun karena
+penggantian itu); contoh per pola cukup secukupnya.
 """
 import json
 import math
@@ -173,6 +175,43 @@ FAKTA = [
     ("rumah adat dari sumatera barat apa", "Rumah adat dari Sumatera Barat adalah Rumah Gadang.", "Rumah Gadang"),
     ("senjata tradisional dari jawa apa", "Senjata tradisional dari Jawa antara lain keris.", "keris"),
     ("apa kepanjangan nkri", "NKRI adalah Negara Kesatuan Republik Indonesia.", "Negara Kesatuan Republik Indonesia"),
+    # Pengetahuan Indonesia dan pelajaran dasar-menengah (19 Desember 2026).
+    ("selat apa di antara pulau jawa dan sumatera", "Di antara Pulau Jawa dan Sumatera adalah Selat Sunda.", "Selat Sunda"),
+    ("selat apa di antara sumatera dan semenanjung malaya", "Di antara Sumatera dan Semenanjung Malaya adalah Selat Malaka.", "Selat Malaka"),
+    ("kota apa yang dilalui garis khatulistiwa di kalimantan barat", "Pontianak di Kalimantan Barat dilalui garis khatulistiwa.", "Pontianak"),
+    ("berapa musim di indonesia", "Indonesia mempunyai dua musim, musim hujan dan musim kemarau.", "dua musim"),
+    ("apa makanan pokok kebanyakan orang indonesia", "Makanan pokok kebanyakan orang Indonesia adalah nasi dari beras.", "nasi"),
+    ("kepulauan apa yang terkenal dengan rempah rempah", "Kepulauan Maluku terkenal sebagai kepulauan rempah-rempah.", "Maluku"),
+    ("suku terbesar di indonesia apa", "Suku terbesar di Indonesia adalah suku Jawa.", "suku Jawa"),
+    ("di mana taman nasional komodo berada", "Taman Nasional Komodo berada di Nusa Tenggara Timur.", "Nusa Tenggara Timur"),
+    ("di pulau mana orangutan hidup alami", "Orangutan hidup alami di Kalimantan dan Sumatera.", "Kalimantan"),
+    ("di mana badak jawa dilindungi", "Badak Jawa dilindungi di Taman Nasional Ujung Kulon, Banten.", "Ujung Kulon"),
+    ("bunga raksasa dari bengkulu namanya apa", "Bunga raksasa dari Bengkulu adalah bunga Rafflesia arnoldii.", "Rafflesia"),
+    ("apa bunga nasional indonesia", "Bunga nasional Indonesia adalah bunga melati.", "melati"),
+    ("apa itu fotosintesis", "Fotosintesis adalah cara tumbuhan membuat makanan dari cahaya matahari, air, dan karbon dioksida.", "tumbuhan membuat makanan"),
+    ("gaya apa yang menarik benda ke bumi", "Gaya yang menarik benda ke Bumi adalah gaya gravitasi.", "gravitasi"),
+    ("apa satuan tegangan listrik", "Satuan tegangan listrik adalah volt.", "volt"),
+    ("apa satuan arus listrik", "Satuan arus listrik adalah ampere.", "ampere"),
+    ("apa satuan daya listrik", "Satuan daya listrik adalah watt.", "watt"),
+    ("berapa kecepatan cahaya kira kira", "Kecepatan cahaya kira-kira 300.000 kilometer per detik.", "300.000"),
+    ("bumi mengelilingi matahari berapa lama", "Bumi mengelilingi Matahari kira-kira 365,25 hari, itulah sebabnya ada tahun kabisat.", "365,25"),
+    ("air mempunyai berapa wujud", "Air mempunyai tiga wujud: padat, cair, dan gas.", "tiga wujud"),
+    ("alat apa untuk mengukur suhu", "Alat untuk mengukur suhu adalah termometer.", "termometer"),
+    ("berapa jumlah pancaindra manusia", "Manusia mempunyai lima pancaindra: penglihatan, pendengaran, penciuman, pengecap, dan peraba.", "lima pancaindra"),
+    ("organ apa yang memompa darah", "Organ yang memompa darah ke seluruh tubuh adalah jantung.", "jantung"),
+    ("organ apa untuk bernapas", "Organ utama untuk bernapas adalah paru-paru.", "paru-paru"),
+    ("vitamin apa yang dibantu sinar matahari", "Sinar matahari membantu tubuh membuat vitamin D.", "vitamin D"),
+    ("apa arti bhineka tunggal ika", "Bhinneka Tunggal Ika artinya berbeda-beda tetapi tetap satu.", "berbeda-beda tetapi tetap satu"),
+    ("berapa jumlah pasaran dalam kalender jawa", "Pasaran dalam kalender Jawa ada lima: Legi, Pahing, Pon, Wage, dan Kliwon.", "lima"),
+    ("berapa jumlah bulan hijriah dalam setahun", "Bulan Hijriah dalam setahun ada dua belas bulan.", "dua belas"),
+    ("berapa jumlah bulan jawa dalam setahun", "Bulan Jawa dalam setahun ada dua belas bulan, mulai Suro sampai Besar.", "dua belas"),
+    ("berapa jumlah tahun dalam satu windu", "Satu windu dalam kalender Jawa berisi delapan tahun.", "delapan tahun"),
+    ("bulan hijriah pertama namanya apa", "Bulan Hijriah pertama adalah Muharam.", "Muharam"),
+    ("bulan jawa pertama namanya apa", "Bulan Jawa pertama adalah Suro.", "Suro"),
+    ("kapan tahun baru hijriah", "Tahun Baru Hijriah adalah tanggal 1 Muharam.", "1 Muharam"),
+    ("kapan tahun baru jawa", "Tahun Baru Jawa adalah tanggal 1 Suro.", "1 Suro"),
+    ("apa itu weton", "Weton adalah gabungan hari dalam seminggu dan pasaran Jawa, misalnya Jumat Legi.", "Jumat Legi"),
+    ("apa itu neptu", "Neptu adalah nilai angka hari dan pasaran dalam perhitungan Jawa.", "nilai angka"),
 ]
 
 SINONIM = {
@@ -193,6 +232,11 @@ SINONIM = {
     "jauh": "nun", "dekat": "rapat", "terang": "benderang", "gelap": "kelam",
     "panas": "terik", "dingin": "sejuk", "basah": "lembap", "kering": "gersang",
     "bersih": "jernih", "kotor": "kumuh", "mudah": "gampang", "sulit": "susah",
+    "gembira": "sukacita", "rajin": "tekun", "hemat": "irit", "boros": "royal",
+    "jujur": "terus terang", "bohong": "dusta", "ramah": "sopan", "sombong": "angkuh",
+    "sabar": "tabah", "cemas": "gelisah", "yakin": "percaya", "ragu": "bimbang",
+    "penting": "utama", "biasa": "umum", "istimewa": "khusus", "sederhana": "bersahaja",
+    "mewah": "megah", "tenang": "damai", "ribut": "gaduh", "sunyi": "hening",
 }
 
 ANTONIM = {
@@ -212,6 +256,13 @@ ANTONIM = {
     "mengingat": "melupakan", "bertanya": "menjawab", "mulai": "selesai",
     "selalu": "tidak pernah", "semua": "tidak ada", "banyak": "sedikit",
     "sering": "jarang", "dulu": "sekarang", "kemarin": "besok",
+    "rajin sekali": "malas sekali", "hemat": "boros", "jujur": "bohong",
+    "ramah": "kasar", "sabar": "pemarah", "yakin": "ragu", "penting": "sepele",
+    "istimewa": "biasa", "sederhana": "mewah", "tenang": "ribut",
+    "sunyi": "ramai sekali", "beruntung": "sial", "selamat": "celaka",
+    "menangis": "tertawa", "lapar": "kenyang", "haus": "puas minum",
+    "lelah": "segar", "ngantuk": "terjaga sekali", "sibuk": "santai",
+    "gratis": "berbayar",
 }
 
 # Percakapan sehari-hari: pertanyaan sederhana wajib dijawab wajar.
@@ -290,6 +341,56 @@ PERCAKAPAN = [
     ("apa kabar hari ini", "Kabar saya baik hari ini. Anda bagaimana?", "baik"),
     ("semangat", "Semangat juga untuk Anda. Kita bisa.", "Semangat"),
     ("hati hati ya", "Terima kasih. Anda juga hati-hati, ya.", "hati-hati"),
+    # Percakapan sehari-hari tambahan (19 Desember 2026).
+    ("selamat ulang tahun", "Selamat ulang tahun. Semoga panjang umur, sehat, dan lancar rezekinya.", "panjang umur"),
+    ("turut berduka cita", "Terima kasih. Semoga yang ditinggalkan diberi ketabahan.", "ketabahan"),
+    ("semangat belajar", "Semangat belajar juga. Sedikit demi sedikit, lama-lama jadi bukit.", "Sedikit demi sedikit"),
+    ("saya mau belajar", "Bagus. Mau belajar apa dulu? Sebutkan saja, kita mulai pelan-pelan.", "pelan-pelan"),
+    ("ajari saya", "Siap, saya ajari. Mau belajar tentang apa?", "Siap"),
+    ("ulangi lagi", "Baik, saya ulangi. Tanyakan lagi pertanyaannya, ya.", "saya ulangi"),
+    ("pelan pelan saja", "Baik, pelan-pelan saja. Tidak usah terburu-buru.", "pelan-pelan"),
+    ("saya tidak paham", "Tidak apa-apa. Bagian mana yang belum paham? Kita urai satu per satu.", "satu per satu"),
+    ("maksudnya apa", "Maksudnya begini. Coba sebutkan kata yang belum jelas, nanti saya jelaskan.", "saya jelaskan"),
+    ("contohnya apa", "Contohnya bisa saya berikan. Sebutkan dulu topiknya, ya.", "Contohnya"),
+    ("lanjutkan", "Baik, kita lanjutkan. Silakan tanya atau beri perintah berikutnya.", "lanjutkan"),
+    ("berhenti dulu", "Baik, berhenti dulu. Saya tunggu di sini.", "berhenti dulu"),
+    ("sampai besok", "Sampai besok. Semoga besok lebih baik dari hari ini.", "Sampai besok"),
+    ("selamat jalan", "Selamat jalan. Hati-hati di perjalanan.", "Hati-hati"),
+    ("semoga lekas sembuh", "Aamiin, terima kasih doanya. Semoga Anda juga selalu sehat.", "Aamiin"),
+    ("selamat atas keberhasilannya", "Terima kasih. Keberhasilan ini berkat usaha dan doa.", "Terima kasih"),
+    ("mohon doanya", "Saya doakan semoga dimudahkan segala urusannya. Aamiin.", "Aamiin"),
+    ("insyaallah", "Insyaallah, semoga dimudahkan.", "Insyaallah"),
+    ("alhamdulillah", "Alhamdulillah, segala puji bagi Allah.", "Alhamdulillah"),
+    ("bismillah", "Bismillahirrahmanirrahim. Silakan mulai, saya temani.", "Bismillahirrahmanirrahim"),
+    ("saya mau istirahat", "Silakan istirahat. Badan yang segar membuat pikiran jernih.", "istirahat"),
+    ("besok kita lanjut lagi", "Siap, besok kita lanjut lagi. Saya selalu ada di ponsel Anda.", "besok"),
+    ("jangan lupa ya", "Siap, tidak saya lupakan. Ingatan saya tersimpan di ponsel ini.", "tidak saya lupakan"),
+    ("saya percaya kamu", "Terima kasih kepercayaannya. Saya buktikan lewat kerja yang bisa diperiksa.", "bisa diperiksa"),
+]
+
+# Perintah aplikasi PLA (19 Desember 2026): cara memakai PLA Store dan
+# aplikasi PLA, dijawab dari pengetahuan di ponsel tanpa internet.
+PERINTAH_PLA = [
+    ("bagaimana cara instal aplikasi pla", "Buka PLA Store, pilih aplikasinya, lalu ketuk tombol Instal aplikasi. Tunggu sampai selesai.", "Instal aplikasi"),
+    ("bagaimana cara perbarui aplikasi pla", "Buka PLA Store, pilih aplikasinya, lalu ketuk tombol Perbarui aplikasi.", "Perbarui aplikasi"),
+    ("tombol apa untuk membuka aplikasi di pla store", "Untuk membuka aplikasi yang sudah terpasang, ketuk tombol Buka di PLA Store.", "tombol Buka"),
+    ("bagaimana cara membuka pla store", "Ketuk ikon PLA Store di layar ponsel Anda, daftar aplikasinya tersusun vertikal satu per baris.", "PLA Store"),
+    ("bagaimana cara memutar lagu dari hp", "Perintahkan saya memutar lagu dari HP lewat pla-Manager, sebutkan judul lagunya.", "pla-Manager"),
+    ("bagaimana cara mengatur volume", "Perintahkan saya menaikkan atau menurunkan volume, atau atur lewat tombol volume ponsel.", "volume"),
+    ("bagaimana cara tanya jam", "Tanyakan saja jam berapa sekarang, saya jawab dari jam ponsel Anda.", "jam ponsel"),
+    ("bagaimana cara tanya weton", "Tanyakan weton hari ini apa, saya hitung hari dan pasarannya dari tanggal ponsel.", "weton"),
+    ("bagaimana cara tanya tanggal jawa", "Tanyakan tanggal Jawa hari ini, saya jawab tanggal, bulan, tahun Jawa, dan wetonnya.", "tanggal Jawa"),
+    ("bagaimana cara tanya tanggal hijriah", "Tanyakan tanggal Hijriah hari ini, saya jawab dari kalender ponsel Anda.", "Hijriah"),
+    ("beranda pla isinya apa", "Beranda PLA berisi Ngobrol, Percakapan tersimpan, dan Pengaturan.", "Ngobrol"),
+    ("di mana percakapan tersimpan", "Percakapan tersimpan ada di Beranda, ketuk menu Percakapan tersimpan untuk membukanya lagi.", "Percakapan tersimpan"),
+    ("di mana pengaturan pla", "Pengaturan ada di Beranda PLA, ketuk menu Pengaturan.", "Pengaturan"),
+    ("pla perlu internet tidak", "PLA v1 tidak perlu internet. Saya menjawab langsung di ponsel Anda.", "tidak perlu internet"),
+    ("pla perlu izin tidak", "PLA v1 berjalan tanpa izin apa pun di ponsel Anda.", "tanpa izin"),
+    ("pla bisa browsing tidak", "PLA v1 belum browsing. Browsing internet adalah tugas model kedua sesudah PLA v1 tuntas.", "model kedua"),
+    ("bagaimana cara mengingat nama saya", "Katakan ingat nama saya lalu sebutkan namanya, saya simpan persis di ponsel ini.", "ingat nama saya"),
+    ("bagaimana cara melupakan ingatan", "Perintahkan saya melupakan ingatan itu, lalu saya hapus dari ponsel ini.", "lupakan"),
+    ("aplikasi pla diunduh dari mana", "Aplikasi PLA dipasang dan diperbarui lewat PLA Store, toko aplikasi buatan Lutfi Anwar sendiri.", "PLA Store"),
+    ("kenapa pla belum masuk pla store", "PLA AI Mandiri masih uji coba dulu oleh Lutfi. Sesudah dinyatakan bagus, baru masuk katalog PLA Store.", "uji coba"),
 ]
 
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli",
@@ -382,6 +483,13 @@ KELOMPOK = {
                          "jangkauan bilangan"],
     "satuan-jumlah": ["lusin ke buah", "kodi ke buah", "gros ke buah",
                       "rim ke lembar"],
+    "kalender-nusantara": ["bulan hijriah", "bulan jawa",
+                           "pasaran dan weton", "tahun windu"],
+    "lingkaran-dan-sudut": ["luas lingkaran", "keliling lingkaran",
+                            "sudut ketiga segitiga"],
+    "persamaan-dan-jarak": ["persamaan sederhana", "jarak tempuh",
+                            "waktu tempuh", "tahun kabisat"],
+    "perintah-aplikasi-pla": ["perintah aplikasi pla"],
 }
 KATEGORI_KE_KELOMPOK = {k: g for g, daftar in KELOMPOK.items() for k in daftar}
 
@@ -410,7 +518,7 @@ def main():
         "bagi": ["berapa {a} dibagi {b}", "berapa {a} : {b}",
                  "hasil {a} bagi {b} berapa", "{a} dibagi {b} sama dengan berapa"],
     }
-    target = {"tambah": 1800, "kurang": 1500, "kali": 1800, "bagi": 1200}
+    target = {"tambah": 1000, "kurang": 900, "kali": 1000, "bagi": 750}
     for op, jumlah in target.items():
         dibuat, i = 0, 0
         while dibuat < jumlah:
@@ -431,21 +539,21 @@ def main():
 
     # --- persen, kuadrat, akar
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         p = rng.choice([5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 90, 12, 35, 45])
         dasar = rng.randint(2, 2000) * 10
         hasil = p * dasar / 100
         if tambah("persen", f"berapa {p} persen dari {dasar}", f"= {format_id(hasil)}."):
             dibuat += 1
-    for n in rng.sample(range(11, 2000), 250):
+    for n in rng.sample(range(11, 2000), 200):
         tambah("kuadrat", f"berapa {n} kuadrat", f"= {format_id(n * n)}.")
-    for n in rng.sample(range(11, 2000), 250):
+    for n in rng.sample(range(11, 2000), 200):
         tambah("akar kuadrat", f"berapa akar kuadrat dari {n * n}", f"= {format_id(n)}.")
 
     # --- konversi satuan
     dibuat = 0
     nama_satuan = list(SATUAN)
-    while dibuat < 1400:
+    while dibuat < 850:
         dari, ke = rng.sample(nama_satuan, 2)
         if SATUAN[dari][0] != SATUAN[ke][0]:
             continue
@@ -458,7 +566,7 @@ def main():
             dibuat += 1
 
     # --- angka ke kata
-    for n in rng.sample(range(0, 1_000_000), 900):
+    for n in rng.sample(range(0, 1_000_000), 600):
         tambah("angka ke kata", f"tulis angka {n} dengan huruf", angka_ke_kata(n))
 
     # --- kalender
@@ -506,14 +614,14 @@ def main():
         return str(p) if q == 1 else f"{p}/{q}"
 
     dibuat = 0
-    while dibuat < 1200:
+    while dibuat < 750:
         a, b, c, d = (rng.randint(1, 20), rng.randint(2, 20),
                       rng.randint(1, 20), rng.randint(2, 20))
         hasil = sederhanakan(a * d + c * b, b * d)
         if tambah("tambah pecahan", f"berapa {a}/{b} ditambah {c}/{d}", f"= {hasil}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         a, b, c, d = (rng.randint(1, 30), rng.randint(2, 20),
                       rng.randint(1, 20), rng.randint(2, 20))
         if a * d <= c * b:
@@ -522,14 +630,14 @@ def main():
         if tambah("kurang pecahan", f"berapa {a}/{b} dikurang {c}/{d}", f"= {hasil}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         b = rng.choice([2, 4, 5, 8, 10, 20, 25, 40, 50, 100, 125, 200, 250, 500, 1000])
         a = rng.randint(1, 999)
         if tambah("pecahan ke desimal", f"pecahan {a}/{b} dalam desimal berapa",
                   f"= {format_id(a / b)}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 400:
+    while dibuat < 350:
         permil = rng.randint(1, 9999)
         desimal = format_id(permil / 1000)
         if tambah("desimal ke persen", f"{desimal} berapa persen",
@@ -537,28 +645,28 @@ def main():
             dibuat += 1
 
     # --- kelompok geometri (16 Desember 2026)
-    for n in rng.sample(range(2, 2000), 500):
+    for n in rng.sample(range(2, 2000), 400):
         tambah("luas persegi", f"berapa luas persegi dengan sisi {n} cm",
                f"= {format_id(n * n)} cm persegi.")
-    for n in rng.sample(range(2, 5000), 400):
+    for n in rng.sample(range(2, 5000), 350):
         tambah("keliling persegi", f"berapa keliling persegi dengan sisi {n} cm",
                f"= {format_id(4 * n)} cm.")
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         p, l = rng.randint(2, 500), rng.randint(2, 500)
         if tambah("luas persegi panjang",
                   f"berapa luas persegi panjang panjang {p} cm lebar {l} cm",
                   f"= {format_id(p * l)} cm persegi."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         p, l = rng.randint(2, 900), rng.randint(2, 900)
         if tambah("keliling persegi panjang",
                   f"berapa keliling persegi panjang panjang {p} cm lebar {l} cm",
                   f"= {format_id(2 * (p + l))} cm."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         alas, tinggi = rng.randint(2, 500), rng.randint(2, 500)
         if tambah("luas segitiga",
                   f"berapa luas segitiga alas {alas} cm tinggi {tinggi} cm",
@@ -577,10 +685,10 @@ def main():
                 n -= nilai
         return hasil
 
-    for n in rng.sample(range(1, 4000), 1000):
+    for n in rng.sample(range(1, 4000), 650):
         tambah("angka ke romawi", f"angka {n} dalam bilangan romawi apa",
                f"adalah {ke_romawi(n)}.")
-    for n in rng.sample(range(1, 4000), 500):
+    for n in rng.sample(range(1, 4000), 400):
         tambah("romawi ke angka",
                f"bilangan romawi {ke_romawi(n).lower()} berapa angkanya",
                f"= {format_id(n)}.")
@@ -591,7 +699,7 @@ def main():
                     "suhu {c} derajat celsius berapa fahrenheit",
                     "ubah {c} derajat celsius ke fahrenheit berapa"]
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         c = rng.randint(-100, 500)
         tanya = pola_celsius[dibuat % len(pola_celsius)].format(c=c)
         if tambah("celsius ke fahrenheit", tanya,
@@ -604,7 +712,7 @@ def main():
                        "{f} derajat fahrenheit sama dengan berapa celsius",
                        "kalau {f} derajat fahrenheit berapa celsius"]
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         k = rng.randint(-30, 150)
         f = 32 + 9 * k
         tanya = pola_fahrenheit[dibuat % len(pola_fahrenheit)].format(f=f)
@@ -613,7 +721,7 @@ def main():
             dibuat += 1
 
     # --- kelompok bilangan-istimewa (16 Desember 2026)
-    for n in rng.sample(range(2, 200000), 600):
+    for n in rng.sample(range(2, 200000), 450):
         jenis = "genap" if n % 2 == 0 else "ganjil"
         tambah("genap ganjil", f"apakah {n} bilangan genap atau ganjil",
                f"adalah bilangan {jenis}.")
@@ -625,32 +733,32 @@ def main():
                 return False
         return True
 
-    for n in rng.sample(range(2, 20000), 500):
+    for n in rng.sample(range(2, 20000), 400):
         harap = "adalah bilangan prima." if prima(n) else "bukan bilangan prima."
         tambah("bilangan prima", f"apakah {n} bilangan prima", harap)
-    for n in rng.sample(range(2, 20000), 400):
+    for n in rng.sample(range(2, 20000), 350):
         banyak = sum(1 for pembagi in range(1, n + 1) if n % pembagi == 0)
         tambah("banyak faktor", f"berapa banyak faktor dari {n}",
                f"mempunyai {banyak} faktor.")
 
     # --- kelompok waktu-dan-tanggal-hitungan (17 Desember 2026, pengumpulan)
-    for n in rng.sample(range(2, 3000), 700):
+    for n in rng.sample(range(2, 3000), 500):
         tambah("menit dalam jam", f"berapa menit dalam {n} jam",
                f"= {format_id(n * 60)} menit.")
-    for n in rng.sample(range(2, 4000), 600):
+    for n in rng.sample(range(2, 4000), 450):
         tambah("detik dalam menit", f"berapa detik dalam {n} menit",
                f"= {format_id(n * 60)} detik.")
-    for n in rng.sample(range(2, 2000), 500):
+    for n in rng.sample(range(2, 2000), 400):
         tambah("jam dalam hari", f"berapa jam dalam {n} hari",
                f"= {format_id(n * 24)} jam.")
-    for n in rng.sample(range(2, 2000), 400):
+    for n in rng.sample(range(2, 2000), 350):
         tambah("hari dalam minggu", f"berapa hari dalam {n} minggu",
                f"= {format_id(n * 7)} hari.")
-    for n in rng.sample(range(2, 1000), 300):
+    for n in rng.sample(range(2, 1000), 250):
         tambah("bulan dalam tahun", f"berapa bulan dalam {n} tahun",
                f"= {format_id(n * 12)} bulan.")
     for i, hari in enumerate(HARI):
-        for n in rng.sample(range(1, 366), 100):
+        for n in rng.sample(range(1, 366), 60):
             tambah("hari ditambah",
                    f"hari {hari.lower()} ditambah {n} hari jadi hari apa",
                    f"adalah hari {HARI[(i + n) % 7]}.")
@@ -662,7 +770,7 @@ def main():
               "minyak goreng", "kopi sachet", "teh celup", "biskuit",
               "kerupuk", "tempe"]
     dibuat = 0
-    while dibuat < 900:
+    while dibuat < 600:
         nama = rng.choice(barang)
         harga = rng.randint(2, 200) * 500
         banyak = rng.randint(2, 50)
@@ -671,7 +779,7 @@ def main():
                   f"= Rp{format_id(harga * banyak)}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         uang = rng.choice([10000, 20000, 50000, 100000, 150000, 200000])
         harga = rng.randint(2, uang // 500 - 1) * 500
         if tambah("uang kembalian",
@@ -679,7 +787,7 @@ def main():
                   f"= Rp{format_id(uang - harga)}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         harga = rng.randint(10, 2000) * 1000
         diskon = rng.choice([5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90])
         bayar = harga * (100 - diskon) // 100
@@ -690,7 +798,7 @@ def main():
 
     # --- kelompok perbandingan-dan-skala (17 Desember 2026, pengumpulan)
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         a, b = rng.randint(2, 900), rng.randint(2, 900)
         bagi = math.gcd(a, b)
         if tambah("sederhanakan perbandingan",
@@ -698,7 +806,7 @@ def main():
                   f"= {a // bagi}:{b // bagi}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         skala = rng.choice([1000, 2000, 5000, 10000, 20000, 25000, 50000,
                             100000, 200000, 250000, 500000, 1000000])
         jarak_peta = rng.randint(1, 60)
@@ -709,7 +817,7 @@ def main():
                   f"= {format_id(km)} km."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         kecepatan = rng.randint(5, 150)
         waktu = rng.randint(1, 15)
         jarak = kecepatan * waktu
@@ -721,7 +829,7 @@ def main():
 
     # --- kelompok pola-bilangan (17 Desember 2026, pengumpulan)
     dibuat = 0
-    while dibuat < 900:
+    while dibuat < 600:
         awal, beda = rng.randint(1, 900), rng.randint(2, 90)
         suku = [awal + beda * i for i in range(4)]
         tanya = ("pola bilangan " + " ".join(str(s) for s in suku) +
@@ -730,7 +838,7 @@ def main():
                   f"= {format_id(awal + beda * 4)}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         awal, beda = rng.randint(1, 500), rng.randint(2, 60)
         ke = rng.randint(5, 120)
         suku = [awal + beda * i for i in range(3)]
@@ -748,7 +856,7 @@ def main():
             ("sentimeter persegi", "meter persegi", 0.0001),
             ("kilometer persegi", "meter persegi", 1000000.0)]
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         dari, ke, faktor = rng.choice(luas)
         nilai = rng.randint(1, 900)
         if tambah("konversi luas", f"{nilai} {dari} berapa {ke}",
@@ -760,7 +868,7 @@ def main():
               ("meter kubik", "sentimeter kubik", 1000000.0),
               ("liter", "meter kubik", 0.001)]
     dibuat = 0
-    while dibuat < 500:
+    while dibuat < 400:
         dari, ke, faktor = rng.choice(volume)
         nilai = rng.randint(1, 900)
         if tambah("konversi volume kubik", f"{nilai} {dari} berapa {ke}",
@@ -772,7 +880,7 @@ def main():
             ("gigabyte", "megabyte", 1024), ("terabyte", "gigabyte", 1024),
             ("megabyte", "byte", 1024 * 1024)]
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         dari, ke, faktor = rng.choice(data)
         nilai = rng.randint(1, 900)
         if tambah("konversi data digital", f"{nilai} {dari} berapa {ke}",
@@ -781,32 +889,32 @@ def main():
 
     # --- kelompok geometri-lanjutan-dan-bangun-ruang (18 Desember 2026, pengumpulan)
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         alas, tinggi = rng.randint(2, 600), rng.randint(2, 600)
         if tambah("luas jajar genjang",
                   f"berapa luas jajar genjang alas {alas} cm tinggi {tinggi} cm",
                   f"= {format_id(alas * tinggi)} cm persegi."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         a, b, tinggi = rng.randint(2, 500), rng.randint(2, 500), rng.randint(2, 500)
         if tambah("luas trapesium",
                   f"berapa luas trapesium sisi sejajar {a} cm dan {b} cm tinggi {tinggi} cm",
                   f"= {format_id((a + b) * tinggi / 2)} cm persegi."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         a, b = rng.randint(3, 500), rng.randint(3, 500)
         c = rng.randint(abs(a - b) + 1, a + b - 1)
         if tambah("keliling segitiga",
                   f"berapa keliling segitiga sisi {a} cm {b} cm dan {c} cm",
                   f"= {format_id(a + b + c)} cm."):
             dibuat += 1
-    for n in rng.sample(range(2, 2000), 500):
+    for n in rng.sample(range(2, 2000), 400):
         tambah("volume kubus", f"berapa volume kubus rusuk {n} cm",
                f"= {format_id(n ** 3)} cm kubik.")
     dibuat = 0
-    while dibuat < 700:
+    while dibuat < 500:
         p, l, t = rng.randint(2, 300), rng.randint(2, 300), rng.randint(2, 300)
         if tambah("volume balok",
                   f"berapa volume balok panjang {p} cm lebar {l} cm tinggi {t} cm",
@@ -815,21 +923,21 @@ def main():
 
     # --- kelompok pecahan-lanjutan (18 Desember 2026, pengumpulan)
     dibuat = 0
-    while dibuat < 900:
+    while dibuat < 600:
         a, b, c, d = (rng.randint(1, 30), rng.randint(2, 30),
                       rng.randint(1, 30), rng.randint(2, 30))
         hasil = sederhanakan(a * c, b * d)
         if tambah("kali pecahan", f"berapa {a}/{b} dikali {c}/{d}", f"= {hasil}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 900:
+    while dibuat < 600:
         a, b, c, d = (rng.randint(1, 30), rng.randint(2, 30),
                       rng.randint(1, 30), rng.randint(2, 30))
         hasil = sederhanakan(a * d, b * c)
         if tambah("bagi pecahan", f"berapa {a}/{b} dibagi {c}/{d}", f"= {hasil}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         b = rng.choice([2, 4, 5, 10, 20, 25, 50, 100])
         a = rng.randint(1, 300)
         if tambah("pecahan ke persen", f"pecahan {a}/{b} dalam persen berapa",
@@ -837,23 +945,23 @@ def main():
             dibuat += 1
 
     # --- kelompok bilangan-berpangkat-dan-kelipatan (18 Desember 2026)
-    for n in rng.sample(range(2, 3000), 500):
+    for n in rng.sample(range(2, 3000), 400):
         tambah("pangkat tiga", f"berapa {n} pangkat tiga",
                f"= {format_id(n ** 3)}.")
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         a, b = rng.randint(2, 2000), rng.randint(2, 2000)
         if tambah("fpb", f"berapa fpb dari {a} dan {b}",
                    f"= {format_id(math.gcd(a, b))}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         a, b = rng.randint(2, 300), rng.randint(2, 300)
         if tambah("kpk", f"berapa kpk dari {a} dan {b}",
                    f"= {format_id(a * b // math.gcd(a, b))}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         n, ke = rng.randint(2, 900), rng.randint(2, 200)
         if tambah("kelipatan ke n", f"kelipatan ke {ke} dari {n} berapa",
                   f"= {format_id(n * ke)}."):
@@ -861,7 +969,7 @@ def main():
 
     # --- kelompok statistika-dasar (18 Desember 2026, pengumpulan)
     dibuat = 0
-    while dibuat < 800:
+    while dibuat < 550:
         rata = rng.randint(10, 500)
         empat = [rng.randint(1, 900) for _ in range(4)]
         kelima = 5 * rata - sum(empat)
@@ -873,13 +981,13 @@ def main():
         if tambah("rata rata bilangan", tanya, f"= {format_id(rata)}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         data = rng.sample(range(1, 1000), 5)
         tanya = "median bilangan " + " ".join(str(x) for x in data) + " berapa"
         if tambah("median bilangan", tanya, f"= {format_id(sorted(data)[2])}."):
             dibuat += 1
     dibuat = 0
-    while dibuat < 600:
+    while dibuat < 450:
         data = rng.sample(range(1, 2000), 5)
         tanya = "jangkauan bilangan " + " ".join(str(x) for x in data) + " berapa"
         if tambah("jangkauan bilangan", tanya,
@@ -890,13 +998,127 @@ def main():
     # 1 lusin = 12 buah, 1 kodi = 20 buah, 1 gros = 144 buah,
     # 1 rim = 500 lembar.
     for kategori, satuan, tujuan, faktor, jumlah in [
-            ("lusin ke buah", "lusin", "buah", 12, 400),
-            ("kodi ke buah", "kodi", "buah", 20, 400),
-            ("gros ke buah", "gros", "buah", 144, 300),
-            ("rim ke lembar", "rim", "lembar", 500, 300)]:
+            ("lusin ke buah", "lusin", "buah", 12, 250),
+            ("kodi ke buah", "kodi", "buah", 20, 250),
+            ("gros ke buah", "gros", "buah", 144, 200),
+            ("rim ke lembar", "rim", "lembar", 500, 200)]:
         for n in rng.sample(range(2, 5000), jumlah):
             tambah(kategori, f"{n} {satuan} berapa {tujuan}",
                    f"= {format_id(n * faktor)} {tujuan}.")
+
+
+    # --- kelompok kalender-nusantara (19 Desember 2026)
+    # Pengetahuan urutan kalender Hijriah, Jawa, pasaran/weton/neptu, dan
+    # windu. Tanggal hari ini tetap dihitung alat KalenderNusantara.
+    bulan_hijriah = ["Muharam", "Safar", "Rabiulawal", "Rabiulakhir",
+                     "Jumadilawal", "Jumadilakhir", "Rajab", "Syaban",
+                     "Ramadan", "Syawal", "Zulkaidah", "Zulhijah"]
+    for i, nama in enumerate(bulan_hijriah):
+        tambah("bulan hijriah", f"bulan hijriah ke {i + 1} namanya apa", nama)
+        tambah("bulan hijriah", f"bulan hijriah {nama.lower()} bulan ke berapa",
+               f"ke-{i + 1}")
+        tambah("bulan hijriah", f"setelah bulan hijriah {nama.lower()} bulan apa",
+               bulan_hijriah[(i + 1) % 12])
+        tambah("bulan hijriah", f"sebelum bulan hijriah {nama.lower()} bulan apa",
+               bulan_hijriah[(i - 1) % 12])
+    bulan_jawa = ["Suro", "Sapar", "Mulud", "Bakda Mulud", "Jumadilawal",
+                  "Jumadilakir", "Rejeb", "Ruwah", "Poso", "Sawal", "Sela",
+                  "Besar"]
+    for i, nama in enumerate(bulan_jawa):
+        tambah("bulan jawa", f"bulan jawa ke {i + 1} namanya apa", nama)
+        tambah("bulan jawa", f"bulan jawa {nama.lower()} bulan ke berapa",
+               f"ke-{i + 1}")
+        tambah("bulan jawa", f"setelah bulan jawa {nama.lower()} bulan apa",
+               bulan_jawa[(i + 1) % 12])
+        tambah("bulan jawa", f"sebelum bulan jawa {nama.lower()} bulan apa",
+               bulan_jawa[(i - 1) % 12])
+    pasaran = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"]
+    neptu_pasaran = {"Legi": 5, "Pahing": 9, "Pon": 7, "Wage": 4, "Kliwon": 8}
+    neptu_hari = {"Senin": 4, "Selasa": 3, "Rabu": 7, "Kamis": 8,
+                  "Jumat": 6, "Sabtu": 9, "Minggu": 5}
+    for i, nama in enumerate(pasaran):
+        tambah("pasaran dan weton", f"pasaran setelah {nama.lower()} apa",
+               pasaran[(i + 1) % 5])
+        tambah("pasaran dan weton", f"pasaran sebelum {nama.lower()} apa",
+               pasaran[(i - 1) % 5])
+        tambah("pasaran dan weton", f"neptu pasaran {nama.lower()} berapa",
+               f"= {neptu_pasaran[nama]}.")
+    for nama, nilai in neptu_hari.items():
+        tambah("pasaran dan weton", f"neptu hari {nama.lower()} berapa",
+               f"= {nilai}.")
+    for hari_nama, nilai_hari in neptu_hari.items():
+        for nama in pasaran:
+            tambah("pasaran dan weton",
+                   f"neptu weton {hari_nama.lower()} {nama.lower()} berapa",
+                   f"= {nilai_hari + neptu_pasaran[nama]}.")
+    windu = ["Alip", "Ehe", "Jimawal", "Je", "Dal", "Be", "Wawu", "Jimakir"]
+    for i, nama in enumerate(windu):
+        tambah("tahun windu", f"tahun windu ke {i + 1} namanya apa", nama)
+        tambah("tahun windu", f"tahun windu setelah {nama.lower()} apa",
+               windu[(i + 1) % 8])
+        tambah("tahun windu", f"tahun windu sebelum {nama.lower()} apa",
+               windu[(i - 1) % 8])
+
+    # --- kelompok lingkaran-dan-sudut (19 Desember 2026, menengah)
+    # Pi memakai 3,14 seperti pelajaran sekolah; contoh secukupnya saja,
+    # polanya di alat hitung MesinJawab berlaku untuk jari-jari berapa pun.
+    for r in rng.sample(range(2, 300), 30):
+        tambah("luas lingkaran",
+               f"berapa luas lingkaran jari jari {r} cm",
+               f"= {format_id(3.14 * r * r)} cm persegi.")
+    for r in rng.sample(range(2, 300), 30):
+        tambah("keliling lingkaran",
+               f"berapa keliling lingkaran jari jari {r} cm",
+               f"= {format_id(2 * 3.14 * r)} cm.")
+    dibuat = 0
+    while dibuat < 40:
+        a, b = rng.randint(10, 150), rng.randint(10, 150)
+        if a + b >= 175:
+            continue
+        if tambah("sudut ketiga segitiga",
+                  f"segitiga sudutnya {a} derajat dan {b} derajat "
+                  f"sudut ketiga berapa derajat",
+                  f"= {180 - a - b} derajat."):
+            dibuat += 1
+
+    # --- kelompok persamaan-dan-jarak (19 Desember 2026, menengah-rumit)
+    dibuat = 0
+    while dibuat < 60:
+        x, a = rng.randint(2, 500), rng.randint(2, 500)
+        bentuk = dibuat % 3
+        if bentuk == 0:
+            tanya = f"x ditambah {a} sama dengan {x + a} x berapa"
+        elif bentuk == 1:
+            tanya = f"x dikurang {a} sama dengan {x} x berapa"
+            x = x + a
+        else:
+            a = rng.randint(2, 60)
+            tanya = f"{a} dikali x sama dengan {a * x} x berapa"
+        if tambah("persamaan sederhana", tanya, f"x = {format_id(x)}."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 30:
+        v, t = rng.randint(5, 120), rng.randint(2, 15)
+        if tambah("jarak tempuh",
+                  f"kecepatan {v} km per jam selama {t} jam "
+                  f"jaraknya berapa km",
+                  f"= {format_id(v * t)} km."):
+            dibuat += 1
+    dibuat = 0
+    while dibuat < 30:
+        v, t = rng.randint(5, 120), rng.randint(2, 15)
+        if tambah("waktu tempuh",
+                  f"jarak {v * t} km kecepatan {v} km per jam berapa jam",
+                  f"= {format_id(t)} jam."):
+            dibuat += 1
+    for tahun in rng.sample(range(1600, 2601), 40):
+        kabisat = tahun % 4 == 0 and (tahun % 100 != 0 or tahun % 400 == 0)
+        tambah("tahun kabisat", f"apakah tahun {tahun} tahun kabisat",
+               "adalah tahun kabisat." if kabisat else "bukan tahun kabisat.")
+
+    # --- kelompok perintah-aplikasi-pla (19 Desember 2026)
+    for tanya, jawab, kunci in PERINTAH_PLA:
+        tambah("perintah aplikasi pla", tanya, kunci)
 
 
     rng.shuffle(bank)
@@ -904,7 +1126,8 @@ def main():
         "nama_model": "PLA v1",
         "provinsi": {k.lower(): v for k, v in PROVINSI.items()},
         "negara": {k.lower(): v for k, v in NEGARA.items()},
-        "fakta": [{"tanya": t, "jawab": j} for t, j, _ in FAKTA + PERCAKAPAN],
+        "fakta": [{"tanya": t, "jawab": j} for t, j, _ in
+                  FAKTA + PERCAKAPAN + PERINTAH_PLA],
         "sinonim": SINONIM,
         "antonim": ANTONIM,
     }
@@ -955,13 +1178,13 @@ def main():
               "Bank soal ini dijalankan seluruhnya oleh uji unit Android di "
               "GitHub Actions ke mesin jawab aplikasi. Build gagal bila ada "
               "satu soal saja yang salah, jadi angka di atas terverifikasi, "
-              "bukan klaim. Bank hanya boleh bertambah, tidak boleh berkurang.",
+              "bukan klaim. Kemampuan sungguhan tidak boleh turun; sejak 18 Desember 2026 soal variasi angka berulang digantikan bertahap kemampuan dan pengetahuan sungguhan, jadi total soal boleh turun karena penggantian itu; contoh per pola disimpan secukupnya untuk membuktikan alat hitung benar.",
               "",
               "Catatan jujur: sebagian besar soal adalah hitungan, konversi "
               "satuan, angka ke kata, pecahan, geometri, bilangan romawi, "
               "suhu, bilangan istimewa, waktu dan tanggal hitungan, belanja "
               "dan uang, perbandingan dan skala, pola bilangan, serta "
-              "konversi luas/volume/data digital, geometri lanjutan dan bangun ruang, pecahan lanjutan, bilangan berpangkat dan kelipatan, statistika dasar, serta satuan jumlah, yang memang bisa dijawab PLA v1 "
+              "konversi luas/volume/data digital, geometri lanjutan dan bangun ruang, pecahan lanjutan, bilangan berpangkat dan kelipatan, statistika dasar, serta satuan jumlah, kalender Nusantara (Hijriah, Jawa, pasaran, weton, neptu, windu), lingkaran dan sudut, persamaan sederhana, jarak dan waktu tempuh, tahun kabisat, serta perintah aplikasi PLA, yang memang bisa dijawab PLA v1 "
               "tanpa batas jumlah. Soal pengetahuan (geografi, kalender, "
               "fakta umum, sinonim/antonim, percakapan) jumlahnya lebih "
               "kecil dan ditambah bertahap setiap hari. Kemampuan umum di "

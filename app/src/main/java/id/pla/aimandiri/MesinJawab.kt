@@ -42,6 +42,9 @@ class MesinJawab(pengetahuanJson: String) {
         val teks = normalisasi(pertanyaan)
         if (teks.isBlank()) return null
         return AlatKarya.jawab(teks)
+            ?: jawabKalenderNusantara(teks)
+            ?: jawabLingkaranSudut(teks)
+            ?: jawabPersamaanJarak(teks)
             ?: KalenderNusantara.jawab(teks)
             ?: jawabGeometriLanjutan(teks)
             ?: jawabPecahanLanjutan(teks)
@@ -67,6 +70,176 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabIbukota(teks)
             ?: jawabSinonimAntonim(teks)
             ?: jawabFakta(teks)
+    }
+
+
+    // Kelompok kalender-nusantara (19 Desember 2026): urutan bulan
+    // Hijriah dan Jawa, pasaran, neptu weton, dan tahun windu. Tanggal
+    // hari ini tetap dijawab KalenderNusantara sesudah fungsi ini.
+    private fun jawabKalenderNusantara(teks: String): String? {
+        val bulanHijriah = listOf(
+            "Muharam", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal",
+            "Jumadilakhir", "Rajab", "Syaban", "Ramadan", "Syawal",
+            "Zulkaidah", "Zulhijah"
+        )
+        val bulanJawa = listOf(
+            "Suro", "Sapar", "Mulud", "Bakda Mulud", "Jumadilawal",
+            "Jumadilakir", "Rejeb", "Ruwah", "Poso", "Sawal", "Sela", "Besar"
+        )
+        val pasaran = listOf("Legi", "Pahing", "Pon", "Wage", "Kliwon")
+        val windu = listOf(
+            "Alip", "Ehe", "Jimawal", "Je", "Dal", "Be", "Wawu", "Jimakir"
+        )
+        val neptuHari = mapOf(
+            "senin" to 4, "selasa" to 3, "rabu" to 7, "kamis" to 8,
+            "jumat" to 6, "sabtu" to 9, "minggu" to 5
+        )
+        val neptuPasaran = mapOf(
+            "legi" to 5, "pahing" to 9, "pon" to 7, "wage" to 4, "kliwon" to 8
+        )
+        Regex("""neptu weton (senin|selasa|rabu|kamis|jumat|sabtu|minggu) """ +
+            """(legi|pahing|pon|wage|kliwon)""").find(teks)?.let { m ->
+            val jumlah = neptuHari.getValue(m.groupValues[1]) +
+                neptuPasaran.getValue(m.groupValues[2])
+            return "Neptu weton ${m.groupValues[1]} ${m.groupValues[2]} = $jumlah."
+        }
+        Regex("""bulan hijriah ke (\d+)""").find(teks)?.let { m ->
+            val i = m.groupValues[1].toIntOrNull()
+            if (i != null && i in 1..12) {
+                return "Bulan Hijriah ke-$i adalah ${bulanHijriah[i - 1]}."
+            }
+        }
+        Regex("""bulan jawa ke (\d+)""").find(teks)?.let { m ->
+            val i = m.groupValues[1].toIntOrNull()
+            if (i != null && i in 1..12) {
+                return "Bulan Jawa ke-$i adalah ${bulanJawa[i - 1]}."
+            }
+        }
+        Regex("""tahun windu ke (\d+)""").find(teks)?.let { m ->
+            val i = m.groupValues[1].toIntOrNull()
+            if (i != null && i in 1..8) {
+                return "Tahun windu ke-$i adalah ${windu[i - 1]}."
+            }
+        }
+        for ((i, nama) in bulanHijriah.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("bulan hijriah $b bulan ke berapa") ->
+                    return "Bulan Hijriah $nama adalah bulan ke-${i + 1}."
+                teks.contains("setelah bulan hijriah $b") ->
+                    return "Setelah bulan Hijriah $nama adalah bulan " +
+                        "${bulanHijriah[(i + 1) % 12]}."
+                teks.contains("sebelum bulan hijriah $b") ->
+                    return "Sebelum bulan Hijriah $nama adalah bulan " +
+                        "${bulanHijriah[(i + 11) % 12]}."
+            }
+        }
+        for ((i, nama) in bulanJawa.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("bulan jawa $b bulan ke berapa") ->
+                    return "Bulan Jawa $nama adalah bulan ke-${i + 1}."
+                teks.contains("setelah bulan jawa $b") ->
+                    return "Setelah bulan Jawa $nama adalah bulan " +
+                        "${bulanJawa[(i + 1) % 12]}."
+                teks.contains("sebelum bulan jawa $b") ->
+                    return "Sebelum bulan Jawa $nama adalah bulan " +
+                        "${bulanJawa[(i + 11) % 12]}."
+            }
+        }
+        for ((i, nama) in pasaran.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("pasaran setelah $b") ->
+                    return "Pasaran setelah $nama adalah ${pasaran[(i + 1) % 5]}."
+                teks.contains("pasaran sebelum $b") ->
+                    return "Pasaran sebelum $nama adalah ${pasaran[(i + 4) % 5]}."
+                teks.contains("neptu pasaran $b") ->
+                    return "Neptu pasaran $nama = ${neptuPasaran.getValue(b)}."
+            }
+        }
+        for ((nama, nilai) in neptuHari) {
+            if (teks.contains("neptu hari $nama")) {
+                return "Neptu hari $nama = $nilai."
+            }
+        }
+        for ((i, nama) in windu.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("tahun windu setelah $b") ->
+                    return "Tahun windu setelah $nama adalah ${windu[(i + 1) % 8]}."
+                teks.contains("tahun windu sebelum $b") ->
+                    return "Tahun windu sebelum $nama adalah ${windu[(i + 7) % 8]}."
+            }
+        }
+        return null
+    }
+
+    // Kelompok lingkaran-dan-sudut (19 Desember 2026): pi memakai 3,14
+    // seperti pelajaran sekolah, pola berlaku untuk jari-jari berapa pun.
+    private fun jawabLingkaranSudut(teks: String): String? {
+        Regex("""luas lingkaran jari jari (\d+) cm""").find(teks)?.let { m ->
+            val r = m.groupValues[1].toDouble()
+            return "Luas lingkaran = ${formatId(3.14 * r * r)} cm persegi."
+        }
+        Regex("""keliling lingkaran jari jari (\d+) cm""").find(teks)?.let { m ->
+            val r = m.groupValues[1].toDouble()
+            return "Keliling lingkaran = ${formatId(2 * 3.14 * r)} cm."
+        }
+        Regex("""segitiga sudutnya (\d+) derajat dan (\d+) derajat """ +
+            """sudut ketiga""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong()
+            val b = m.groupValues[2].toLong()
+            val ketiga = 180 - a - b
+            if (ketiga <= 0) {
+                return "Dua sudut itu jumlahnya sudah 180 derajat atau " +
+                    "lebih, jadi bukan segitiga."
+            }
+            return "Sudut ketiga segitiga = $ketiga derajat."
+        }
+        return null
+    }
+
+    // Kelompok persamaan-dan-jarak (19 Desember 2026): persamaan linear
+    // sederhana, jarak dan waktu tempuh, serta tahun kabisat.
+    private fun jawabPersamaanJarak(teks: String): String? {
+        Regex("""x ditambah (\d+) sama dengan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong()
+            val b = m.groupValues[2].toLong()
+            return "x = ${formatId((b - a).toDouble())}."
+        }
+        Regex("""x dikurang (\d+) sama dengan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong()
+            val b = m.groupValues[2].toLong()
+            return "x = ${formatId((b + a).toDouble())}."
+        }
+        Regex("""(\d+) dikali x sama dengan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toDouble()
+            val b = m.groupValues[2].toDouble()
+            if (a == 0.0) return "Persamaan itu tidak bisa dibagi nol."
+            return "x = ${formatId(b / a)}."
+        }
+        Regex("""kecepatan (\d+) km per jam selama (\d+) jam""")
+            .find(teks)?.let { m ->
+                val v = m.groupValues[1].toLong()
+                val t = m.groupValues[2].toLong()
+                return "Jarak tempuh = ${formatId((v * t).toDouble())} km."
+            }
+        Regex("""jarak (\d+) km kecepatan (\d+) km per jam""")
+            .find(teks)?.let { m ->
+                val jarak = m.groupValues[1].toDouble()
+                val v = m.groupValues[2].toDouble()
+                if (v == 0.0) return "Kecepatan tidak boleh nol."
+                return "Waktu tempuh = ${formatId(jarak / v)} jam."
+            }
+        Regex("""apakah tahun (\d+) tahun kabisat""").find(teks)?.let { m ->
+            val tahun = m.groupValues[1].toLong()
+            val kabisat = tahun % 4L == 0L &&
+                (tahun % 100L != 0L || tahun % 400L == 0L)
+            return if (kabisat) "Tahun $tahun adalah tahun kabisat."
+            else "Tahun $tahun bukan tahun kabisat."
+        }
+        return null
     }
 
     // Kelompok geometri-lanjutan-dan-bangun-ruang.

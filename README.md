@@ -59,17 +59,30 @@ lanjutan, bilangan berpangkat dan kelipatan, statistika dasar, satuan
 jumlah (lusin/kodi/gros/rim), serta 24 fakta pengetahuan Indonesia,
 sehingga terkumpul 44.047 pertanyaan (44,047 ribu), naik 11.724 dari
 32.323 kemarin. Pengumpulan minggu ini (17–18 Desember) naik 23.024 dari
-paket 16 Desember dan baru diterapkan pada paket mingguan 23 Desember 2026. Kemampuannya diukur dengan bank soal
+paket 16 Desember dan baru diterapkan pada paket mingguan 23 Desember 2026.
+Pengumpulan 19 Desember 2026 menggantikan 13.280 soal variasi angka
+berulang dengan 597 kemampuan sungguhan baru: kalender Nusantara (urutan
+bulan Hijriah dan Jawa, pasaran, weton, neptu, tahun windu), lingkaran dan
+sudut segitiga, persamaan linear sederhana, jarak dan waktu tempuh, tahun
+kabisat, perintah aplikasi PLA, 36 pengetahuan Indonesia/pelajaran, 24
+percakapan sehari-hari, serta 20 sinonim dan 20 antonim baru. Total bank
+soal menjadi 31.364; total turun karena penggantian soal berulang, bukan
+karena kemampuan turun. Contoh per pola hitungan disimpan secukupnya,
+polanya sendiri di alat hitung MesinJawab berlaku untuk angka berapa pun.
+Pengumpulan ini tetap di cabang pengumpulan-mingguan dan baru diterapkan
+pada paket mingguan 23 Desember 2026, tanpa APK baru di hari pengumpulan. Kemampuannya diukur dengan bank soal
 `app/src/test/resources/bank-soal/` (terkelompok per kelompok bahasa + manifest) yang dibuat
 `model/buat_bank_soal.py` dari data kurasi sendiri; uji unit Android
 menjalankan seluruh bank soal itu dan build gagal bila ada satu soal
 saja yang salah. Rincian jumlah per kategori ada di
 `model/laporan-bank-soal.md`.
 
-Aturan pertumbuhan dari Lutfi (15 Desember 2026): kemampuan naik
-10.000 pertanyaan terverifikasi setiap hari, tidak boleh turun, sampai
-jutaan, baru membuat model baru. Bank soal karena itu hanya boleh
-bertambah; kategori lama tidak dihapus.
+Aturan pertumbuhan dari Lutfi (15 Desember 2026, ditegaskan 18 Desember
+2026): 10.000 adalah kemampuan yang bisa dilakukan PLA, bukan jumlah soal
+atau variasi angka. Kemampuan sungguhan naik bertahap dan tidak boleh
+turun sampai 50 juta, baru membuat model baru; kategori lama tidak
+dihapus, dan soal variasi berulang digantikan bertahap kemampuan
+sungguhan sehingga total soal boleh turun karena penggantian itu.
 
 Pengelompokan bahasa mengikuti rancangan Lutfi: kemampuan dipecah per
 kelompok supaya tidak panjang, enak dirawat, dan bisa menampung ribuan

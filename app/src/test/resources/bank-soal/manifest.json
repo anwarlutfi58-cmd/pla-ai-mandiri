@@ -1,32 +1,32 @@
 {
  "nama_model": "PLA v1",
- "total": 44047,
- "total_ribuan": 44.047,
+ "total": 31364,
+ "total_ribuan": 31.364,
  "kelompok": {
   "bahasa": {
    "berkas": "bahasa.json",
-   "jumlah": 242,
-   "jumlah_ribuan": 0.242
+   "jumlah": 322,
+   "jumlah_ribuan": 0.322
   },
   "belanja-dan-uang": {
    "berkas": "belanja-dan-uang.json",
-   "jumlah": 2500,
-   "jumlah_ribuan": 2.5
+   "jumlah": 1700,
+   "jumlah_ribuan": 1.7
   },
   "bilangan-berpangkat-dan-kelipatan": {
    "berkas": "bilangan-berpangkat-dan-kelipatan.json",
-   "jumlah": 2700,
-   "jumlah_ribuan": 2.7
+   "jumlah": 1950,
+   "jumlah_ribuan": 1.95
   },
   "bilangan-istimewa": {
    "berkas": "bilangan-istimewa.json",
-   "jumlah": 1500,
-   "jumlah_ribuan": 1.5
+   "jumlah": 1200,
+   "jumlah_ribuan": 1.2
   },
   "bilangan-romawi": {
    "berkas": "bilangan-romawi.json",
-   "jumlah": 1500,
-   "jumlah_ribuan": 1.5
+   "jumlah": 1050,
+   "jumlah_ribuan": 1.05
   },
   "geografi": {
    "berkas": "geografi.json",
@@ -35,83 +35,103 @@
   },
   "geometri": {
    "berkas": "geometri.json",
-   "jumlah": 3000,
-   "jumlah_ribuan": 3.0
+   "jumlah": 2250,
+   "jumlah_ribuan": 2.25
   },
   "geometri-lanjutan-dan-bangun-ruang": {
    "berkas": "geometri-lanjutan-dan-bangun-ruang.json",
-   "jumlah": 3200,
-   "jumlah_ribuan": 3.2
+   "jumlah": 2350,
+   "jumlah_ribuan": 2.35
   },
   "hitungan": {
    "berkas": "hitungan.json",
-   "jumlah": 7500,
-   "jumlah_ribuan": 7.5
+   "jumlah": 4550,
+   "jumlah_ribuan": 4.55
   },
   "kalender-dan-waktu": {
    "berkas": "kalender-dan-waktu.json",
    "jumlah": 95,
    "jumlah_ribuan": 0.095
   },
+  "kalender-nusantara": {
+   "berkas": "kalender-nusantara.json",
+   "jumlah": 177,
+   "jumlah_ribuan": 0.177
+  },
   "konversi-luas-volume-data": {
    "berkas": "konversi-luas-volume-data.json",
-   "jumlah": 1700,
-   "jumlah_ribuan": 1.7
+   "jumlah": 1300,
+   "jumlah_ribuan": 1.3
+  },
+  "lingkaran-dan-sudut": {
+   "berkas": "lingkaran-dan-sudut.json",
+   "jumlah": 100,
+   "jumlah_ribuan": 0.1
   },
   "pecahan-dan-desimal": {
    "berkas": "pecahan-dan-desimal.json",
-   "jumlah": 3000,
-   "jumlah_ribuan": 3.0
+   "jumlah": 2100,
+   "jumlah_ribuan": 2.1
   },
   "pecahan-lanjutan": {
    "berkas": "pecahan-lanjutan.json",
-   "jumlah": 2400,
-   "jumlah_ribuan": 2.4
+   "jumlah": 1650,
+   "jumlah_ribuan": 1.65
   },
   "pengetahuan": {
    "berkas": "pengetahuan.json",
-   "jumlah": 101,
-   "jumlah_ribuan": 0.101
+   "jumlah": 137,
+   "jumlah_ribuan": 0.137
   },
   "perbandingan-dan-skala": {
    "berkas": "perbandingan-dan-skala.json",
-   "jumlah": 2200,
-   "jumlah_ribuan": 2.2
+   "jumlah": 1550,
+   "jumlah_ribuan": 1.55
   },
   "percakapan": {
    "berkas": "percakapan.json",
-   "jumlah": 71,
-   "jumlah_ribuan": 0.071
+   "jumlah": 95,
+   "jumlah_ribuan": 0.095
+  },
+  "perintah-aplikasi-pla": {
+   "berkas": "perintah-aplikasi-pla.json",
+   "jumlah": 20,
+   "jumlah_ribuan": 0.02
+  },
+  "persamaan-dan-jarak": {
+   "berkas": "persamaan-dan-jarak.json",
+   "jumlah": 160,
+   "jumlah_ribuan": 0.16
   },
   "pola-bilangan": {
    "berkas": "pola-bilangan.json",
-   "jumlah": 1700,
-   "jumlah_ribuan": 1.7
+   "jumlah": 1150,
+   "jumlah_ribuan": 1.15
   },
   "satuan-dan-angka": {
    "berkas": "satuan-dan-angka.json",
-   "jumlah": 2300,
-   "jumlah_ribuan": 2.3
+   "jumlah": 1450,
+   "jumlah_ribuan": 1.45
   },
   "satuan-jumlah": {
    "berkas": "satuan-jumlah.json",
-   "jumlah": 1400,
-   "jumlah_ribuan": 1.4
+   "jumlah": 900,
+   "jumlah_ribuan": 0.9
   },
   "statistika-dasar": {
    "berkas": "statistika-dasar.json",
-   "jumlah": 2000,
-   "jumlah_ribuan": 2.0
+   "jumlah": 1450,
+   "jumlah_ribuan": 1.45
   },
   "suhu": {
    "berkas": "suhu.json",
-   "jumlah": 1500,
-   "jumlah_ribuan": 1.5
+   "jumlah": 1050,
+   "jumlah_ribuan": 1.05
   },
   "waktu-dan-tanggal-hitungan": {
    "berkas": "waktu-dan-tanggal-hitungan.json",
-   "jumlah": 3200,
-   "jumlah_ribuan": 3.2
+   "jumlah": 2370,
+   "jumlah_ribuan": 2.37
   }
  }
 }
