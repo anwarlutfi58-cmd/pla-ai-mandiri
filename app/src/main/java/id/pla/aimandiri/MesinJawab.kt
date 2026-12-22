@@ -729,12 +729,12 @@ class MesinJawab(pengetahuanJson: String) {
     }
 
     private fun jawabSinonimAntonim(teks: String): String? {
-        val kataSinonim = Regex("""(?:sinonim|persamaan) kata ([a-z ]+?)(?: apa)?$""")
+        val kataSinonim = Regex("""(?:sinonim|persamaan) kata ([a-z \-']+?)(?: apa)?$""")
             .find(teks)?.groupValues?.get(1)?.trim()
         if (kataSinonim != null) {
             sinonim[kataSinonim]?.let { return "Sinonim kata $kataSinonim adalah $it." }
         }
-        val kataAntonim = Regex("""(?:antonim|lawan) kata ([a-z ]+?)(?: apa)?$""")
+        val kataAntonim = Regex("""(?:antonim|lawan) kata ([a-z \-']+?)(?: apa)?$""")
             .find(teks)?.groupValues?.get(1)?.trim()
         if (kataAntonim != null) {
             antonim[kataAntonim]?.let { return "Antonim kata $kataAntonim adalah $it." }

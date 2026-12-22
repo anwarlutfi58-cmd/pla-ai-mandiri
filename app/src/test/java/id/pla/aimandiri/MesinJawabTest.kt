@@ -59,10 +59,10 @@ class MesinJawabTest {
             }
             if (gagal.isNotEmpty()) break
         }
-        assertEquals("Total soal diuji harus sama dengan manifest", total, diuji)
         if (gagal.isNotEmpty()) {
             fail("${gagal.size} soal gagal, contoh:\n" + gagal.joinToString("\n"))
         }
+        assertEquals("Total soal diuji harus sama dengan manifest", total, diuji)
         println("PLA v1 menjawab benar $total soal bank terverifikasi dari ${kelompok.length()} kelompok bahasa.")
     }
 
