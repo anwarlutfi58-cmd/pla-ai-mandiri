@@ -55,6 +55,8 @@ class MesinJawab(pengetahuanJson: String) {
         if (teks.isBlank()) return null
         return jawabAlatBaru(teks)
             ?: jawabPengetahuanBaru(teks)
+            ?: jawabSinonimAntonim(teks)
+            ?: jawabIbukota(teks)
             ?: AlatKarya.jawab(teks)
             ?: jawabKalenderNusantara(teks)
             ?: jawabLingkaranSudut(teks)
@@ -81,8 +83,6 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabKonversi(teks)
             ?: jawabHitungan(teks)
             ?: jawabKalender(teks)
-            ?: jawabIbukota(teks)
-            ?: jawabSinonimAntonim(teks)
             ?: jawabFakta(teks)
     }
 

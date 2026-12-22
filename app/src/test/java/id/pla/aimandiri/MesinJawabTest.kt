@@ -54,10 +54,8 @@ class MesinJawabTest {
                 diuji++
                 if (jawaban == null || !jawaban.contains(harap)) {
                     gagal += "[$nama] ${soal.getString("tanya")} -> $jawaban (harap: $harap)"
-                    if (gagal.size >= 20) break
                 }
             }
-            if (gagal.isNotEmpty()) break
         }
         if (gagal.isNotEmpty()) {
             fail("${gagal.size} soal gagal, contoh:\n" + gagal.joinToString("\n"))
