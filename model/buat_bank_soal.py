@@ -1466,7 +1466,7 @@ def main():
         "unsur_lambang": {nama.lower(): lambang for _, lambang, nama in UNSUR_KIMIA},
         "unsur_nama": {lambang.lower(): nama for _, lambang, nama in UNSUR_KIMIA},
         "surat_quran": {str(i): nama for i, nama in enumerate(SURAT_QURAN, 1)},
-        "pahlawan_asal": {nama.lower().replace(".", ""): asal
+        "pahlawan_asal": {" ".join(nama.lower().replace(".", " ").split()): asal
                           for nama, asal in PAHLAWAN},
         "budaya": {f"{provinsi.lower()}|{kunci}": nilai
                    for provinsi, isi in BUDAYA_PROVINSI.items()

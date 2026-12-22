@@ -65,7 +65,6 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabKalenderNusantara(teks)
             ?: jawabLingkaranSudut(teks)
             ?: jawabPersamaanJarak(teks)
-            ?: KalenderNusantara.jawab(teks)
             ?: jawabGeometriLanjutan(teks)
             ?: jawabPecahanLanjutan(teks)
             ?: jawabBerpangkatKelipatan(teks)
@@ -87,6 +86,7 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabKonversi(teks)
             ?: jawabHitungan(teks)
             ?: jawabKalender(teks)
+            ?: KalenderNusantara.jawab(teks)
             ?: jawabFakta(teks)
     }
 
@@ -718,18 +718,27 @@ class MesinJawab(pengetahuanJson: String) {
 
     private fun jawabIbukota(teks: String): String? {
         if (!teks.contains("ibukota")) return null
-        // Nama terpanjang dulu supaya "papua barat daya" tidak tertangkap "papua".
-        for ((nama, ibukota) in provinsi.entries.sortedByDescending { it.key.length }) {
-            if (teks.contains(nama)) {
-                return "Ibukota provinsi ${nama.replaceFirstChar { it.uppercase() }} adalah $ibukota."
+        // Nama terpanjang dulu supaya "papua barat daya" tidak tertangkap
+        // "papua", dan negara dicek dulu bila pertanyaannya soal negara
+        // (Papua Nugini bukan provinsi Papua).
+        fun cariProvinsi(): String? {
+            for ((nama, ibukota) in provinsi.entries.sortedByDescending { it.key.length }) {
+                if (teks.contains(nama)) {
+                    return "Ibukota provinsi ${nama.replaceFirstChar { it.uppercase() }} adalah $ibukota."
+                }
             }
+            return null
         }
-        for ((nama, ibukota) in negara.entries.sortedByDescending { it.key.length }) {
-            if (teks.contains(nama)) {
-                return "Ibukota negara ${nama.replaceFirstChar { it.uppercase() }} adalah $ibukota."
+        fun cariNegara(): String? {
+            for ((nama, ibukota) in negara.entries.sortedByDescending { it.key.length }) {
+                if (teks.contains(nama)) {
+                    return "Ibukota negara ${nama.replaceFirstChar { it.uppercase() }} adalah $ibukota."
+                }
             }
+            return null
         }
-        return null
+        return if (teks.contains("negara")) cariNegara() ?: cariProvinsi()
+        else cariProvinsi() ?: cariNegara()
     }
 
     private fun jawabSinonimAntonim(teks: String): String? {
@@ -783,7 +792,7 @@ class MesinJawab(pengetahuanJson: String) {
                         .removeSuffix(" berasal dari mana")
                         .removeSuffix(" berasal dari").trim()
                     val nilai = petaBaru[peta]?.get(kunci)
-                        ?: if (a.contains("kota")) {
+                        ?: if (a.startsWith("ibukota kota")) {
                             petaBaru[peta]?.get("kota $kunci")
                                 ?: petaBaru[peta]?.get("kabupaten $kunci")
                         } else {
@@ -844,7 +853,8 @@ class MesinJawab(pengetahuanJson: String) {
         // Budaya provinsi: kunci "provinsi|jenis".
         Regex("""(lagu daerah|rumah adat|tarian daerah|makanan khas) (.+) apa""")
             .find(teks)?.let { m ->
-                val jenis = m.groupValues[1].replace(" ", "_")
+                val jenis = if (m.groupValues[1] == "tarian daerah") "tarian"
+                    else m.groupValues[1].replace(" ", "_")
                 val provinsi = m.groupValues[2].trim()
                 petaBaru["budaya"]?.get("$provinsi|$jenis")?.let { nilai ->
                     return "${m.groupValues[1].replaceFirstChar { it.uppercase() }} " +
@@ -869,7 +879,7 @@ class MesinJawab(pengetahuanJson: String) {
                 return "Nabi ke-${m.groupValues[1]} yang wajib diketahui adalah Nabi $nama."
             }
         }
-        if (teks.contains("kecamatan di lamongan") || teks.contains("kecamatan kabupaten lamongan")) {
+        if (!teks.startsWith("apakah") && (teks.contains("kecamatan di lamongan") || teks.contains("kecamatan kabupaten lamongan"))) {
             petaBaru["kecamatan_lamongan"]?.get("daftar")?.let {
                 return "Kecamatan di Kabupaten Lamongan: $it."
             }

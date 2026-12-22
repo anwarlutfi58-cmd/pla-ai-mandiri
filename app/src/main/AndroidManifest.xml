@@ -32,6 +32,10 @@
         <package android:name="com.pla.roomplayer" />
         <package android:name="com.pla.humantap" />
     </queries>
+    <!-- Internet hanya untuk mengunduh model PLA atas ketukan pengguna,
+         bukan browsing. Browsing tetap tugas model kedua. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
         android:label="PLA AI Mandiri"
         android:icon="@drawable/ic_launcher"
