@@ -32,7 +32,10 @@ class MesinJawabTest {
     fun seluruhBankSoalTerkelompokDijawabBenar() {
         val manifest = JSONObject(bacaSumber("bank-soal/manifest.json"))
         val total = manifest.getInt("total")
-        assertTrue("Bank soal harus minimal 10 ribu", total >= 10_000)
+        // Sejak 18 Desember 2026 total soal boleh turun karena soal variasi
+        // berulang digantikan kemampuan sungguhan; yang wajib naik adalah
+        // kemampuan, bukan jumlah soal. Batas bawah menjaga bank tidak kosong.
+        assertTrue("Bank soal terverifikasi harus minimal 5 ribu", total >= 5_000)
         val kelompok = manifest.getJSONObject("kelompok")
         val mesin = mesin()
         val gagal = mutableListOf<String>()

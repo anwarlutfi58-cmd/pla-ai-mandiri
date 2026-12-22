@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PLA AI Mandiri</string>
+    <string name="keterangan_aksesibilitas_pla">Menulis ucapan Anda ke kolom yang sedang aktif, misalnya kolom pesan WhatsApp, saat PLA dipanggil dengan menekan tahan tombol Home.</string>
 </resources>

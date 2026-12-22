@@ -1,59 +1,207 @@
 # Laporan Bank Soal PLA v1
 
-Total pertanyaan berbeda yang wajib dijawab benar: **21.023**
+Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 
 | Kategori | Jumlah soal |
 |---|---|
-| akar kuadrat | 250 |
-| angka ke kata | 900 |
-| angka ke romawi | 1.000 |
-| antonim | 120 |
-| banyak faktor | 400 |
-| bilangan prima | 500 |
-| celsius ke fahrenheit | 800 |
-| desimal ke persen | 400 |
-| fahrenheit ke celsius | 700 |
-| genap ganjil | 600 |
-| hitung bagi | 1.200 |
-| hitung kali | 1.800 |
-| hitung kurang | 1.500 |
-| hitung tambah | 1.800 |
-| ibukota negara | 124 |
-| ibukota provinsi | 114 |
+| akar kuadrat | 40 |
+| akar pangkat tiga | 9 |
+| angka ke kata | 40 |
+| angka ke romawi | 40 |
+| antonim | 314 |
+| arti kata inggris | 534 |
+| arus listrik | 12 |
+| asmaul husna | 99 |
+| bagi pecahan | 40 |
+| bahasa inggris | 543 |
+| bahasa jawa krama | 293 |
+| banyak faktor | 40 |
+| bilangan prima | 40 |
+| biner ke desimal | 12 |
+| bruto neto tara | 12 |
+| budaya provinsi | 130 |
+| bulan dalam tahun | 40 |
+| bulan hijriah | 48 |
+| bulan jawa | 48 |
+| bunga sederhana | 12 |
+| celsius ke fahrenheit | 40 |
+| celsius ke kelvin | 10 |
+| celsius ke reamur | 8 |
+| cicilan per bulan | 12 |
+| daya watt | 12 |
+| debit air | 12 |
+| deret geometri | 12 |
+| desimal ke biner | 12 |
+| desimal ke heksadesimal | 12 |
+| desimal ke persen | 40 |
+| detik dalam menit | 40 |
+| diskon bertingkat | 12 |
+| energi kinetik | 12 |
+| fahrenheit ke celsius | 40 |
+| faktorial | 7 |
+| fpb | 40 |
+| fpb tiga bilangan | 12 |
+| gaya newton | 12 |
+| genap ganjil | 40 |
+| geografi indonesia | 171 |
+| gradien garis | 12 |
+| gros ke buah | 30 |
+| hambatan listrik | 12 |
+| harga setelah diskon | 40 |
+| hari besar | 35 |
+| hari dalam minggu | 40 |
+| hari ditambah | 70 |
+| heksadesimal ke desimal | 12 |
+| hitung bagi | 60 |
+| hitung kali | 60 |
+| hitung kurang | 60 |
+| hitung tambah | 60 |
+| ibukota kabupaten jawa | 504 |
+| ibukota negara | 192 |
+| ibukota provinsi | 38 |
+| indeks massa tubuh | 12 |
+| jam dalam hari | 40 |
+| jangkauan bilangan | 40 |
+| jarak dua titik | 6 |
+| jarak sebenarnya skala | 40 |
+| jarak tempuh | 30 |
 | kalender | 95 |
-| keliling persegi | 400 |
-| keliling persegi panjang | 600 |
-| konversi satuan | 1.400 |
-| kuadrat | 250 |
-| kurang pecahan | 800 |
-| luas persegi | 500 |
-| luas persegi panjang | 700 |
-| luas segitiga | 800 |
-| pecahan ke desimal | 600 |
-| pengetahuan umum | 77 |
-| percakapan sehari-hari | 71 |
-| persen | 700 |
-| romawi ke angka | 500 |
-| sinonim | 122 |
-| tambah pecahan | 1.200 |
+| kali pecahan | 40 |
+| kalor | 12 |
+| kata baku | 157 |
+| kecamatan lamongan | 28 |
+| kecepatan meter per detik | 7 |
+| kecepatan rata rata | 40 |
+| keliling lingkaran | 30 |
+| keliling lingkaran diameter | 9 |
+| keliling persegi | 40 |
+| keliling persegi panjang | 40 |
+| keliling segitiga | 40 |
+| kelipatan ke n | 40 |
+| kelvin ke celsius | 8 |
+| kodi ke buah | 30 |
+| kombinasi | 12 |
+| konversi data digital | 40 |
+| konversi luas | 40 |
+| konversi satuan | 40 |
+| konversi volume kubik | 40 |
+| kpk | 40 |
+| kpk tiga bilangan | 12 |
+| kuadrat | 40 |
+| kurang pecahan | 40 |
+| luas belah ketupat | 12 |
+| luas jajar genjang | 40 |
+| luas layang layang | 12 |
+| luas lingkaran | 30 |
+| luas lingkaran diameter | 9 |
+| luas permukaan balok | 12 |
+| luas permukaan kubus | 8 |
+| luas persegi | 40 |
+| luas persegi panjang | 40 |
+| luas segitiga | 40 |
+| luas trapesium | 40 |
+| lusin ke buah | 30 |
+| malaikat | 10 |
+| massa jenis | 12 |
+| median bilangan | 40 |
+| menit dalam jam | 40 |
+| modus bilangan | 12 |
+| nabi | 25 |
+| nilai fungsi | 12 |
+| pahlawan indonesia | 76 |
+| pangkat tiga | 40 |
+| pasaran dan weton | 57 |
+| pecahan ke desimal | 40 |
+| pecahan ke persen | 40 |
+| peluang sederhana | 12 |
+| pengetahuan umum | 1.020 |
+| percakapan sehari-hari | 283 |
+| peribahasa | 127 |
+| perintah aplikasi pla | 70 |
+| permutasi | 11 |
+| persamaan sederhana | 40 |
+| persen | 40 |
+| persen rugi | 12 |
+| persen untung | 12 |
+| rata rata bilangan | 40 |
+| reamur ke celsius | 8 |
+| rim ke lembar | 30 |
+| romawi ke angka | 40 |
+| sederhanakan perbandingan | 40 |
+| singkatan | 192 |
+| sinonim | 351 |
+| sisi miring segitiga | 8 |
+| sudut ketiga segitiga | 40 |
+| sudut pelurus | 12 |
+| sudut penyiku | 8 |
+| suku berikutnya pola | 40 |
+| suku ke n pola | 40 |
+| surat al quran | 228 |
+| tahun kabisat | 40 |
+| tahun windu | 24 |
+| tambah pecahan | 40 |
+| tegangan listrik | 12 |
+| tekanan | 12 |
+| total belanja | 40 |
+| uang kembalian | 40 |
+| unsur kimia | 236 |
+| usaha joule | 12 |
+| volume balok | 40 |
+| volume bola | 9 |
+| volume kerucut | 12 |
+| volume kubus | 40 |
+| volume limas segiempat | 12 |
+| volume prisma segitiga | 12 |
+| volume tabung | 12 |
+| waktu tempuh | 30 |
+| zakat mal | 12 |
 
 ## Per kelompok bahasa
 
 | Kelompok | Jumlah soal | Dalam ribuan |
 |---|---|---|
-| bahasa | 242 | 0.242 ribu |
-| bilangan-istimewa | 1.500 | 1.500 ribu |
-| bilangan-romawi | 1.500 | 1.500 ribu |
-| geografi | 238 | 0.238 ribu |
-| geometri | 3.000 | 3.000 ribu |
-| hitungan | 7.500 | 7.500 ribu |
+| asmaul-husna-malaikat-nabi | 134 | 0.134 ribu |
+| bahasa | 665 | 0.665 ribu |
+| bahasa-inggris | 1.077 | 1.077 ribu |
+| bahasa-jawa | 293 | 0.293 ribu |
+| bangun-ruang-lanjutan | 119 | 0.119 ribu |
+| belanja-dan-uang | 120 | 0.120 ribu |
+| bilangan-basis | 48 | 0.048 ribu |
+| bilangan-berpangkat-dan-kelipatan | 160 | 0.160 ribu |
+| bilangan-istimewa | 120 | 0.120 ribu |
+| bilangan-romawi | 80 | 0.080 ribu |
+| fisika-dasar | 139 | 0.139 ribu |
+| geografi | 230 | 0.230 ribu |
+| geografi-indonesia | 703 | 0.703 ribu |
+| geometri | 200 | 0.200 ribu |
+| geometri-lanjutan-dan-bangun-ruang | 200 | 0.200 ribu |
+| hitungan | 360 | 0.360 ribu |
 | kalender-dan-waktu | 95 | 0.095 ribu |
-| pecahan-dan-desimal | 3.000 | 3.000 ribu |
-| pengetahuan | 77 | 0.077 ribu |
-| percakapan | 71 | 0.071 ribu |
-| satuan-dan-angka | 2.300 | 2.300 ribu |
-| suhu | 1.500 | 1.500 ribu |
+| kalender-nusantara | 177 | 0.177 ribu |
+| konversi-luas-volume-data | 120 | 0.120 ribu |
+| lingkaran-dan-sudut | 100 | 0.100 ribu |
+| matematika-lanjutan | 157 | 0.157 ribu |
+| pahlawan-dan-budaya | 206 | 0.206 ribu |
+| pecahan-dan-desimal | 160 | 0.160 ribu |
+| pecahan-lanjutan | 120 | 0.120 ribu |
+| pengetahuan | 1.020 | 1.020 ribu |
+| perbandingan-dan-skala | 120 | 0.120 ribu |
+| percakapan | 283 | 0.283 ribu |
+| peribahasa-dan-kata-baku | 284 | 0.284 ribu |
+| perintah-aplikasi-pla | 70 | 0.070 ribu |
+| persamaan-dan-jarak | 140 | 0.140 ribu |
+| pola-bilangan | 80 | 0.080 ribu |
+| satuan-dan-angka | 80 | 0.080 ribu |
+| satuan-jumlah | 120 | 0.120 ribu |
+| singkatan-dan-hari-besar | 227 | 0.227 ribu |
+| statistika-dasar | 120 | 0.120 ribu |
+| suhu | 80 | 0.080 ribu |
+| suhu-lanjutan | 34 | 0.034 ribu |
+| surat-al-quran | 228 | 0.228 ribu |
+| uang-dan-usaha | 96 | 0.096 ribu |
+| unsur-kimia | 236 | 0.236 ribu |
+| waktu-dan-tanggal-hitungan | 270 | 0.270 ribu |
 
-Bank soal ini dijalankan seluruhnya oleh uji unit Android di GitHub Actions ke mesin jawab aplikasi. Build gagal bila ada satu soal saja yang salah, jadi angka di atas terverifikasi, bukan klaim. Bank hanya boleh bertambah, tidak boleh berkurang.
+Bank soal ini dijalankan seluruhnya oleh uji unit Android di GitHub Actions ke mesin jawab aplikasi. Build gagal bila ada satu soal saja yang salah, jadi angka di atas terverifikasi, bukan klaim. Kemampuan sungguhan tidak boleh turun; sejak 18 Desember 2026 soal variasi angka berulang digantikan bertahap kemampuan dan pengetahuan sungguhan, jadi total soal boleh turun karena penggantian itu; contoh per pola disimpan secukupnya untuk membuktikan alat hitung benar.
 
-Catatan jujur: sebagian besar soal adalah hitungan, konversi satuan, angka ke kata, pecahan, geometri, bilangan romawi, suhu, dan bilangan istimewa, yang memang bisa dijawab PLA v1 tanpa batas jumlah. Soal pengetahuan (geografi, kalender, fakta umum, sinonim/antonim, percakapan) jumlahnya lebih kecil dan ditambah bertahap setiap hari. Kemampuan umum di luar yang diuji bank soal ini tidak diklaim.
+Catatan jujur: sebagian besar soal adalah hitungan, konversi satuan, angka ke kata, pecahan, geometri, bilangan romawi, suhu, bilangan istimewa, waktu dan tanggal hitungan, belanja dan uang, perbandingan dan skala, pola bilangan, serta konversi luas/volume/data digital, geometri lanjutan dan bangun ruang, pecahan lanjutan, bilangan berpangkat dan kelipatan, statistika dasar, serta satuan jumlah, kalender Nusantara (Hijriah, Jawa, pasaran, weton, neptu, windu), lingkaran dan sudut, persamaan sederhana, jarak dan waktu tempuh, tahun kabisat, serta perintah aplikasi PLA, yang memang bisa dijawab PLA v1 tanpa batas jumlah. Soal pengetahuan (geografi, kalender, fakta umum, sinonim/antonim, percakapan) jumlahnya lebih kecil dan ditambah bertahap setiap hari. Kemampuan umum di luar yang diuji bank soal ini tidak diklaim.

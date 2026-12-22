@@ -4,6 +4,10 @@
     <!-- Model berjalan penuh di ponsel tanpa internet. Satu-satunya izin
          adalah mikrofon, diminta hanya saat tombol Mikrofon diketuk. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Kirim SMS dan membaca kontak hanya atas perintah pengguna
+         lewat asisten, sesudah layar penegasan diketuk. -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <!-- Mencari lagu di penyimpanan lokal HP (wilayah pla-Manager),
          hanya diminta saat pengguna meminta putar/cari lagu. -->
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
@@ -42,5 +46,52 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <service
+            android:name=".LayananAsistenPla"
+            android:exported="true"
+            android:label="PLA"
+            android:permission="android.permission.BIND_VOICE_INTERACTION">
+            <meta-data
+                android:name="android.voice_interaction"
+                android:resource="@xml/asisten_pla" />
+            <intent-filter>
+                <action android:name="android.service.voice.VoiceInteractionService" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".LayananSesiAsistenPla"
+            android:exported="true"
+            android:permission="android.permission.BIND_VOICE_INTERACTION" />
+        <service
+            android:name=".PengenalSuaraPla"
+            android:exported="true"
+            android:label="Pengenal suara PLA">
+            <intent-filter>
+                <action android:name="android.speech.RecognitionService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
+        <service
+            android:name=".LayananAksesibilitasPla"
+            android:exported="true"
+            android:label="Penulisan PLA di aplikasi lain"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/aksesibilitas_pla" />
+        </service>
+            <service
+            android:name=".PenjawabWhatsApp"
+            android:label="Penjawab WhatsApp PLA"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+            <receiver android:name=".PengingatPla" android:exported="false" />
     </application>
 </manifest>

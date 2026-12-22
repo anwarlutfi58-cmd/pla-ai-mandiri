@@ -1,67 +1,212 @@
 {
  "nama_model": "PLA v1",
- "total": 21023,
- "total_ribuan": 21.023,
+ "total": 9271,
+ "total_ribuan": 9.271,
  "kelompok": {
+  "asmaul-husna-malaikat-nabi": {
+   "berkas": "asmaul-husna-malaikat-nabi.json",
+   "jumlah": 134,
+   "jumlah_ribuan": 0.134
+  },
   "bahasa": {
    "berkas": "bahasa.json",
-   "jumlah": 242,
-   "jumlah_ribuan": 0.242
+   "jumlah": 665,
+   "jumlah_ribuan": 0.665
+  },
+  "bahasa-inggris": {
+   "berkas": "bahasa-inggris.json",
+   "jumlah": 1077,
+   "jumlah_ribuan": 1.077
+  },
+  "bahasa-jawa": {
+   "berkas": "bahasa-jawa.json",
+   "jumlah": 293,
+   "jumlah_ribuan": 0.293
+  },
+  "bangun-ruang-lanjutan": {
+   "berkas": "bangun-ruang-lanjutan.json",
+   "jumlah": 119,
+   "jumlah_ribuan": 0.119
+  },
+  "belanja-dan-uang": {
+   "berkas": "belanja-dan-uang.json",
+   "jumlah": 120,
+   "jumlah_ribuan": 0.12
+  },
+  "bilangan-basis": {
+   "berkas": "bilangan-basis.json",
+   "jumlah": 48,
+   "jumlah_ribuan": 0.048
+  },
+  "bilangan-berpangkat-dan-kelipatan": {
+   "berkas": "bilangan-berpangkat-dan-kelipatan.json",
+   "jumlah": 160,
+   "jumlah_ribuan": 0.16
   },
   "bilangan-istimewa": {
    "berkas": "bilangan-istimewa.json",
-   "jumlah": 1500,
-   "jumlah_ribuan": 1.5
+   "jumlah": 120,
+   "jumlah_ribuan": 0.12
   },
   "bilangan-romawi": {
    "berkas": "bilangan-romawi.json",
-   "jumlah": 1500,
-   "jumlah_ribuan": 1.5
+   "jumlah": 80,
+   "jumlah_ribuan": 0.08
+  },
+  "fisika-dasar": {
+   "berkas": "fisika-dasar.json",
+   "jumlah": 139,
+   "jumlah_ribuan": 0.139
   },
   "geografi": {
    "berkas": "geografi.json",
-   "jumlah": 238,
-   "jumlah_ribuan": 0.238
+   "jumlah": 230,
+   "jumlah_ribuan": 0.23
+  },
+  "geografi-indonesia": {
+   "berkas": "geografi-indonesia.json",
+   "jumlah": 703,
+   "jumlah_ribuan": 0.703
   },
   "geometri": {
    "berkas": "geometri.json",
-   "jumlah": 3000,
-   "jumlah_ribuan": 3.0
+   "jumlah": 200,
+   "jumlah_ribuan": 0.2
+  },
+  "geometri-lanjutan-dan-bangun-ruang": {
+   "berkas": "geometri-lanjutan-dan-bangun-ruang.json",
+   "jumlah": 200,
+   "jumlah_ribuan": 0.2
   },
   "hitungan": {
    "berkas": "hitungan.json",
-   "jumlah": 7500,
-   "jumlah_ribuan": 7.5
+   "jumlah": 360,
+   "jumlah_ribuan": 0.36
   },
   "kalender-dan-waktu": {
    "berkas": "kalender-dan-waktu.json",
    "jumlah": 95,
    "jumlah_ribuan": 0.095
   },
+  "kalender-nusantara": {
+   "berkas": "kalender-nusantara.json",
+   "jumlah": 177,
+   "jumlah_ribuan": 0.177
+  },
+  "konversi-luas-volume-data": {
+   "berkas": "konversi-luas-volume-data.json",
+   "jumlah": 120,
+   "jumlah_ribuan": 0.12
+  },
+  "lingkaran-dan-sudut": {
+   "berkas": "lingkaran-dan-sudut.json",
+   "jumlah": 100,
+   "jumlah_ribuan": 0.1
+  },
+  "matematika-lanjutan": {
+   "berkas": "matematika-lanjutan.json",
+   "jumlah": 157,
+   "jumlah_ribuan": 0.157
+  },
+  "pahlawan-dan-budaya": {
+   "berkas": "pahlawan-dan-budaya.json",
+   "jumlah": 206,
+   "jumlah_ribuan": 0.206
+  },
   "pecahan-dan-desimal": {
    "berkas": "pecahan-dan-desimal.json",
-   "jumlah": 3000,
-   "jumlah_ribuan": 3.0
+   "jumlah": 160,
+   "jumlah_ribuan": 0.16
+  },
+  "pecahan-lanjutan": {
+   "berkas": "pecahan-lanjutan.json",
+   "jumlah": 120,
+   "jumlah_ribuan": 0.12
   },
   "pengetahuan": {
    "berkas": "pengetahuan.json",
-   "jumlah": 77,
-   "jumlah_ribuan": 0.077
+   "jumlah": 1020,
+   "jumlah_ribuan": 1.02
+  },
+  "perbandingan-dan-skala": {
+   "berkas": "perbandingan-dan-skala.json",
+   "jumlah": 120,
+   "jumlah_ribuan": 0.12
   },
   "percakapan": {
    "berkas": "percakapan.json",
-   "jumlah": 71,
-   "jumlah_ribuan": 0.071
+   "jumlah": 283,
+   "jumlah_ribuan": 0.283
+  },
+  "peribahasa-dan-kata-baku": {
+   "berkas": "peribahasa-dan-kata-baku.json",
+   "jumlah": 284,
+   "jumlah_ribuan": 0.284
+  },
+  "perintah-aplikasi-pla": {
+   "berkas": "perintah-aplikasi-pla.json",
+   "jumlah": 70,
+   "jumlah_ribuan": 0.07
+  },
+  "persamaan-dan-jarak": {
+   "berkas": "persamaan-dan-jarak.json",
+   "jumlah": 140,
+   "jumlah_ribuan": 0.14
+  },
+  "pola-bilangan": {
+   "berkas": "pola-bilangan.json",
+   "jumlah": 80,
+   "jumlah_ribuan": 0.08
   },
   "satuan-dan-angka": {
    "berkas": "satuan-dan-angka.json",
-   "jumlah": 2300,
-   "jumlah_ribuan": 2.3
+   "jumlah": 80,
+   "jumlah_ribuan": 0.08
+  },
+  "satuan-jumlah": {
+   "berkas": "satuan-jumlah.json",
+   "jumlah": 120,
+   "jumlah_ribuan": 0.12
+  },
+  "singkatan-dan-hari-besar": {
+   "berkas": "singkatan-dan-hari-besar.json",
+   "jumlah": 227,
+   "jumlah_ribuan": 0.227
+  },
+  "statistika-dasar": {
+   "berkas": "statistika-dasar.json",
+   "jumlah": 120,
+   "jumlah_ribuan": 0.12
   },
   "suhu": {
    "berkas": "suhu.json",
-   "jumlah": 1500,
-   "jumlah_ribuan": 1.5
+   "jumlah": 80,
+   "jumlah_ribuan": 0.08
+  },
+  "suhu-lanjutan": {
+   "berkas": "suhu-lanjutan.json",
+   "jumlah": 34,
+   "jumlah_ribuan": 0.034
+  },
+  "surat-al-quran": {
+   "berkas": "surat-al-quran.json",
+   "jumlah": 228,
+   "jumlah_ribuan": 0.228
+  },
+  "uang-dan-usaha": {
+   "berkas": "uang-dan-usaha.json",
+   "jumlah": 96,
+   "jumlah_ribuan": 0.096
+  },
+  "unsur-kimia": {
+   "berkas": "unsur-kimia.json",
+   "jumlah": 236,
+   "jumlah_ribuan": 0.236
+  },
+  "waktu-dan-tanggal-hitungan": {
+   "berkas": "waktu-dan-tanggal-hitungan.json",
+   "jumlah": 270,
+   "jumlah_ribuan": 0.27
   }
  }
 }

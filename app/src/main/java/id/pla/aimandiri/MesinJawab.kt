@@ -19,6 +19,7 @@ class MesinJawab(pengetahuanJson: String) {
     private val fakta: List<Pair<String, String>>
     private val sinonim: Map<String, String>
     private val antonim: Map<String, String>
+    private val petaBaru: Map<String, Map<String, String>>
 
     init {
         val root = JSONObject(pengetahuanJson)
@@ -30,6 +31,17 @@ class MesinJawab(pengetahuanJson: String) {
         negara = peta("negara")
         sinonim = peta("sinonim")
         antonim = peta("antonim")
+        // Kelompok pengetahuan baru 23 Desember 2026; kunci boleh tidak ada
+        // pada berkas pengetahuan lama supaya tidak gagal dimuat.
+        petaBaru = listOf(
+            "inggris", "inggris_ke_indonesia", "jawa_krama", "peribahasa",
+            "kata_baku", "unsur_lambang", "unsur_nama", "surat_quran",
+            "pahlawan_asal", "budaya", "singkatan", "asmaul_husna",
+            "malaikat", "hari_besar", "geografi_indonesia",
+            "kabupaten_jawa", "nabi", "kecamatan_lamongan"
+        ).associateWith { nama ->
+            if (root.has(nama)) peta(nama) else emptyMap()
+        }
         val arr = root.getJSONArray("fakta")
         fakta = List(arr.length()) {
             val o = arr.getJSONObject(it)
@@ -41,7 +53,24 @@ class MesinJawab(pengetahuanJson: String) {
     fun jawab(pertanyaan: String): String? {
         val teks = normalisasi(pertanyaan)
         if (teks.isBlank()) return null
-        return jawabPecahan(teks)
+        return jawabAlatBaru(teks)
+            ?: jawabPengetahuanBaru(teks)
+            ?: AlatKarya.jawab(teks)
+            ?: jawabKalenderNusantara(teks)
+            ?: jawabLingkaranSudut(teks)
+            ?: jawabPersamaanJarak(teks)
+            ?: KalenderNusantara.jawab(teks)
+            ?: jawabGeometriLanjutan(teks)
+            ?: jawabPecahanLanjutan(teks)
+            ?: jawabBerpangkatKelipatan(teks)
+            ?: jawabStatistika(teks)
+            ?: jawabSatuanJumlah(teks)
+            ?: jawabWaktuTanggalHitungan(teks)
+            ?: jawabBelanjaUang(teks)
+            ?: jawabPerbandinganSkala(teks)
+            ?: jawabPolaBilangan(teks)
+            ?: jawabKonversiLuasVolumeData(teks)
+            ?: jawabPecahan(teks)
             ?: jawabGeometri(teks)
             ?: jawabRomawi(teks)
             ?: jawabSuhu(teks)
@@ -55,6 +84,402 @@ class MesinJawab(pengetahuanJson: String) {
             ?: jawabIbukota(teks)
             ?: jawabSinonimAntonim(teks)
             ?: jawabFakta(teks)
+    }
+
+
+    // Kelompok kalender-nusantara (19 Desember 2026): urutan bulan
+    // Hijriah dan Jawa, pasaran, neptu weton, dan tahun windu. Tanggal
+    // hari ini tetap dijawab KalenderNusantara sesudah fungsi ini.
+    private fun jawabKalenderNusantara(teks: String): String? {
+        val bulanHijriah = listOf(
+            "Muharam", "Safar", "Rabiulawal", "Rabiulakhir", "Jumadilawal",
+            "Jumadilakhir", "Rajab", "Syaban", "Ramadan", "Syawal",
+            "Zulkaidah", "Zulhijah"
+        )
+        val bulanJawa = listOf(
+            "Suro", "Sapar", "Mulud", "Bakda Mulud", "Jumadilawal",
+            "Jumadilakir", "Rejeb", "Ruwah", "Poso", "Sawal", "Sela", "Besar"
+        )
+        val pasaran = listOf("Legi", "Pahing", "Pon", "Wage", "Kliwon")
+        val windu = listOf(
+            "Alip", "Ehe", "Jimawal", "Je", "Dal", "Be", "Wawu", "Jimakir"
+        )
+        val neptuHari = mapOf(
+            "senin" to 4, "selasa" to 3, "rabu" to 7, "kamis" to 8,
+            "jumat" to 6, "sabtu" to 9, "minggu" to 5
+        )
+        val neptuPasaran = mapOf(
+            "legi" to 5, "pahing" to 9, "pon" to 7, "wage" to 4, "kliwon" to 8
+        )
+        Regex("""neptu weton (senin|selasa|rabu|kamis|jumat|sabtu|minggu) """ +
+            """(legi|pahing|pon|wage|kliwon)""").find(teks)?.let { m ->
+            val jumlah = neptuHari.getValue(m.groupValues[1]) +
+                neptuPasaran.getValue(m.groupValues[2])
+            return "Neptu weton ${m.groupValues[1]} ${m.groupValues[2]} = $jumlah."
+        }
+        Regex("""bulan hijriah ke (\d+)""").find(teks)?.let { m ->
+            val i = m.groupValues[1].toIntOrNull()
+            if (i != null && i in 1..12) {
+                return "Bulan Hijriah ke-$i adalah ${bulanHijriah[i - 1]}."
+            }
+        }
+        Regex("""bulan jawa ke (\d+)""").find(teks)?.let { m ->
+            val i = m.groupValues[1].toIntOrNull()
+            if (i != null && i in 1..12) {
+                return "Bulan Jawa ke-$i adalah ${bulanJawa[i - 1]}."
+            }
+        }
+        Regex("""tahun windu ke (\d+)""").find(teks)?.let { m ->
+            val i = m.groupValues[1].toIntOrNull()
+            if (i != null && i in 1..8) {
+                return "Tahun windu ke-$i adalah ${windu[i - 1]}."
+            }
+        }
+        for ((i, nama) in bulanHijriah.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("bulan hijriah $b bulan ke berapa") ->
+                    return "Bulan Hijriah $nama adalah bulan ke-${i + 1}."
+                teks.contains("setelah bulan hijriah $b") ->
+                    return "Setelah bulan Hijriah $nama adalah bulan " +
+                        "${bulanHijriah[(i + 1) % 12]}."
+                teks.contains("sebelum bulan hijriah $b") ->
+                    return "Sebelum bulan Hijriah $nama adalah bulan " +
+                        "${bulanHijriah[(i + 11) % 12]}."
+            }
+        }
+        for ((i, nama) in bulanJawa.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("bulan jawa $b bulan ke berapa") ->
+                    return "Bulan Jawa $nama adalah bulan ke-${i + 1}."
+                teks.contains("setelah bulan jawa $b") ->
+                    return "Setelah bulan Jawa $nama adalah bulan " +
+                        "${bulanJawa[(i + 1) % 12]}."
+                teks.contains("sebelum bulan jawa $b") ->
+                    return "Sebelum bulan Jawa $nama adalah bulan " +
+                        "${bulanJawa[(i + 11) % 12]}."
+            }
+        }
+        for ((i, nama) in pasaran.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("pasaran setelah $b") ->
+                    return "Pasaran setelah $nama adalah ${pasaran[(i + 1) % 5]}."
+                teks.contains("pasaran sebelum $b") ->
+                    return "Pasaran sebelum $nama adalah ${pasaran[(i + 4) % 5]}."
+                teks.contains("neptu pasaran $b") ->
+                    return "Neptu pasaran $nama = ${neptuPasaran.getValue(b)}."
+            }
+        }
+        for ((nama, nilai) in neptuHari) {
+            if (teks.contains("neptu hari $nama")) {
+                return "Neptu hari $nama = $nilai."
+            }
+        }
+        for ((i, nama) in windu.withIndex()) {
+            val b = nama.lowercase()
+            when {
+                teks.contains("tahun windu setelah $b") ->
+                    return "Tahun windu setelah $nama adalah ${windu[(i + 1) % 8]}."
+                teks.contains("tahun windu sebelum $b") ->
+                    return "Tahun windu sebelum $nama adalah ${windu[(i + 7) % 8]}."
+            }
+        }
+        return null
+    }
+
+    // Kelompok lingkaran-dan-sudut (19 Desember 2026): pi memakai 3,14
+    // seperti pelajaran sekolah, pola berlaku untuk jari-jari berapa pun.
+    private fun jawabLingkaranSudut(teks: String): String? {
+        Regex("""luas lingkaran jari jari (\d+) cm""").find(teks)?.let { m ->
+            val r = m.groupValues[1].toDouble()
+            return "Luas lingkaran = ${formatId(3.14 * r * r)} cm persegi."
+        }
+        Regex("""keliling lingkaran jari jari (\d+) cm""").find(teks)?.let { m ->
+            val r = m.groupValues[1].toDouble()
+            return "Keliling lingkaran = ${formatId(2 * 3.14 * r)} cm."
+        }
+        Regex("""segitiga sudutnya (\d+) derajat dan (\d+) derajat """ +
+            """sudut ketiga""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong()
+            val b = m.groupValues[2].toLong()
+            val ketiga = 180 - a - b
+            if (ketiga <= 0) {
+                return "Dua sudut itu jumlahnya sudah 180 derajat atau " +
+                    "lebih, jadi bukan segitiga."
+            }
+            return "Sudut ketiga segitiga = $ketiga derajat."
+        }
+        return null
+    }
+
+    // Kelompok persamaan-dan-jarak (19 Desember 2026): persamaan linear
+    // sederhana, jarak dan waktu tempuh, serta tahun kabisat.
+    private fun jawabPersamaanJarak(teks: String): String? {
+        Regex("""x ditambah (\d+) sama dengan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong()
+            val b = m.groupValues[2].toLong()
+            return "x = ${formatId((b - a).toDouble())}."
+        }
+        Regex("""x dikurang (\d+) sama dengan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong()
+            val b = m.groupValues[2].toLong()
+            return "x = ${formatId((b + a).toDouble())}."
+        }
+        Regex("""(\d+) dikali x sama dengan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toDouble()
+            val b = m.groupValues[2].toDouble()
+            if (a == 0.0) return "Persamaan itu tidak bisa dibagi nol."
+            return "x = ${formatId(b / a)}."
+        }
+        Regex("""kecepatan (\d+) km per jam selama (\d+) jam""")
+            .find(teks)?.let { m ->
+                val v = m.groupValues[1].toLong()
+                val t = m.groupValues[2].toLong()
+                return "Jarak tempuh = ${formatId((v * t).toDouble())} km."
+            }
+        Regex("""jarak (\d+) km kecepatan (\d+) km per jam""")
+            .find(teks)?.let { m ->
+                val jarak = m.groupValues[1].toDouble()
+                val v = m.groupValues[2].toDouble()
+                if (v == 0.0) return "Kecepatan tidak boleh nol."
+                return "Waktu tempuh = ${formatId(jarak / v)} jam."
+            }
+        Regex("""apakah tahun (\d+) tahun kabisat""").find(teks)?.let { m ->
+            val tahun = m.groupValues[1].toLong()
+            val kabisat = tahun % 4L == 0L &&
+                (tahun % 100L != 0L || tahun % 400L == 0L)
+            return if (kabisat) "Tahun $tahun adalah tahun kabisat."
+            else "Tahun $tahun bukan tahun kabisat."
+        }
+        return null
+    }
+
+    // Kelompok geometri-lanjutan-dan-bangun-ruang.
+    private fun jawabGeometriLanjutan(teks: String): String? {
+        Regex("""luas jajar genjang alas (\d+) cm tinggi (\d+) cm""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val t = m.groupValues[2].toLong()
+            return "Luas jajar genjang = ${formatId((a * t).toDouble())} cm persegi."
+        }
+        Regex("""luas trapesium sisi sejajar (\d+) cm dan (\d+) cm tinggi (\d+) cm""")
+            .find(teks)?.let { m ->
+                val a = m.groupValues[1].toDouble(); val b = m.groupValues[2].toDouble()
+                val t = m.groupValues[3].toDouble()
+                return "Luas trapesium = ${formatId((a + b) * t / 2)} cm persegi."
+            }
+        Regex("""keliling segitiga sisi (\d+) cm (\d+) cm dan (\d+) cm""").find(teks)?.let { m ->
+            val jumlah = (1..3).sumOf { m.groupValues[it].toLong() }
+            return "Keliling segitiga = ${formatId(jumlah.toDouble())} cm."
+        }
+        Regex("""volume kubus rusuk (\d+) cm""").find(teks)?.let { m ->
+            val r = m.groupValues[1].toLong()
+            return "Volume kubus = ${formatId((r * r * r).toDouble())} cm kubik."
+        }
+        Regex("""volume balok panjang (\d+) cm lebar (\d+) cm tinggi (\d+) cm""")
+            .find(teks)?.let { m ->
+                val hasil = (1..3).fold(1L) { acc, i -> acc * m.groupValues[i].toLong() }
+                return "Volume balok = ${formatId(hasil.toDouble())} cm kubik."
+            }
+        return null
+    }
+
+    // Kelompok pecahan-lanjutan: kali, bagi, dan pecahan ke persen.
+    private fun jawabPecahanLanjutan(teks: String): String? {
+        Regex("""(\d+)/(\d+) (dikali|dibagi) (\d+)/(\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            val c = m.groupValues[4].toLong(); val d = m.groupValues[5].toLong()
+            if (b == 0L || d == 0L || (m.groupValues[3] == "dibagi" && c == 0L))
+                return "Pecahan tidak boleh berpenyebut nol dan tidak bisa dibagi nol."
+            val kali = m.groupValues[3] == "dikali"
+            val pembilang = if (kali) a * c else a * d
+            val penyebut = if (kali) b * d else b * c
+            val bagi = fpb(pembilang, penyebut)
+            val p = pembilang / bagi; val q = penyebut / bagi
+            val hasil = if (q == 1L) "$p" else "$p/$q"
+            return "$a/$b ${if (kali) "x" else ":"} $c/$d = $hasil."
+        }
+        Regex("""pecahan (\d+)/(\d+) dalam persen""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toDouble(); val b = m.groupValues[2].toDouble()
+            if (b == 0.0) return "Penyebut pecahan tidak boleh nol."
+            return "Pecahan ${m.groupValues[1]}/${m.groupValues[2]} dalam persen = " +
+                "${formatId(a * 100 / b)} persen."
+        }
+        return null
+    }
+
+    // Kelompok bilangan-berpangkat-dan-kelipatan.
+    private fun jawabBerpangkatKelipatan(teks: String): String? {
+        Regex("""(\d+) pangkat tiga""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            return "${formatId(n.toDouble())} pangkat tiga = " +
+                "${formatId((n * n * n).toDouble())}."
+        }
+        Regex("""fpb dari (\d+) dan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            return "FPB dari ${formatId(a.toDouble())} dan ${formatId(b.toDouble())} " +
+                "= ${formatId(fpb(a, b).toDouble())}."
+        }
+        Regex("""kpk dari (\d+) dan (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            return "KPK dari ${formatId(a.toDouble())} dan ${formatId(b.toDouble())} " +
+                "= ${formatId((a / fpb(a, b) * b).toDouble())}."
+        }
+        Regex("""kelipatan ke (\d+) dari (\d+)""").find(teks)?.let { m ->
+            val ke = m.groupValues[1].toLong(); val n = m.groupValues[2].toLong()
+            return "Kelipatan ke-$ke dari ${formatId(n.toDouble())} = " +
+                "${formatId((ke * n).toDouble())}."
+        }
+        return null
+    }
+
+    // Kelompok statistika-dasar: rata-rata, median, jangkauan.
+    private fun jawabStatistika(teks: String): String? {
+        val pola = Regex("""(rata rata|median|jangkauan) bilangan ([\d ]+) berapa""")
+        val m = pola.find(teks) ?: return null
+        val data = m.groupValues[2].trim().split(" ").mapNotNull { it.toLongOrNull() }
+        if (data.isEmpty()) return null
+        return when (m.groupValues[1]) {
+            "rata rata" -> "Rata-rata bilangan itu = " +
+                "${formatId(data.sum().toDouble() / data.size)}."
+            "median" -> {
+                val urut = data.sorted()
+                val tengah = if (urut.size % 2 == 1) urut[urut.size / 2].toDouble()
+                    else (urut[urut.size / 2 - 1] + urut[urut.size / 2]) / 2.0
+                "Median bilangan itu = ${formatId(tengah)}."
+            }
+            else -> "Jangkauan bilangan itu = " +
+                "${formatId((data.maxOrNull()!! - data.minOrNull()!!).toDouble())}."
+        }
+    }
+
+    // Kelompok satuan-jumlah: lusin, kodi, gros, rim.
+    private fun jawabSatuanJumlah(teks: String): String? {
+        val faktor = mapOf(
+            ("lusin" to "buah") to 12L, ("kodi" to "buah") to 20L,
+            ("gros" to "buah") to 144L, ("rim" to "lembar") to 500L
+        )
+        val m = Regex("""(\d+) (lusin|kodi|gros|rim) berapa (buah|lembar)""")
+            .find(teks) ?: return null
+        val pengali = faktor[m.groupValues[2] to m.groupValues[3]] ?: return null
+        val n = m.groupValues[1].toLong()
+        return "${formatId(n.toDouble())} ${m.groupValues[2]} = " +
+            "${formatId((n * pengali).toDouble())} ${m.groupValues[3]}."
+    }
+
+
+    // Kelompok waktu-dan-tanggal-hitungan.
+    private fun jawabWaktuTanggalHitungan(teks: String): String? {
+        val pola = listOf(
+            Triple(Regex("""berapa menit dalam (\d+) jam"""), 60L, "menit"),
+            Triple(Regex("""berapa detik dalam (\d+) menit"""), 60L, "detik"),
+            Triple(Regex("""berapa jam dalam (\d+) hari"""), 24L, "jam"),
+            Triple(Regex("""berapa hari dalam (\d+) minggu"""), 7L, "hari"),
+            Triple(Regex("""berapa bulan dalam (\d+) tahun"""), 12L, "bulan")
+        )
+        for ((regex, faktor, satuan) in pola) {
+            regex.find(teks)?.let { m ->
+                val n = m.groupValues[1].toLong()
+                return "${formatId(n.toDouble())} dikali $faktor = " +
+                    "${formatId((n * faktor).toDouble())} $satuan."
+            }
+        }
+        Regex("""hari (senin|selasa|rabu|kamis|jumat|sabtu|minggu) ditambah (\d+) hari""")
+            .find(teks)?.let { m ->
+                val i = HARI.indexOfFirst { it.lowercase() == m.groupValues[1] }
+                val n = m.groupValues[2].toLong()
+                val hasil = HARI[((i + n) % 7).toInt()]
+                return "Hari ${HARI[i]} ditambah ${formatId(n.toDouble())} hari " +
+                    "adalah hari $hasil."
+            }
+        return null
+    }
+
+    // Kelompok belanja-dan-uang.
+    private fun jawabBelanjaUang(teks: String): String? {
+        Regex("""harga satu .+ rp(\d+) beli (\d+) berapa totalnya""").find(teks)?.let { m ->
+            val harga = m.groupValues[1].toLong(); val banyak = m.groupValues[2].toLong()
+            return "Total belanja = Rp${formatId((harga * banyak).toDouble())}."
+        }
+        Regex("""uang rp(\d+) harga barang rp(\d+) kembali berapa""").find(teks)?.let { m ->
+            val uang = m.groupValues[1].toLong(); val harga = m.groupValues[2].toLong()
+            return "Uang kembali = Rp${formatId((uang - harga).toDouble())}."
+        }
+        Regex("""harga rp(\d+) diskon (\d+) persen jadi berapa""").find(teks)?.let { m ->
+            val harga = m.groupValues[1].toDouble(); val diskon = m.groupValues[2].toDouble()
+            return "Harga setelah diskon = Rp${formatId(harga * (100 - diskon) / 100)}."
+        }
+        return null
+    }
+
+    // Kelompok perbandingan-dan-skala.
+    private fun jawabPerbandinganSkala(teks: String): String? {
+        Regex("""sederhanakan perbandingan (\d+) : (\d+)""").find(teks)?.let { m ->
+            val a = m.groupValues[1].toLong(); val b = m.groupValues[2].toLong()
+            val bagi = fpb(a, b)
+            return "Perbandingan ${formatId(a.toDouble())} : ${formatId(b.toDouble())} " +
+                "disederhanakan = ${a / bagi}:${b / bagi}."
+        }
+        Regex("""skala peta 1:(\d+) jarak di peta (\d+) cm jarak sebenarnya berapa km""")
+            .find(teks)?.let { m ->
+                val skala = m.groupValues[1].toDouble()
+                val jarakPeta = m.groupValues[2].toDouble()
+                return "Jarak sebenarnya = ${formatId(jarakPeta * skala / 100000)} km."
+            }
+        Regex("""jarak (\d+) km ditempuh (\d+) jam kecepatan rata rata berapa km per jam""")
+            .find(teks)?.let { m ->
+                val jarak = m.groupValues[1].toDouble(); val waktu = m.groupValues[2].toDouble()
+                if (waktu == 0.0) return "Waktu tempuh tidak boleh nol."
+                return "Kecepatan rata-rata = ${formatId(jarak / waktu)} km per jam."
+            }
+        return null
+    }
+
+    // Kelompok pola-bilangan (pola aritmetika: beda tetap).
+    private fun jawabPolaBilangan(teks: String): String? {
+        Regex("""pola bilangan (-?\d+) (-?\d+) (-?\d+) (-?\d+) suku berikutnya""")
+            .find(teks)?.let { m ->
+                val suku = (1..4).map { m.groupValues[it].toLong() }
+                val beda = suku[1] - suku[0]
+                return "Suku berikutnya = ${formatId((suku[3] + beda).toDouble())}."
+            }
+        Regex("""pola bilangan (-?\d+) (-?\d+) (-?\d+) suku ke (\d+) berapa""")
+            .find(teks)?.let { m ->
+                val awal = m.groupValues[1].toLong()
+                val beda = m.groupValues[2].toLong() - awal
+                val ke = m.groupValues[4].toLong()
+                return "Suku ke-$ke = ${formatId((awal + beda * (ke - 1)).toDouble())}."
+            }
+        return null
+    }
+
+    // Kelompok konversi-luas-volume-data.
+    // Data digital memakai hitungan biner: 1 kilobyte = 1024 byte.
+    private fun jawabKonversiLuasVolumeData(teks: String): String? {
+        val faktor = mapOf(
+            ("meter persegi" to "sentimeter persegi") to 10000.0,
+            ("kilometer persegi" to "hektare") to 100.0,
+            ("hektare" to "meter persegi") to 10000.0,
+            ("meter persegi" to "hektare") to 0.0001,
+            ("sentimeter persegi" to "meter persegi") to 0.0001,
+            ("kilometer persegi" to "meter persegi") to 1000000.0,
+            ("meter kubik" to "liter") to 1000.0,
+            ("sentimeter kubik" to "mililiter") to 1.0,
+            ("liter" to "sentimeter kubik") to 1000.0,
+            ("meter kubik" to "sentimeter kubik") to 1000000.0,
+            ("liter" to "meter kubik") to 0.001,
+            ("kilobyte" to "byte") to 1024.0,
+            ("megabyte" to "kilobyte") to 1024.0,
+            ("gigabyte" to "megabyte") to 1024.0,
+            ("terabyte" to "gigabyte") to 1024.0,
+            ("megabyte" to "byte") to 1048576.0
+        )
+        val m = Regex("""(\d+(?:[.,]\d+)?) ([a-z ]+?) berapa ([a-z ]+)$""").find(teks)
+            ?: return null
+        val dari = m.groupValues[2].trim(); val ke = m.groupValues[3].trim()
+        val pengali = faktor[dari to ke] ?: return null
+        val nilai = angka(m.groupValues[1])
+        return "${formatId(nilai)} $dari = ${formatId(nilai * pengali)} $ke."
     }
 
     // Kelompok pecahan-dan-desimal.
@@ -333,6 +758,373 @@ class MesinJawab(pengetahuanJson: String) {
             }
         }
         return terbaik
+    }
+
+    // Kelompok pengetahuan baru (23 Desember 2026): bahasa Inggris dan
+    // Jawa krama, peribahasa, kata baku, unsur kimia, surat Al-Quran,
+    // pahlawan, budaya provinsi, singkatan, Asmaul Husna, malaikat,
+    // hari besar, geografi Indonesia, kabupaten Jawa, nabi, dan
+    // kecamatan Lamongan. Datanya di pengetahuan.json per kelompok.
+    private fun jawabPengetahuanBaru(teks: String): String? {
+        fun cari(peta: String, awalan: List<String>, format: (String, String) -> String): String? {
+            for (a in awalan) {
+                if (teks.startsWith(a)) {
+                    val kunci = teks.removePrefix(a).removeSuffix(" apa")
+                        .removeSuffix(" berapa")
+                        .removeSuffix(" berasal dari mana")
+                        .removeSuffix(" berasal dari").trim()
+                    val nilai = petaBaru[peta]?.get(kunci)
+                        ?: if (a.contains("kota")) {
+                            petaBaru[peta]?.get("kota $kunci")
+                                ?: petaBaru[peta]?.get("kabupaten $kunci")
+                        } else {
+                            petaBaru[peta]?.get("kabupaten $kunci")
+                                ?: petaBaru[peta]?.get("kota $kunci")
+                        }
+                    nilai?.let { return format(kunci, it) }
+                }
+            }
+            return null
+        }
+        cari("inggris", listOf("bahasa inggrisnya ", "apa bahasa inggris ")) { k, v ->
+            "Bahasa Inggrisnya $k adalah $v."
+        }?.let { return it }
+        cari("inggris_ke_indonesia", listOf("arti kata inggris ", "bahasa indonesianya ")) { k, v ->
+            "Arti kata Inggris $k adalah $v."
+        }?.let { return it }
+        cari("jawa_krama", listOf("bahasa kramanya ", "krama dari kata ", "bahasa jawa krama ")) { k, v ->
+            "Bahasa kramanya $k adalah $v."
+        }?.let { return it }
+        cari("peribahasa", listOf("arti peribahasa ", "makna peribahasa ")) { k, v ->
+            "Arti peribahasa \"$k\" adalah $v."
+        }?.let { return it }
+        cari("kata_baku", listOf("kata baku dari ", "bentuk baku kata ")) { k, v ->
+            "Kata baku dari $k adalah $v."
+        }?.let { return it }
+        cari("unsur_lambang", listOf("lambang unsur ", "simbol unsur ")) { k, v ->
+            "Lambang unsur $k adalah $v."
+        }?.let { return it }
+        cari("unsur_nama", listOf("unsur berlambang ", "nama unsur ")) { k, v ->
+            "Unsur berlambang ${k.uppercase()} adalah $v."
+        }?.let { return it }
+        cari("pahlawan_asal", listOf("pahlawan ", "asal pahlawan ")) { k, v ->
+            if (teks.contains("berasal") || teks.contains("asal")) {
+                "Pahlawan ${k.replaceFirstChar { it.uppercase() }} berasal dari $v."
+            } else {
+                "Pahlawan ${k.replaceFirstChar { it.uppercase() }} berasal dari $v."
+            }
+        }?.let { return it }
+        cari("singkatan", listOf("kepanjangan ", "singkatan ")) { k, v ->
+            "Kepanjangan ${k.uppercase()} adalah $v."
+        }?.let { return it }
+        cari("asmaul_husna", listOf("arti asmaul husna ", "makna asmaul husna ")) { k, v ->
+            "Arti Asmaul Husna ${k.replaceFirstChar { it.uppercase() }} adalah $v."
+        }?.let { return it }
+        cari("malaikat", listOf("tugas malaikat ")) { k, v ->
+            "Tugas Malaikat ${k.replaceFirstChar { it.uppercase() }} adalah $v."
+        }?.let { return it }
+        cari("hari_besar", listOf("kapan ", "tanggal ")) { k, v ->
+            "${k.replaceFirstChar { it.uppercase() }} diperingati setiap $v."
+        }?.let { return it }
+        cari("geografi_indonesia", listOf("di mana ", "letak ")) { k, v ->
+            "${k.replaceFirstChar { it.uppercase() }} berada di $v."
+        }?.let { return it }
+        cari("kabupaten_jawa", listOf("ibukota kabupaten ", "ibukota kota ", "ibukota ")) { k, v ->
+            "Ibukota ${k.replaceFirstChar { it.uppercase() }} adalah $v."
+        }?.let { return it }
+        // Budaya provinsi: kunci "provinsi|jenis".
+        Regex("""(lagu daerah|rumah adat|tarian daerah|makanan khas) (.+) apa""")
+            .find(teks)?.let { m ->
+                val jenis = m.groupValues[1].replace(" ", "_")
+                val provinsi = m.groupValues[2].trim()
+                petaBaru["budaya"]?.get("$provinsi|$jenis")?.let { nilai ->
+                    return "${m.groupValues[1].replaceFirstChar { it.uppercase() }} " +
+                        "${provinsi.replaceFirstChar { it.uppercase() }} adalah $nilai."
+                }
+            }
+        // Surat Al-Quran: kunci nomor -> nama, dan nama -> nomor.
+        Regex("""surat ke (\d+) dalam al quran""").find(teks)?.let { m ->
+            petaBaru["surat_quran"]?.get(m.groupValues[1])?.let { nama ->
+                return "Surat ke-${m.groupValues[1]} dalam Al-Quran adalah $nama."
+            }
+        }
+        Regex("""surat (.+) surat ke berapa""").find(teks)?.let { m ->
+            val nama = m.groupValues[1].trim()
+            petaBaru["surat_quran"]?.entries?.firstOrNull {
+                it.value.lowercase().replace("-", " ") == nama ||
+                    it.value.lowercase() == nama
+            }?.let { return "Surat ${it.value} adalah surat ke-${it.key} dalam Al-Quran." }
+        }
+        Regex("""nabi ke (\d+) siapa""").find(teks)?.let { m ->
+            petaBaru["nabi"]?.get(m.groupValues[1])?.let { nama ->
+                return "Nabi ke-${m.groupValues[1]} yang wajib diketahui adalah Nabi $nama."
+            }
+        }
+        if (teks.contains("kecamatan di lamongan") || teks.contains("kecamatan kabupaten lamongan")) {
+            petaBaru["kecamatan_lamongan"]?.get("daftar")?.let {
+                return "Kecamatan di Kabupaten Lamongan: $it."
+            }
+        }
+        Regex("""apakah (.+) kecamatan di lamongan""").find(teks)?.let { m ->
+            val nama = m.groupValues[1].trim()
+            val daftar = petaBaru["kecamatan_lamongan"]?.get("daftar") ?: return null
+            val ada = daftar.lowercase().split(", ").contains(nama)
+            return if (ada) {
+                "Ya, ${nama.replaceFirstChar { it.uppercase() }} adalah kecamatan di Kabupaten Lamongan."
+            } else {
+                "Tidak, ${nama.replaceFirstChar { it.uppercase() }} bukan kecamatan di Kabupaten Lamongan."
+            }
+        }
+        return null
+    }
+
+    // Alat hitung pola baru (23 Desember 2026): bangun ruang lanjutan,
+    // matematika lanjutan, bilangan basis, fisika dasar, uang dan usaha,
+    // indeks massa tubuh, dan suhu lanjutan. Satu pola berlaku untuk
+    // angka berapa pun; bank soal hanya menyimpan contoh secukupnya.
+    private fun jawabAlatBaru(teks: String): String? {
+        fun angkaGrup(m: MatchResult, i: Int) = m.groupValues[i].toDouble()
+        // Bangun ruang dan bangun datar lanjutan (pi = 3,14).
+        Regex("""volume tabung jari jari (\d+) cm tinggi (\d+) cm""").find(teks)?.let { m ->
+            val r = angkaGrup(m, 1); val t = angkaGrup(m, 2)
+            return "Volume tabung = ${formatId(3.14 * r * r * t)} cm kubik."
+        }
+        Regex("""volume kerucut jari jari (\d+) cm tinggi (\d+) cm""").find(teks)?.let { m ->
+            val r = angkaGrup(m, 1); val t = angkaGrup(m, 2)
+            return "Volume kerucut = ${formatId(3.14 * r * r * t / 3)} cm kubik."
+        }
+        Regex("""volume bola jari jari (\d+) cm""").find(teks)?.let { m ->
+            val r = angkaGrup(m, 1)
+            return "Volume bola = ${formatId(4.0 / 3.0 * 3.14 * r * r * r)} cm kubik."
+        }
+        Regex("""volume prisma segitiga alas segitiga (\d+) cm tinggi segitiga (\d+) cm panjang prisma (\d+) cm""")
+            .find(teks)?.let { m ->
+                val hasil = angkaGrup(m, 1) * angkaGrup(m, 2) / 2 * angkaGrup(m, 3)
+                return "Volume prisma segitiga = ${formatId(hasil)} cm kubik."
+            }
+        Regex("""volume limas segiempat sisi alas (\d+) cm tinggi (\d+) cm""").find(teks)?.let { m ->
+            val s = angkaGrup(m, 1); val t = angkaGrup(m, 2)
+            return "Volume limas segiempat = ${formatId(s * s * t / 3)} cm kubik."
+        }
+        Regex("""luas belah ketupat diagonal (\d+) cm dan (\d+) cm""").find(teks)?.let { m ->
+            return "Luas belah ketupat = ${formatId(angkaGrup(m, 1) * angkaGrup(m, 2) / 2)} cm persegi."
+        }
+        Regex("""luas layang layang diagonal (\d+) cm dan (\d+) cm""").find(teks)?.let { m ->
+            return "Luas layang-layang = ${formatId(angkaGrup(m, 1) * angkaGrup(m, 2) / 2)} cm persegi."
+        }
+        Regex("""luas permukaan kubus rusuk (\d+) cm""").find(teks)?.let { m ->
+            val r = angkaGrup(m, 1)
+            return "Luas permukaan kubus = ${formatId(6 * r * r)} cm persegi."
+        }
+        Regex("""luas permukaan balok panjang (\d+) cm lebar (\d+) cm tinggi (\d+) cm""")
+            .find(teks)?.let { m ->
+                val p = angkaGrup(m, 1); val l = angkaGrup(m, 2); val t = angkaGrup(m, 3)
+                return "Luas permukaan balok = ${formatId(2 * (p * l + p * t + l * t))} cm persegi."
+            }
+        Regex("""luas lingkaran diameter (\d+) cm""").find(teks)?.let { m ->
+            val r = angkaGrup(m, 1) / 2
+            return "Luas lingkaran = ${formatId(3.14 * r * r)} cm persegi."
+        }
+        Regex("""keliling lingkaran diameter (\d+) cm""").find(teks)?.let { m ->
+            return "Keliling lingkaran = ${formatId(3.14 * angkaGrup(m, 1))} cm."
+        }
+        // Matematika lanjutan.
+        Regex("""sisi miring segitiga siku siku sisi (\d+) cm dan (\d+) cm""").find(teks)?.let { m ->
+            val a = angkaGrup(m, 1); val b = angkaGrup(m, 2)
+            return "Sisi miring segitiga siku-siku = ${formatId(sqrt(a * a + b * b))} cm."
+        }
+        Regex("""sudut penyiku dari (\d+) derajat""").find(teks)?.let { m ->
+            return "Sudut penyiku dari ${m.groupValues[1]} derajat = ${90 - m.groupValues[1].toLong()} derajat."
+        }
+        Regex("""sudut pelurus dari (\d+) derajat""").find(teks)?.let { m ->
+            return "Sudut pelurus dari ${m.groupValues[1]} derajat = ${180 - m.groupValues[1].toLong()} derajat."
+        }
+        Regex("""(?:faktorial (\d+)|(\d+) faktorial)""").find(teks)?.let { m ->
+            val n = (m.groupValues[1].ifEmpty { m.groupValues[2] }).toLong()
+            if (n > 20) return "Faktorial sebesar itu terlalu besar untuk dihitung di sini."
+            var hasil = 1L
+            for (i in 2..n) hasil *= i
+            return "Faktorial $n = ${formatId(hasil.toDouble())}."
+        }
+        Regex("""permutasi (\d+) diambil (\d+)""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong(); val r = m.groupValues[2].toLong()
+            if (r > n) return "Yang diambil tidak boleh lebih banyak dari jumlahnya."
+            var hasil = 1L
+            for (i in 0 until r) hasil *= (n - i)
+            return "Permutasi $n diambil $r = ${formatId(hasil.toDouble())}."
+        }
+        Regex("""kombinasi (\d+) diambil (\d+)""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong(); val r = m.groupValues[2].toLong()
+            if (r > n) return "Yang diambil tidak boleh lebih banyak dari jumlahnya."
+            var hasil = 1.0
+            for (i in 1..r) hasil = hasil * (n - r + i) / i
+            return "Kombinasi $n diambil $r = ${formatId(hasil)}."
+        }
+        Regex("""dalam kantong ada (\d+) bola merah dan (\d+) bola putih peluang mengambil bola merah""")
+            .find(teks)?.let { m ->
+                val merah = m.groupValues[1].toLong(); val putih = m.groupValues[2].toLong()
+                val bagi = fpb(merah, merah + putih)
+                return "Peluang mengambil bola merah = ${merah / bagi}/${(merah + putih) / bagi}."
+            }
+        Regex("""suku ke (\d+) deret geometri awal (\d+) rasio (\d+)""").find(teks)?.let { m ->
+            val ke = m.groupValues[1].toInt(); val awal = angkaGrup(m, 2); val rasio = angkaGrup(m, 3)
+            var hasil = awal
+            repeat(ke - 1) { hasil *= rasio }
+            return "Suku ke-$ke deret geometri itu = ${formatId(hasil)}."
+        }
+        Regex("""akar pangkat tiga dari (\d+)""").find(teks)?.let { m ->
+            val n = angkaGrup(m, 1)
+            return "Akar pangkat tiga dari ${formatId(n)} = ${formatId(Math.cbrt(n))}."
+        }
+        Regex("""fpb dari (\d+) (\d+) dan (\d+)""").find(teks)?.let { m ->
+            val hasil = fpb(fpb(m.groupValues[1].toLong(), m.groupValues[2].toLong()),
+                m.groupValues[3].toLong())
+            return "FPB dari ${m.groupValues[1]}, ${m.groupValues[2]}, dan ${m.groupValues[3]} = $hasil."
+        }
+        Regex("""kpk dari (\d+) (\d+) dan (\d+)""").find(teks)?.let { m ->
+            fun kpk(a: Long, b: Long) = a / fpb(a, b) * b
+            val hasil = kpk(kpk(m.groupValues[1].toLong(), m.groupValues[2].toLong()),
+                m.groupValues[3].toLong())
+            return "KPK dari ${m.groupValues[1]}, ${m.groupValues[2]}, dan ${m.groupValues[3]} = ${formatId(hasil.toDouble())}."
+        }
+        Regex("""modus bilangan ([\d ]+) berapa""").find(teks)?.let { m ->
+            val data = m.groupValues[1].trim().split(" ").mapNotNull { it.toLongOrNull() }
+            if (data.isEmpty()) return null
+            val terbanyak = data.groupingBy { it }.eachCount().maxByOrNull { it.value }!!
+            return "Modus bilangan itu = ${terbanyak.key}."
+        }
+        Regex("""fungsi f x sama dengan (\d+) dikali x ditambah (\d+) nilai f (\d+)""")
+            .find(teks)?.let { m ->
+                val hasil = m.groupValues[1].toLong() * m.groupValues[3].toLong() +
+                    m.groupValues[2].toLong()
+                return "Nilai f(${m.groupValues[3]}) = ${formatId(hasil.toDouble())}."
+            }
+        Regex("""gradien garis melalui titik (-?\d+) (-?\d+) dan titik (-?\d+) (-?\d+)""")
+            .find(teks)?.let { m ->
+                val dx = angkaGrup(m, 3) - angkaGrup(m, 1)
+                if (dx == 0.0) return "Garis itu tegak lurus, gradiennya tidak terdefinisi."
+                val hasil = (angkaGrup(m, 4) - angkaGrup(m, 2)) / dx
+                return "Gradien garis itu = ${formatId(hasil)}."
+            }
+        Regex("""jarak titik (-?\d+) (-?\d+) dan titik (-?\d+) (-?\d+)""").find(teks)?.let { m ->
+            val dx = angkaGrup(m, 3) - angkaGrup(m, 1)
+            val dy = angkaGrup(m, 4) - angkaGrup(m, 2)
+            return "Jarak kedua titik itu = ${formatId(sqrt(dx * dx + dy * dy))}."
+        }
+        // Bilangan basis.
+        Regex("""angka desimal (\d+) dalam biner""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            return "Angka desimal ${formatId(n.toDouble())} dalam biner adalah ${n.toString(2)}."
+        }
+        Regex("""bilangan biner ([01]+) berapa desimalnya""").find(teks)?.let { m ->
+            val hasil = m.groupValues[1].toLong(2)
+            return "Bilangan biner ${m.groupValues[1]} = ${formatId(hasil.toDouble())} dalam desimal."
+        }
+        Regex("""angka desimal (\d+) dalam heksadesimal""").find(teks)?.let { m ->
+            val n = m.groupValues[1].toLong()
+            return "Angka desimal ${formatId(n.toDouble())} dalam heksadesimal adalah ${n.toString(16).uppercase()}."
+        }
+        Regex("""bilangan heksadesimal ([0-9a-f]+) berapa desimalnya""").find(teks)?.let { m ->
+            val hasil = m.groupValues[1].toLong(16)
+            return "Bilangan heksadesimal ${m.groupValues[1].uppercase()} = ${formatId(hasil.toDouble())} dalam desimal."
+        }
+        // Fisika dasar.
+        Regex("""kecepatan (\d+(?:[.,]\d+)?) km per jam berapa meter per detik""").find(teks)?.let { m ->
+            val v = angka(m.groupValues[1])
+            return "Kecepatan ${formatId(v)} km per jam = ${formatId(v * 1000 / 3600)} meter per detik."
+        }
+        Regex("""massa jenis benda massa (\d+) kg volume (\d+) meter kubik""").find(teks)?.let { m ->
+            if (angkaGrup(m, 2) == 0.0) return "Volume tidak boleh nol."
+            return "Massa jenis benda itu = ${formatId(angkaGrup(m, 1) / angkaGrup(m, 2))} kg per meter kubik."
+        }
+        Regex("""tekanan gaya (\d+) newton luas (\d+) meter persegi""").find(teks)?.let { m ->
+            if (angkaGrup(m, 2) == 0.0) return "Luas tidak boleh nol."
+            return "Tekanannya = ${formatId(angkaGrup(m, 1) / angkaGrup(m, 2))} pascal."
+        }
+        Regex("""gaya massa (\d+) kg percepatan (\d+) meter per detik kuadrat""").find(teks)?.let { m ->
+            return "Gayanya = ${formatId(angkaGrup(m, 1) * angkaGrup(m, 2))} newton."
+        }
+        Regex("""usaha gaya (\d+) newton jarak (\d+) meter""").find(teks)?.let { m ->
+            return "Usahanya = ${formatId(angkaGrup(m, 1) * angkaGrup(m, 2))} joule."
+        }
+        Regex("""daya usaha (\d+) joule waktu (\d+) detik""").find(teks)?.let { m ->
+            if (angkaGrup(m, 2) == 0.0) return "Waktu tidak boleh nol."
+            return "Dayanya = ${formatId(angkaGrup(m, 1) / angkaGrup(m, 2))} watt."
+        }
+        Regex("""energi kinetik massa (\d+) kg kecepatan (\d+) meter per detik""").find(teks)?.let { m ->
+            val v = angkaGrup(m, 2)
+            return "Energi kinetiknya = ${formatId(0.5 * angkaGrup(m, 1) * v * v)} joule."
+        }
+        Regex("""arus listrik tegangan (\d+) volt hambatan (\d+) ohm""").find(teks)?.let { m ->
+            if (angkaGrup(m, 2) == 0.0) return "Hambatan tidak boleh nol."
+            return "Arus listriknya = ${formatId(angkaGrup(m, 1) / angkaGrup(m, 2))} ampere."
+        }
+        Regex("""tegangan listrik arus (\d+) ampere hambatan (\d+) ohm""").find(teks)?.let { m ->
+            return "Tegangan listriknya = ${formatId(angkaGrup(m, 1) * angkaGrup(m, 2))} volt."
+        }
+        Regex("""hambatan listrik tegangan (\d+) volt arus (\d+) ampere""").find(teks)?.let { m ->
+            if (angkaGrup(m, 2) == 0.0) return "Arus tidak boleh nol."
+            return "Hambatan listriknya = ${formatId(angkaGrup(m, 1) / angkaGrup(m, 2))} ohm."
+        }
+        Regex("""kalor massa (\d+) kg kalor jenis (\d+) joule per kg derajat celsius kenaikan suhu (\d+) derajat celsius""")
+            .find(teks)?.let { m ->
+                val hasil = angkaGrup(m, 1) * angkaGrup(m, 2) * angkaGrup(m, 3)
+                return "Kalor yang diperlukan = ${formatId(hasil)} joule."
+            }
+        Regex("""debit air volume (\d+) liter waktu (\d+) detik""").find(teks)?.let { m ->
+            if (angkaGrup(m, 2) == 0.0) return "Waktu tidak boleh nol."
+            return "Debit airnya = ${formatId(angkaGrup(m, 1) / angkaGrup(m, 2))} liter per detik."
+        }
+        // Uang, usaha, dan indeks massa tubuh.
+        Regex("""bunga sederhana modal rp(\d+) bunga (\d+) persen per tahun selama (\d+) tahun""")
+            .find(teks)?.let { m ->
+                val hasil = angkaGrup(m, 1) * angkaGrup(m, 2) / 100 * angkaGrup(m, 3)
+                return "Bunga sederhananya = Rp${formatId(hasil)}."
+            }
+        Regex("""zakat mal harta rp(\d+) berapa""").find(teks)?.let { m ->
+            return "Zakat malnya = Rp${formatId(angkaGrup(m, 1) * 2.5 / 100)}."
+        }
+        Regex("""beli rp(\d+) jual rp(\d+) berapa persen untungnya""").find(teks)?.let { m ->
+            val beli = angkaGrup(m, 1); val jual = angkaGrup(m, 2)
+            return "Persen untungnya = ${formatId((jual - beli) / beli * 100)} persen."
+        }
+        Regex("""beli rp(\d+) jual rp(\d+) berapa persen ruginya""").find(teks)?.let { m ->
+            val beli = angkaGrup(m, 1); val jual = angkaGrup(m, 2)
+            return "Persen ruginya = ${formatId((beli - jual) / beli * 100)} persen."
+        }
+        Regex("""bruto (\d+) kg tara (\d+) persen berapa netonya""").find(teks)?.let { m ->
+            val hasil = angkaGrup(m, 1) * (100 - angkaGrup(m, 2)) / 100
+            return "Netonya = ${formatId(hasil)} kg."
+        }
+        Regex("""cicilan harga rp(\d+) dibayar (\d+) bulan tanpa bunga berapa per bulan""")
+            .find(teks)?.let { m ->
+                return "Cicilan per bulannya = Rp${formatId(angkaGrup(m, 1) / angkaGrup(m, 2))}."
+            }
+        Regex("""diskon bertingkat harga rp(\d+) diskon (\d+) persen lalu (\d+) persen jadi berapa""")
+            .find(teks)?.let { m ->
+                val hasil = angkaGrup(m, 1) * (100 - angkaGrup(m, 2)) / 100 *
+                    (100 - angkaGrup(m, 3)) / 100
+                return "Harga setelah diskon bertingkat = Rp${formatId(hasil)}."
+            }
+        Regex("""indeks massa tubuh berat (\d+) kg tinggi (\d+) cm""").find(teks)?.let { m ->
+            val tinggiMeter = angkaGrup(m, 2) / 100
+            val hasil = angkaGrup(m, 1) / (tinggiMeter * tinggiMeter)
+            return "Indeks massa tubuhnya = ${formatId(hasil)}."
+        }
+        // Suhu lanjutan.
+        Regex("""(-?\d+) derajat celsius berapa kelvin""").find(teks)?.let { m ->
+            return "${m.groupValues[1]} derajat Celsius = ${formatId(angkaGrup(m, 1) + 273.15)} kelvin."
+        }
+        Regex("""(-?\d+) kelvin berapa derajat celsius""").find(teks)?.let { m ->
+            return "${m.groupValues[1]} kelvin = ${formatId(angkaGrup(m, 1) - 273.15)} derajat Celsius."
+        }
+        Regex("""(-?\d+) derajat celsius berapa reamur""").find(teks)?.let { m ->
+            return "${m.groupValues[1]} derajat Celsius = ${formatId(angkaGrup(m, 1) * 4 / 5)} derajat Reamur."
+        }
+        Regex("""(-?\d+) derajat reamur berapa derajat celsius""").find(teks)?.let { m ->
+            return "${m.groupValues[1]} derajat Reamur = ${formatId(angkaGrup(m, 1) * 5 / 4)} derajat Celsius."
+        }
+        return null
     }
 
     companion object {

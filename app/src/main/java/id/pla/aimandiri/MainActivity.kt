@@ -7,11 +7,14 @@ import android.content.Intent
 import android.app.SearchManager
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.speech.RecognizerIntent
+import android.speech.RecognitionListener
+import android.speech.SpeechRecognizer
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -44,7 +47,7 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
 
-    private enum class Layar { BERANDA, NGOBROL, TERSIMPAN, DETAIL, MODEL, PENGATURAN, TENTANG, KEBIJAKAN }
+    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, REKAM_SUARA, TENTANG, KEBIJAKAN }
 
     private lateinit var model: ModelAi
     private lateinit var mesinJawab: MesinJawab
@@ -58,6 +61,10 @@ class MainActivity : Activity() {
     private var menungguJudulLagu = false
     private var judulMenungguIzin: String? = null
     private var judulMenungguInternet: String? = null
+    private var pemutarLokal: MediaPlayer? = null
+    private var laguTerakhirDicari = ""
+    private var laguTerakhirKetemu = false
+    private var laguTerakhirNama = ""
     private var pertanyaanTerakhir = ""
     private var jawabanTerakhir = ""
     private var detailIndeks = -1
@@ -74,7 +81,12 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
         if (layar == Layar.BERANDA) super.onBackPressed()
-        else tampilkan(if (layar == Layar.DETAIL) Layar.TERSIMPAN else Layar.BERANDA)
+        else tampilkan(when (layar) {
+            Layar.DETAIL -> Layar.TERSIMPAN
+            Layar.DAFTAR_PERTANYAAN -> Layar.NGOBROL
+            Layar.MODEL, Layar.REKAM_SUARA, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
+            else -> Layar.BERANDA
+        })
     }
 
     // ---------- kerangka layar ----------
@@ -93,10 +105,12 @@ class MainActivity : Activity() {
         when (tujuan) {
             Layar.BERANDA -> isiBeranda(akar)
             Layar.NGOBROL -> Unit // ditangani bangunNgobrol() di atas
+            Layar.DAFTAR_PERTANYAAN -> isiDaftarPertanyaan(akar)
             Layar.TERSIMPAN -> isiTersimpan(akar)
             Layar.DETAIL -> isiDetail(akar)
             Layar.MODEL -> isiModel(akar)
             Layar.PENGATURAN -> isiPengaturan(akar)
+            Layar.REKAM_SUARA -> isiRekamSuara(akar)
             Layar.TENTANG -> isiTentang(akar)
             Layar.KEBIJAKAN -> isiKebijakan(akar)
         }
@@ -250,7 +264,7 @@ class MainActivity : Activity() {
         ) { tampilkan(Layar.TERSIMPAN) })
         akar.addView(barisPilihan(
             "Pengaturan",
-            "Model, contoh pertanyaan, penyimpanan, Tentang, dan Kebijakan."
+            "Model, Tentang, dan Kebijakan."
         ) { tampilkan(Layar.PENGATURAN) })
     }
 
@@ -260,13 +274,13 @@ class MainActivity : Activity() {
      * Percakapan dua arah seperti WhatsApp: pertanyaan pengguna jadi
      * gelembung di kanan, jawaban PLA di kiri, berurutan ke bawah,
      * kolom teks kosong lagi sesudah terkirim. Bilah bawah tetap
-     * berisi tombol memilih model secara otomatis, Simpan percakapan,
+     * berisi tombol memilih model secara otomatis,
      * Mikrofon, kolom isian teks, dan Kirim.
      */
     private fun bangunNgobrol(): LinearLayout {
         if (pesan.isEmpty()) {
             pesan.add(false to "Halo, saya PLA. Silakan tulis atau ucapkan " +
-                "pertanyaan Anda, atau pilih salah satu contoh pertanyaan.")
+                "pertanyaan Anda, atau ketuk Daftar pertanyaan di bawah.")
         }
         val akar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -278,20 +292,6 @@ class MainActivity : Activity() {
         }
         kepala(isi, "Ngobrol dengan kecerdasan buatan")
 
-        if (prefs.getBoolean(KUNCI_CONTOH, true) && pesan.none { it.first }) {
-            isi.addView(TextView(this).apply {
-                text = "Contoh pertanyaan"
-                textSize = 18f
-                setTypeface(typeface, Typeface.BOLD)
-                setTextColor(WARNA_TEKS)
-                setPadding(dp(2), dp(18), 0, dp(6))
-                ViewCompat.setAccessibilityHeading(this, true)
-            })
-            for (contoh in CONTOH) {
-                isi.addView(barisPilihan(contoh) { tanyakan(contoh) })
-            }
-        }
-
         isi.addView(TextView(this).apply {
             text = "Percakapan"
             textSize = 18f
@@ -301,8 +301,9 @@ class MainActivity : Activity() {
             ViewCompat.setAccessibilityHeading(this, true)
         })
         wadahPesan = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        for ((dariPengguna, teks) in pesan) {
-            wadahPesan?.addView(gelembung(dariPengguna, teks))
+        for (i in pesan.indices) {
+            val (dariPengguna, teks) = pesan[i]
+            wadahPesan?.addView(gelembung(dariPengguna, teks, i))
         }
         isi.addView(wadahPesan)
 
@@ -339,16 +340,19 @@ class MainActivity : Activity() {
             }
         })
         barisAtas.addView(Button(this).apply {
-            text = "Simpan percakapan"
+            text = "Daftar pertanyaan"
             isAllCaps = false
             textSize = 15f
             setTextColor(WARNA_UTAMA)
             background = latarKartu(WARNA_LATAR, WARNA_GARIS)
+            contentDescription = "Daftar pertanyaan, ketuk untuk memilih " +
+                "pertanyaan yang langsung terkirim"
             setPadding(dp(14), dp(8), dp(14), dp(8))
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { leftMargin = dp(10) }
-            setOnClickListener { simpanPercakapan() }
+            setOnClickListener { tampilkan(Layar.DAFTAR_PERTANYAAN) }
         })
         bilah.addView(barisAtas)
 
@@ -398,10 +402,32 @@ class MainActivity : Activity() {
         return akar
     }
 
+    /**
+     * Daftar pertanyaan mengumpul di sini (koreksi Lutfi 17 Desember
+     * 2026): tidak berjejer di layar percakapan dan tidak hilang
+     * sesudah bertanya. Ketuk salah satu, langsung terkirim.
+     */
+    private fun isiDaftarPertanyaan(akar: LinearLayout) {
+        kepala(
+            akar,
+            "Daftar pertanyaan",
+            "Ketuk salah satu, pertanyaan langsung terkirim."
+        )
+        for (contoh in CONTOH) {
+            akar.addView(barisPilihan(contoh) {
+                tampilkan(Layar.NGOBROL)
+                tanyakan(contoh)
+            })
+        }
+    }
+
     /** Satu gelembung pesan: pengguna di kanan, PLA di kiri.
      * Nama model tidak tampil di percakapan, cukup di daftar
      * pilihan model (koreksi Lutfi 15 Desember 2026). */
-    private fun gelembung(dariPengguna: Boolean, teks: String): LinearLayout {
+    private fun gelembung(
+        dariPengguna: Boolean, teks: String, indeks: Int = -1
+    ): LinearLayout {
+        val kolom = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val baris = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = if (dariPengguna) Gravity.END else Gravity.START
@@ -422,12 +448,130 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(12), dp(16), dp(12))
             contentDescription = (if (dariPengguna) "Anda: " else "PLA: ") + teks
         })
-        return baris
+        kolom.addView(baris)
+        if (!dariPengguna) {
+            // Tombol penilaian supaya PLA belajar dari pengguna:
+            // jawaban yang disukai dan tidak disukai dicatat jelas.
+            val barisNilai = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(dp(8), dp(4), 0, 0)
+            }
+            for ((label, suka) in listOf("Suka" to true, "Tidak suka" to false)) {
+                barisNilai.addView(Button(this).apply {
+                    text = label
+                    isAllCaps = false
+                    textSize = 14f
+                    setTextColor(WARNA_UTAMA)
+                    background = latarKartu(Color.WHITE, WARNA_GARIS)
+                    contentDescription = if (suka) {
+                        "Suka jawaban ini, PLA belajar dari penilaian Anda"
+                    } else {
+                        "Tidak suka jawaban ini, PLA belajar dari penilaian Anda"
+                    }
+                    setPadding(dp(12), dp(4), dp(12), dp(4))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { if (!suka) leftMargin = dp(8) }
+                    setOnClickListener { nilaiJawaban(indeks, teks, suka) }
+                })
+            }
+            kolom.addView(barisNilai)
+            tambahSaranKarya(kolom, teks)
+        }
+        return kolom
+    }
+
+    /**
+     * Saran karya baru di bawah hasil karya (Lutfi, 18 Desember 2026):
+     * antara 1 sampai 10 saran tergantung kesukaan pengguna. Makin
+     * sering pengguna meminta karya sejenis, makin banyak sarannya,
+     * sampai 10. Saran diketuk, PLA membuatkan yang baru, bukan yang
+     * sama seperti sebelumnya.
+     */
+    private fun tambahSaranKarya(kolom: LinearLayout, jawaban: String) {
+        val jenis = when {
+            jawaban.startsWith("Kata mutiara") -> "kata mutiara"
+            jawaban.startsWith("Puisi") -> "puisi"
+            jawaban.startsWith("Lirik") -> "lirik lagu"
+            jawaban.startsWith("Awal novel") -> "novel"
+            else -> return
+        }
+        val sering = prefs.getInt("karya_" + jenis.replace(" ", "_"), 0)
+        val jumlah = (2 + sering).coerceIn(1, 10)
+        val temaSaran = listOf(
+            "sabar", "ibu", "rezeki", "perjuangan", "rindu",
+            "syukur", "persahabatan", "kehidupan desa", "doa", "harapan"
+        )
+        val judul = TextView(this).apply {
+            text = "Saran $jenis baru, ketuk untuk dibuatkan:"
+            textSize = 15f
+            setTextColor(WARNA_TEKS)
+            setPadding(dp(8), dp(8), dp(8), dp(4))
+            contentDescription = text
+        }
+        kolom.addView(judul)
+        for (tema in temaSaran.take(jumlah)) {
+            kolom.addView(Button(this).apply {
+                text = "Buatkan $jenis tentang $tema"
+                isAllCaps = false
+                textSize = 15f
+                gravity = Gravity.START
+                setTextColor(WARNA_UTAMA)
+                background = latarKartu(Color.WHITE, WARNA_GARIS)
+                contentDescription =
+                    "Buatkan $jenis baru tentang $tema, berbeda dari sebelumnya"
+                setPadding(dp(16), dp(8), dp(16), dp(8))
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(4); leftMargin = dp(8); rightMargin = dp(64) }
+                setOnClickListener {
+                    tanyakan("Buatkan $jenis tentang $tema yang baru")
+                }
+            })
+        }
+    }
+
+    /** Catat penilaian pengguna; PLA belajar dari suka/tidak suka. */
+    private fun nilaiJawaban(indeks: Int, jawaban: String, suka: Boolean) {
+        val tanya = if (indeks > 0) pesan.getOrNull(indeks - 1)?.second ?: ""
+            else pertanyaanTerakhir
+        val daftar = try {
+            JSONArray(prefs.getString(KUNCI_PENILAIAN, "[]"))
+        } catch (e: Exception) { JSONArray() }
+        daftar.put(JSONObject().apply {
+            put("tanya", tanya)
+            put("jawab", jawaban)
+            put("suka", suka)
+            put("waktu", System.currentTimeMillis())
+        })
+        prefs.edit().putString(KUNCI_PENILAIAN, daftar.toString()).apply()
+        tampilkanJawaban(
+            if (suka) "Terima kasih, penilaian suka Anda saya catat. " +
+                "Saya belajar dari penilaian itu."
+            else "Maaf jawabannya kurang tepat. Penilaian tidak suka Anda " +
+                "saya catat supaya saya belajar dan tidak mengulanginya."
+        )
+        simpanPercakapan(diam = true)
     }
 
     private fun tambahPesan(dariPengguna: Boolean, teks: String) {
+        if (!dariPengguna) {
+            val jenis = when {
+                teks.startsWith("Kata mutiara") -> "kata_mutiara"
+                teks.startsWith("Puisi") -> "puisi"
+                teks.startsWith("Lirik") -> "lirik_lagu"
+                teks.startsWith("Awal novel") -> "novel"
+                else -> null
+            }
+            if (jenis != null) {
+                val kunci = "karya_$jenis"
+                prefs.edit().putInt(kunci, prefs.getInt(kunci, 0) + 1).apply()
+            }
+        }
         pesan.add(dariPengguna to teks)
-        wadahPesan?.addView(gelembung(dariPengguna, teks))
+        wadahPesan?.addView(gelembung(dariPengguna, teks, pesan.size - 1))
         gulirKeBawah()
     }
 
@@ -446,21 +590,121 @@ class MainActivity : Activity() {
         bukaPengenalanSuara()
     }
 
+    private var pengenalSuara: SpeechRecognizer? = null
+
+    /**
+     * Kemampuan mendengar dan menulis di kolom secara real time
+     * (Lutfi, 18 Desember 2026): ucapan ditulis ke kolom pertanyaan
+     * selagi bicara, lengkap dengan tanda baca, lalu pengguna
+     * memeriksanya dan mengetuk Kirim.
+     */
     private fun bukaPengenalanSuara() {
-        val niat = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
-            putExtra(RecognizerIntent.EXTRA_PROMPT, "Silakan bicara")
-        }
-        try {
-            @Suppress("DEPRECATION")
-            startActivityForResult(niat, KODE_SUARA)
-        } catch (e: Exception) {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             tampilkanJawaban(
                 "Maaf, pengenalan suara belum tersedia di HP ini. " +
                     "Silakan tulis pertanyaannya di kolom bawah."
             )
+            return
         }
+        pengenalSuara?.destroy()
+        val pengenal = SpeechRecognizer.createSpeechRecognizer(this)
+        pengenalSuara = pengenal
+        pengenal.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params: Bundle?) {
+                kolomPertanyaan?.announceForAccessibility(
+                    "Silakan bicara, ucapan Anda ditulis di kolom pertanyaan."
+                )
+            }
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {}
+            override fun onError(error: Int) {
+                if (kolomPertanyaan?.text.isNullOrBlank()) {
+                    tampilkanJawaban(
+                        "Maaf, ucapan belum terdengar jelas. Ketuk Mikrofon " +
+                            "lagi, atau tulis pertanyaannya di kolom bawah."
+                    )
+                }
+            }
+            override fun onResults(results: Bundle?) {
+                val hasil = results
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()?.trim().orEmpty()
+                if (hasil.isNotEmpty()) {
+                    val rapi = rapikanTandaBaca(hasil, selesai = true)
+                    kolomPertanyaan?.setText(rapi)
+                    kolomPertanyaan?.setSelection(rapi.length)
+                    kolomPertanyaan?.announceForAccessibility(
+                        "Ucapan sudah ditulis di kolom pertanyaan: $rapi " +
+                            "Ketuk Kirim untuk bertanya."
+                    )
+                }
+            }
+            override fun onPartialResults(partialResults: Bundle?) {
+                val sebagian = partialResults
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()?.trim().orEmpty()
+                if (sebagian.isNotEmpty()) {
+                    val rapi = rapikanTandaBaca(sebagian, selesai = false)
+                    kolomPertanyaan?.setText(rapi)
+                    kolomPertanyaan?.setSelection(rapi.length)
+                }
+            }
+            override fun onEvent(eventType: Int, params: Bundle?) {}
+        })
+        val niat = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "id-ID")
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        }
+        pengenal.startListening(niat)
+    }
+
+    /**
+     * Tanda baca dipahami PLA sendiri (Lutfi, 18 Desember 2026):
+     * pengguna tidak perlu mengucapkan titik atau koma. PLA yang
+     * menentukan tanda yang cocok dari isi kalimatnya.
+     */
+    private fun rapikanTandaBaca(teks: String, selesai: Boolean): String {
+        var hasil = teks.trim()
+            .replace(Regex("\\s+([.,?!])"), "$1")
+        // Koma sebelum kata penghubung pertentangan dan penjelas.
+        for (kata in listOf(
+            "tapi", "tetapi", "namun", "sedangkan", "melainkan",
+            "sehingga", "karena itu", "oleh karena itu"
+        )) {
+            hasil = hasil.replace(
+                Regex("(?i)(?<!,)(\\s+)($kata\\b)"), ", $2"
+            )
+        }
+        // Koma sesudah sapaan dan kata pembuka kalimat.
+        hasil = hasil.replace(
+            Regex("(?i)^(halo|hai|assalamualaikum|selamat pagi|" +
+                "selamat siang|selamat sore|selamat malam)(\\s+)"),
+            "$1, "
+        )
+        // Huruf besar di awal kalimat.
+        hasil = hasil.replace(Regex("(^|[.?!]\\s+)([a-z])")) {
+            it.groupValues[1] + it.groupValues[2].uppercase()
+        }
+        if (selesai && hasil.isNotEmpty() && hasil.last() !in ".?!") {
+            val rendah = hasil.lowercase()
+            val kataTanya = listOf(
+                "apa", "siapa", "kapan", "di mana", "dimana", "kenapa",
+                "mengapa", "bagaimana", "berapa", "mana", "apakah",
+                "bisakah", "maukah", "sudahkah", "belumkah"
+            )
+            val pertanyaan = kataTanya.any {
+                rendah.startsWith(it) || rendah.contains(" $it ")
+            }
+            hasil += if (pertanyaan) "?" else "."
+        }
+        return hasil
     }
 
     override fun onRequestPermissionsResult(
@@ -544,8 +788,14 @@ class MainActivity : Activity() {
                 }
             }
         }
+        val jawabanAlat = AlatUsaha.jawab(this, bersih)
+        val jawabanKeluhan = jawabanKeluhanLagu(bersih)
         val jawabanIngatan = jawabanIngatan(bersih)
-        val jawaban = if (jawabanIngatan != null) {
+        val jawaban = if (jawabanAlat != null) {
+            jawabanAlat
+        } else if (jawabanKeluhan != null) {
+            jawabanKeluhan
+        } else if (jawabanIngatan != null) {
             jawabanIngatan
         } else if (jawabanPersetujuan != null) {
             jawabanPersetujuan
@@ -569,11 +819,8 @@ class MainActivity : Activity() {
         }
         jawabanTerakhir = jawaban
         tambahPesan(false, jawaban)
-        // Sesudah pertanyaan pertama, contoh pertanyaan hilang supaya
-        // yang tampil percakapannya saja, seperti WhatsApp.
-        if (pesan.count { it.first } == 1) tampilkan(Layar.NGOBROL)
         wadahPesan?.announceForAccessibility(jawaban)
-        if (prefs.getBoolean(KUNCI_SIMPAN_OTOMATIS, false)) simpanPercakapan(diam = true)
+        simpanPercakapan(diam = true) // percakapan tersimpan otomatis
     }
 
     private fun tampilkanJawaban(teks: String) {
@@ -589,10 +836,7 @@ class MainActivity : Activity() {
     private fun simpanPercakapan(diam: Boolean = false) {
         val adaPertanyaan = pesan.any { it.first }
         if (!adaPertanyaan) {
-            if (!diam) tampilkanJawaban(
-                "Belum ada percakapan yang bisa disimpan. Tanyakan sesuatu dulu, " +
-                    "lalu ketuk Simpan percakapan."
-            )
+            return
             return
         }
         val isi = JSONArray()
@@ -604,8 +848,12 @@ class MainActivity : Activity() {
         }
         val daftar = daftarTersimpan()
         val terakhir = if (daftar.length() > 0) daftar.optJSONObject(daftar.length() - 1) else null
-        if (terakhir?.optJSONArray("isi")?.toString() == isi.toString()) {
-            if (!diam) tampilkanJawaban("Percakapan ini sudah tersimpan.")
+        if (terakhir?.optString("tanya") ==
+            (pesan.firstOrNull { it.first }?.second ?: "")
+        ) {
+            terakhir.put("isi", isi)
+            terakhir.put("waktu", System.currentTimeMillis())
+            prefs.edit().putString(KUNCI_TERSIMPAN, daftar.toString()).apply()
             return
         }
         daftar.put(JSONObject().apply {
@@ -625,8 +873,8 @@ class MainActivity : Activity() {
         if (daftar.length() == 0) {
             val kartuKosong = kartu()
             kartuKosong.addView(teksIsi(
-                "Belum ada percakapan tersimpan. Saat ngobrol, ketuk tombol " +
-                    "Simpan percakapan, nanti percakapannya terkumpul di sini."
+                "Belum ada percakapan tersimpan. Percakapan Anda tersimpan " +
+                    "otomatis dan terkumpul di sini."
             ).apply { setPadding(0, 0, 0, 0) })
             akar.addView(kartuKosong)
             return
@@ -706,20 +954,57 @@ class MainActivity : Activity() {
 
     private fun isiPengaturan(akar: LinearLayout) {
         kepala(akar, "Pengaturan")
-        akar.addView(saklar(
-            "Tampilkan contoh pertanyaan",
-            "Daftar contoh pertanyaan di layar Ngobrol.",
-            KUNCI_CONTOH, true
-        ))
-        akar.addView(saklar(
-            "Simpan percakapan otomatis",
-            "Setiap tanya jawab langsung masuk Percakapan tersimpan.",
-            KUNCI_SIMPAN_OTOMATIS, false
-        ))
         akar.addView(barisPilihan(
             "Model kecerdasan buatan",
             "PLA v1 dipilih. Ketuk untuk melihat daftar model."
         ) { tampilkan(Layar.MODEL) })
+        akar.addView(barisPilihan(
+            "Aktifkan asisten PLA",
+            "Sekali ketuk, PLA mengurus sisanya di latar belakang. " +
+                "Sesudah aktif, tekan tahan tombol Home dari aplikasi " +
+                "mana pun, lalu bicara."
+        ) { aktifkanAsistenPla() })
+        akar.addView(barisPilihan(
+            "Urutan pilihan asisten",
+            if (prefs.getBoolean("asisten_mikrofon_dulu", true)) {
+                "Mikrofon di atas, Percakapan di bawah. Ketuk untuk menukar letaknya."
+            } else {
+                "Percakapan di atas, Mikrofon di bawah. Ketuk untuk menukar letaknya."
+            }
+        ) {
+            val sekarang = prefs.getBoolean("asisten_mikrofon_dulu", true)
+            prefs.edit().putBoolean("asisten_mikrofon_dulu", !sekarang).apply()
+            tampilkan(Layar.PENGATURAN)
+        })
+        akar.addView(barisPilihan(
+            "Penjawab WhatsApp otomatis",
+            if (prefs.getBoolean("penjawab_wa_aktif", false)) {
+                "Aktif. Pelanggan yang bertanya harga, jam buka, alamat, " +
+                    "dan pesan jadwal dijawab PLA sendiri. Ketuk untuk " +
+                    "mematikan."
+            } else {
+                "Mati. Ketuk untuk mengaktifkan, PLA menjawab pelanggan " +
+                    "WhatsApp memakai keterangan usaha Anda."
+            }
+        ) {
+            val aktif = prefs.getBoolean("penjawab_wa_aktif", false)
+            prefs.edit().putBoolean("penjawab_wa_aktif", !aktif).apply()
+            if (!aktif) {
+                try {
+                    startActivity(
+                        Intent(
+                            "android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS"
+                        )
+                    )
+                } catch (e: Exception) {
+                    tampilkanJawaban(
+                        "Buka Pengaturan HP, cari Akses notifikasi, lalu " +
+                            "izinkan Penjawab WhatsApp PLA."
+                    )
+                }
+            }
+            tampilkan(Layar.PENGATURAN)
+        })
         akar.addView(barisPilihan(
             "Tentang",
             "Model PLA v1 dan peta jalan kecerdasan buatan PLA."
@@ -728,6 +1013,78 @@ class MainActivity : Activity() {
             "Kebijakan",
             "Privasi dan cara aplikasi ini menjaga data Anda."
         ) { tampilkan(Layar.KEBIJAKAN) })
+    }
+
+    /**
+     * Kecerdasan diatur di latar belakang (Lutfi, 18 Desember 2026):
+     * pengguna tidak mengotak-atik pengaturan. Satu ketuk di sini,
+     * PLA memeriksa sendiri yang belum aktif dan mengantar pengguna
+     * ke langkah itu saja, berurutan sampai asisten siap.
+     */
+    private fun aktifkanAsistenPla() {
+        // Langkah 1: PLA jadi asisten bawaan HP.
+        if (Build.VERSION.SDK_INT >= 29) {
+            val pengelolaPeran = getSystemService(
+                android.app.role.RoleManager::class.java
+            )
+            if (pengelolaPeran != null &&
+                pengelolaPeran.isRoleAvailable(
+                    android.app.role.RoleManager.ROLE_ASSISTANT
+                ) &&
+                !pengelolaPeran.isRoleHeld(
+                    android.app.role.RoleManager.ROLE_ASSISTANT
+                )
+            ) {
+                try {
+                    startActivity(
+                        pengelolaPeran.createRequestRoleIntent(
+                            android.app.role.RoleManager.ROLE_ASSISTANT
+                        )
+                    )
+                } catch (e: Exception) {
+                    tampilkanJawaban(
+                        "Buka Pengaturan HP, cari Aplikasi bawaan, lalu " +
+                            "Asisten, dan pilih PLA."
+                    )
+                }
+                return
+            }
+        }
+        // Langkah 2: penulisan di kolom aplikasi lain.
+        val layananAktif = android.provider.Settings.Secure.getString(
+            contentResolver,
+            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ).orEmpty()
+        if (!layananAktif.contains(packageName)) {
+            try {
+                startActivity(
+                    Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                )
+            } catch (e: Exception) {
+                tampilkanJawaban(
+                    "Buka Pengaturan HP, lalu Aksesibilitas, lalu " +
+                        "Penulisan PLA di aplikasi lain."
+                )
+            }
+            return
+        }
+        // Langkah 3: izin kirim SMS dan kontak.
+        val izinKurang = arrayOf(
+            Manifest.permission.SEND_SMS,
+            Manifest.permission.READ_CONTACTS,
+            Manifest.permission.RECORD_AUDIO
+        ).filter {
+            checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+        }
+        if (izinKurang.isNotEmpty()) {
+            requestPermissions(izinKurang.toTypedArray(), KODE_IZIN_KIRIM)
+            return
+        }
+        tampilkanJawaban(
+            "Asisten PLA sudah aktif. Tekan tahan tombol Home dari " +
+                "aplikasi mana pun, lalu pilih Mikrofon untuk menulis " +
+                "di kolom, atau Percakapan untuk bertanya dan memerintah PLA."
+        )
     }
 
     private fun saklar(judul: String, keterangan: String, kunci: String, bawaan: Boolean): Switch =
@@ -804,10 +1161,12 @@ class MainActivity : Activity() {
             }
         }
         "jeda_musik" -> {
-            tombolMedia(KeyEvent.KEYCODE_MEDIA_PAUSE)
+            if (pemutarLokal?.isPlaying == true) pemutarLokal?.pause()
+            else tombolMedia(KeyEvent.KEYCODE_MEDIA_PAUSE)
             "Siap, musik dijeda."
         }
         "berhenti_musik" -> {
+            pemutarLokal?.let { if (it.isPlaying) it.pause(); it.seekTo(0) }
             tombolMedia(KeyEvent.KEYCODE_MEDIA_STOP)
             "Siap, musik dihentikan."
         }
@@ -832,6 +1191,42 @@ class MainActivity : Activity() {
         "volume_naik" -> { aturVolume(true); jawaban(maksud) }
         "volume_turun" -> { aturVolume(false); jawaban(maksud) }
         else -> jawaban(maksud)
+    }
+
+    /**
+     * Keluhan/pertanyaan soal lagu BUKAN perintah jeda (koreksi Lutfi
+     * 17 Desember 2026). Dijawab jujur ketemu atau tidak dan sebabnya.
+     */
+    private fun jawabanKeluhanLagu(kalimat: String): String? {
+        val k = kalimat.lowercase()
+        val soalLagu = k.contains("lagu") || k.contains("musik")
+        val keluhan = listOf(
+            "mana", "belum", "ketemu", "nggak", "tidak terdengar",
+            "belum keluar", "kok", "kenapa", "tidak ada", "nggak ada"
+        ).any { k.contains(it) }
+        val perintahJelas = listOf(
+            "jeda", "pause", "berhenti", "stop", "putar", "putarkan",
+            "mainkan", "nyalakan", "lanjutkan"
+        ).any { k.contains(it) }
+        if (!soalLagu || !keluhan || perintahJelas) return null
+        val berbunyi = pemutarLokal?.isPlaying == true
+        return when {
+            berbunyi -> "Lagunya ketemu dan sedang berbunyi: " +
+                "\"$laguTerakhirNama\". Kalau belum terdengar, periksa " +
+                "volume HP Anda, atau bilang volume naik."
+            laguTerakhirDicari.isBlank() ->
+                "Lagunya belum saya cari, jadi belum ketemu. Sebutkan " +
+                    "judulnya, saya cari di HP Anda lewat pla-Manager dulu."
+            laguTerakhirKetemu ->
+                "Lagunya ketemu di HP Anda: \"$laguTerakhirNama\", tetapi " +
+                    "sekarang tidak sedang berbunyi. Bilang putar lagi " +
+                    "kalau mau saya bunyikan."
+            else ->
+                "Maaf, lagu \"$laguTerakhirDicari\" belum ketemu di " +
+                    "penyimpanan HP Anda, itu sebabnya belum berbunyi. " +
+                    "Periksa judulnya, atau jawab ya kalau mau saya " +
+                    "carikan di internet."
+        }
     }
 
     /**
@@ -1026,25 +1421,34 @@ class MainActivity : Activity() {
         } catch (e: Exception) {
             // Penyimpanan belum bisa dibaca; lanjut ke tawaran berikutnya.
         }
+        laguTerakhirDicari = judul
         val ketemu = terbaik
         if (ketemu != null && skorTerbaik > 0) {
-            val niat = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(ketemu.first, "audio/*")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            val keManager = Intent(niat).setPackage("com.pla.manajer")
+            laguTerakhirKetemu = true
+            laguTerakhirNama = ketemu.second
             return try {
-                if (keManager.resolveActivity(packageManager) != null) {
-                    startActivity(keManager)
-                } else {
-                    startActivity(niat)
+                pemutarLokal?.release()
+                pemutarLokal = MediaPlayer().apply {
+                    setDataSource(this@MainActivity, ketemu.first)
+                    prepare()
+                    start()
                 }
-                "Ketemu di HP Anda, tanpa internet. Lagu \"${ketemu.second}\" saya putarkan."
+                if (pemutarLokal?.isPlaying == true) {
+                    "Ketemu di HP Anda, tanpa internet, dan sekarang " +
+                        "berbunyi: \"${ketemu.second}\"."
+                } else {
+                    "Lagunya ketemu di HP Anda: \"${ketemu.second}\", " +
+                        "tetapi belum berbunyi. Periksa volume HP Anda."
+                }
             } catch (e: Exception) {
-                "Lagunya ketemu di HP Anda, tetapi pemutarnya belum bisa dibuka. " +
-                    "Buka pla-Manager lalu putar \"${ketemu.second}\"."
+                "Lagunya ketemu di HP Anda: \"${ketemu.second}\", tetapi " +
+                    "berkasnya belum bisa dibunyikan. Sebabnya pemutar " +
+                    "gagal membuka berkas itu; coba lagu lain atau buka " +
+                    "lewat pla-Manager."
             }
         }
+        laguTerakhirKetemu = false
+        laguTerakhirNama = ""
         // Tidak ketemu lokal: buka pla-Manager dengan perintah cari,
         // lalu tawarkan internet hanya dengan persetujuan pengguna.
         judulMenungguInternet = judul
@@ -1155,11 +1559,14 @@ class MainActivity : Activity() {
 
         private const val KUNCI_TERSIMPAN = "percakapan_tersimpan"
         private const val KUNCI_INGATAN = "ingatan_pengguna"
+        private const val KUNCI_PENILAIAN = "penilaian_jawaban"
         private const val KUNCI_MODEL = "model_terpilih"
         private const val KUNCI_MODEL_OTOMATIS = "model_otomatis"
         private const val KODE_IZIN_MIKROFON = 7
         private const val KODE_SUARA = 8
         private const val KODE_IZIN_LAGU = 9
+        private const val KODE_IZIN_KIRIM = 11
+        private const val KODE_IZIN_SUARA = 12
         private const val KUNCI_CONTOH = "tampilkan_contoh"
         private const val KUNCI_SIMPAN_OTOMATIS = "simpan_otomatis"
 
