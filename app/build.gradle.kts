@@ -51,3 +51,13 @@ dependencies {
     // org.json bawaan Android hanya stub di uji unit; pakai implementasi asli.
     testImplementation("org.json:json:20240303")
 }
+
+// Contoh soal yang gagal harus terlihat di log GitHub Actions supaya
+// perbaikan tidak menebak-nebak.
+tasks.withType<Test> {
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStandardStreams = true
+    }
+}
