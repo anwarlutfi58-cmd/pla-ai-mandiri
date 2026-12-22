@@ -47,7 +47,7 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
 
-    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, REKAM_SUARA, TENTANG, KEBIJAKAN }
+    private enum class Layar { BERANDA, NGOBROL, DAFTAR_PERTANYAAN, TERSIMPAN, DETAIL, MODEL, PENGATURAN, TENTANG, KEBIJAKAN }
 
     private lateinit var model: ModelAi
     private lateinit var mesinJawab: MesinJawab
@@ -84,7 +84,7 @@ class MainActivity : Activity() {
         else tampilkan(when (layar) {
             Layar.DETAIL -> Layar.TERSIMPAN
             Layar.DAFTAR_PERTANYAAN -> Layar.NGOBROL
-            Layar.MODEL, Layar.REKAM_SUARA, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
+            Layar.MODEL, Layar.TENTANG, Layar.KEBIJAKAN -> Layar.PENGATURAN
             else -> Layar.BERANDA
         })
     }
@@ -110,7 +110,6 @@ class MainActivity : Activity() {
             Layar.DETAIL -> isiDetail(akar)
             Layar.MODEL -> isiModel(akar)
             Layar.PENGATURAN -> isiPengaturan(akar)
-            Layar.REKAM_SUARA -> isiRekamSuara(akar)
             Layar.TENTANG -> isiTentang(akar)
             Layar.KEBIJAKAN -> isiKebijakan(akar)
         }
