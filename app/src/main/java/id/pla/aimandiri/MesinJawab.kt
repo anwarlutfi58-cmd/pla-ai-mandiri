@@ -53,7 +53,11 @@ class MesinJawab(pengetahuanJson: String) {
     fun jawab(pertanyaan: String): String? {
         val teks = normalisasi(pertanyaan)
         if (teks.isBlank()) return null
-        return jawabAlatBaru(teks)
+        // Fakta/percakapan yang persis sama dijawab lebih dulu supaya
+        // tidak tertangkap alat karya atau kalender (mis. pertanyaan
+        // sejarah yang mengandung kata tahun/jawa, atau apa itu puisi).
+        return jawabFaktaPersis(teks)
+            ?: jawabAlatBaru(teks)
             ?: jawabPengetahuanBaru(teks)
             ?: jawabSinonimAntonim(teks)
             ?: jawabIbukota(teks)
@@ -739,6 +743,11 @@ class MesinJawab(pengetahuanJson: String) {
         if (kataAntonim != null) {
             antonim[kataAntonim]?.let { return "Antonim kata $kataAntonim adalah $it." }
         }
+        return null
+    }
+
+    private fun jawabFaktaPersis(teks: String): String? {
+        for ((tanya, jawab) in fakta) if (teks == tanya) return jawab
         return null
     }
 
