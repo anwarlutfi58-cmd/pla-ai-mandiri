@@ -49,6 +49,44 @@ class MesinJawab(pengetahuanJson: String) {
         }
     }
 
+    /**
+     * Pengguna cerdas menyebutkan lengkap: jenjang, mata pelajaran,
+     * bab atau halaman (Bos, 24 Desember 2026). PLA mengenali
+     * sebutan itu dan menjawab tepat sasaran; sebutan belum lengkap
+     * ditanyakan dulu, tidak asal menjawab.
+     */
+    private fun jawabPelajaranTepatSasaran(teks: String): String? {
+        val jenjang = listOf("sd", "smp", "sma", "smk", "mi", "mts", "ma")
+            .firstOrNull { Regex("\\b$it\\b").containsMatchIn(teks) }
+        val mataPelajaran = listOf(
+            "ppkn", "pkn", "ipa", "ips", "bahasa indonesia",
+            "bahasa jawa", "bahasa inggris", "matematika", "sejarah",
+            "geografi", "biologi", "fisika", "kimia", "ekonomi",
+            "sosiologi", "informatika", "agama", "seni budaya", "pjok"
+        ).firstOrNull { teks.contains(it) }
+        val menyebutPelajaran = teks.contains("pelajaran") ||
+            teks.contains("mata pelajaran") || mataPelajaran != null
+        if (!menyebutPelajaran) return null
+        val bab = Regex("bab (\\d+)").find(teks)?.groupValues?.get(1)
+        val halaman = Regex("halaman (\\d+)").find(teks)?.groupValues?.get(1)
+        if (jenjang == null || mataPelajaran == null) {
+            return "Supaya jawabannya tepat sasaran, sebutkan lengkap ya: " +
+                "jenjangnya apa, SD, SMP, atau SMA, dan mata " +
+                "pelajarannya apa. Kalau ada bab atau halamannya, " +
+                "sebutkan sekalian."
+        }
+        val sasaran = buildString {
+            append("Pelajaran ${jenjang.uppercase()}, ")
+            append(mataPelajaran.replaceFirstChar { it.uppercase() })
+            if (bab != null) append(", bab $bab")
+            if (halaman != null) append(", halaman $halaman")
+        }
+        val isi = jawabFaktaPersis(teks)
+        return if (isi != null) "$sasaran: $isi"
+        else "$sasaran. Sebutkan pertanyaannya, saya jawab sesuai " +
+            "jenjang dan mata pelajaran itu."
+    }
+
     /** Mengembalikan jawaban, atau null bila pertanyaan belum bisa dijawab. */
     fun jawab(pertanyaan: String): String? {
         val teks = normalisasi(pertanyaan)
@@ -56,7 +94,8 @@ class MesinJawab(pengetahuanJson: String) {
         // Fakta/percakapan yang persis sama dijawab lebih dulu supaya
         // tidak tertangkap alat karya atau kalender (mis. pertanyaan
         // sejarah yang mengandung kata tahun/jawa, atau apa itu puisi).
-        return jawabFaktaPersis(teks)
+        return jawabPelajaranTepatSasaran(teks)
+            ?: jawabFaktaPersis(teks)
             ?: jawabAlatBaru(teks)
             ?: jawabPengetahuanBaru(teks)
             ?: jawabSinonimAntonim(teks)
