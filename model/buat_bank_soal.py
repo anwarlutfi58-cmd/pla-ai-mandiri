@@ -35,6 +35,9 @@ from data_nusantara_baru import (BUDAYA_PROVINSI, NEGARA_DUNIA, PAHLAWAN,
 from data_pelajaran_baru import FAKTA_PELAJARAN, PERCAKAPAN_BARU, PERINTAH_PLA_BARU
 from data_kabupaten_baru import KABUPATEN_LUAR_JAWA
 from data_pelajaran2_baru import FAKTA_PELAJARAN2, PERCAKAPAN_BARU2
+from data_24des_nusantara import FAKTA_NUSANTARA_24
+from data_24des_pelajaran import FAKTA_PELAJARAN_24
+from data_24des_percakapan import PERCAKAPAN_24, PERINTAH_PLA_24
 from data_umum_baru import (ASMAUL_HUSNA, GEOGRAFI_INDONESIA, HARI_BESAR,
                             KABUPATEN_JAWA, KECAMATAN_LAMONGAN, MALAIKAT, NABI,
                             SINGKATAN)
@@ -569,7 +572,7 @@ def main():
         "bagi": ["berapa {a} dibagi {b}", "berapa {a} : {b}",
                  "hasil {a} bagi {b} berapa", "{a} dibagi {b} sama dengan berapa"],
     }
-    target = {"tambah": 60, "kurang": 60, "kali": 60, "bagi": 60}  # contoh per pola secukupnya (23 Des 2026)
+    target = {"tambah": 16, "kurang": 16, "kali": 16, "bagi": 16}  # contoh per pola secukupnya (diganti pengetahuan sungguhan 24 Des 2026)
     for op, jumlah in target.items():
         dibuat, i = 0, 0
         while dibuat < jumlah:
@@ -590,21 +593,21 @@ def main():
 
     # --- persen, kuadrat, akar
     dibuat = 0
-    while dibuat < 40:
+    while dibuat < 16:
         p = rng.choice([5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 80, 90, 12, 35, 45])
         dasar = rng.randint(2, 2000) * 10
         hasil = p * dasar / 100
         if tambah("persen", f"berapa {p} persen dari {dasar}", f"= {format_id(hasil)}."):
             dibuat += 1
-    for n in rng.sample(range(11, 2000), 40):
+    for n in rng.sample(range(11, 2000), 16):
         tambah("kuadrat", f"berapa {n} kuadrat", f"= {format_id(n * n)}.")
-    for n in rng.sample(range(11, 2000), 40):
+    for n in rng.sample(range(11, 2000), 16):
         tambah("akar kuadrat", f"berapa akar kuadrat dari {n * n}", f"= {format_id(n)}.")
 
     # --- konversi satuan
     dibuat = 0
     nama_satuan = list(SATUAN)
-    while dibuat < 40:
+    while dibuat < 16:
         dari, ke = rng.sample(nama_satuan, 2)
         if SATUAN[dari][0] != SATUAN[ke][0]:
             continue
@@ -617,7 +620,7 @@ def main():
             dibuat += 1
 
     # --- angka ke kata
-    for n in rng.sample(range(0, 1_000_000), 40):
+    for n in rng.sample(range(0, 1_000_000), 16):
         tambah("angka ke kata", f"tulis angka {n} dengan huruf", angka_ke_kata(n))
 
     # --- kalender
@@ -1230,6 +1233,20 @@ def main():
     for tanya, jawab, kunci in PERCAKAPAN_BARU2:
         tambah("percakapan sehari-hari", tanya, kunci)
 
+    # --- pengumpulan 24 Desember 2026 (hari biasa, cabang mingguan):
+    # 1.400 pengetahuan/percakapan/perintah sungguhan baru menggantikan
+    # 296 soal variasi angka berulang lama (hitungan dasar, persen,
+    # kuadrat, akar, konversi satuan, angka ke kata: contoh per pola
+    # dipangkas ke 16, polanya tetap berlaku untuk angka berapa pun).
+    for tanya, jawab, kunci in FAKTA_NUSANTARA_24:
+        tambah("pengetahuan umum", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_PELAJARAN_24:
+        tambah("pengetahuan umum", tanya, kunci)
+    for tanya, jawab, kunci in PERCAKAPAN_24:
+        tambah("percakapan sehari-hari", tanya, kunci)
+    for tanya, jawab, kunci in PERINTAH_PLA_24:
+        tambah("perintah aplikasi pla", tanya, kunci)
+
     # --- alat hitung pola baru (23 Desember 2026): contoh 12 per pola,
     # polanya di MesinJawab berlaku untuk angka berapa pun.
     def contoh12():
@@ -1455,7 +1472,9 @@ def main():
         "fakta": [{"tanya": t, "jawab": j} for t, j, _ in
                   FAKTA + PERCAKAPAN + PERINTAH_PLA + FAKTA_PELAJARAN
                   + PERCAKAPAN_BARU + PERINTAH_PLA_BARU
-                  + FAKTA_PELAJARAN2 + PERCAKAPAN_BARU2],
+                  + FAKTA_PELAJARAN2 + PERCAKAPAN_BARU2
+                  + FAKTA_NUSANTARA_24 + FAKTA_PELAJARAN_24
+                  + PERCAKAPAN_24 + PERINTAH_PLA_24],
         "sinonim": SINONIM,
         "antonim": ANTONIM,
         "inggris": {k.lower(): v for k, v in BAHASA_INGGRIS.items()},

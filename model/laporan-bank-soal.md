@@ -1,12 +1,12 @@
 # Laporan Bank Soal PLA v1
 
-Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
+Total pertanyaan berbeda yang wajib dijawab benar: **10.382**
 
 | Kategori | Jumlah soal |
 |---|---|
-| akar kuadrat | 40 |
+| akar kuadrat | 16 |
 | akar pangkat tiga | 9 |
-| angka ke kata | 40 |
+| angka ke kata | 16 |
 | angka ke romawi | 40 |
 | antonim | 314 |
 | arti kata inggris | 534 |
@@ -25,8 +25,8 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | bulan jawa | 48 |
 | bunga sederhana | 12 |
 | celsius ke fahrenheit | 40 |
-| celsius ke kelvin | 10 |
-| celsius ke reamur | 8 |
+| celsius ke kelvin | 8 |
+| celsius ke reamur | 10 |
 | cicilan per bulan | 12 |
 | daya watt | 12 |
 | debit air | 12 |
@@ -52,17 +52,17 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | hari dalam minggu | 40 |
 | hari ditambah | 70 |
 | heksadesimal ke desimal | 12 |
-| hitung bagi | 60 |
-| hitung kali | 60 |
-| hitung kurang | 60 |
-| hitung tambah | 60 |
+| hitung bagi | 16 |
+| hitung kali | 16 |
+| hitung kurang | 16 |
+| hitung tambah | 16 |
 | ibukota kabupaten jawa | 504 |
 | ibukota negara | 192 |
 | ibukota provinsi | 38 |
 | indeks massa tubuh | 12 |
 | jam dalam hari | 40 |
 | jangkauan bilangan | 40 |
-| jarak dua titik | 6 |
+| jarak dua titik | 8 |
 | jarak sebenarnya skala | 40 |
 | jarak tempuh | 30 |
 | kalender | 95 |
@@ -78,16 +78,16 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | keliling persegi panjang | 40 |
 | keliling segitiga | 40 |
 | kelipatan ke n | 40 |
-| kelvin ke celsius | 8 |
+| kelvin ke celsius | 7 |
 | kodi ke buah | 30 |
-| kombinasi | 12 |
+| kombinasi | 10 |
 | konversi data digital | 40 |
 | konversi luas | 40 |
-| konversi satuan | 40 |
+| konversi satuan | 16 |
 | konversi volume kubik | 40 |
 | kpk | 40 |
 | kpk tiga bilangan | 12 |
-| kuadrat | 40 |
+| kuadrat | 16 |
 | kurang pecahan | 40 |
 | luas belah ketupat | 12 |
 | luas jajar genjang | 40 |
@@ -95,7 +95,7 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | luas lingkaran | 30 |
 | luas lingkaran diameter | 9 |
 | luas permukaan balok | 12 |
-| luas permukaan kubus | 8 |
+| luas permukaan kubus | 12 |
 | luas persegi | 40 |
 | luas persegi panjang | 40 |
 | luas segitiga | 40 |
@@ -114,13 +114,13 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | pecahan ke desimal | 40 |
 | pecahan ke persen | 40 |
 | peluang sederhana | 12 |
-| pengetahuan umum | 1.020 |
-| percakapan sehari-hari | 283 |
+| pengetahuan umum | 2.020 |
+| percakapan sehari-hari | 583 |
 | peribahasa | 127 |
-| perintah aplikasi pla | 70 |
-| permutasi | 11 |
+| perintah aplikasi pla | 170 |
+| permutasi | 9 |
 | persamaan sederhana | 40 |
-| persen | 40 |
+| persen | 16 |
 | persen rugi | 12 |
 | persen untung | 12 |
 | rata rata bilangan | 40 |
@@ -130,10 +130,10 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | sederhanakan perbandingan | 40 |
 | singkatan | 192 |
 | sinonim | 351 |
-| sisi miring segitiga | 8 |
+| sisi miring segitiga | 9 |
 | sudut ketiga segitiga | 40 |
 | sudut pelurus | 12 |
-| sudut penyiku | 8 |
+| sudut penyiku | 11 |
 | suku berikutnya pola | 40 |
 | suku ke n pola | 40 |
 | surat al quran | 228 |
@@ -147,7 +147,7 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | unsur kimia | 236 |
 | usaha joule | 12 |
 | volume balok | 40 |
-| volume bola | 9 |
+| volume bola | 11 |
 | volume kerucut | 12 |
 | volume kubus | 40 |
 | volume limas segiempat | 12 |
@@ -164,7 +164,7 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | bahasa | 665 | 0.665 ribu |
 | bahasa-inggris | 1.077 | 1.077 ribu |
 | bahasa-jawa | 293 | 0.293 ribu |
-| bangun-ruang-lanjutan | 119 | 0.119 ribu |
+| bangun-ruang-lanjutan | 125 | 0.125 ribu |
 | belanja-dan-uang | 120 | 0.120 ribu |
 | bilangan-basis | 48 | 0.048 ribu |
 | bilangan-berpangkat-dan-kelipatan | 160 | 0.160 ribu |
@@ -175,28 +175,28 @@ Total pertanyaan berbeda yang wajib dijawab benar: **9.271**
 | geografi-indonesia | 703 | 0.703 ribu |
 | geometri | 200 | 0.200 ribu |
 | geometri-lanjutan-dan-bangun-ruang | 200 | 0.200 ribu |
-| hitungan | 360 | 0.360 ribu |
+| hitungan | 112 | 0.112 ribu |
 | kalender-dan-waktu | 95 | 0.095 ribu |
 | kalender-nusantara | 177 | 0.177 ribu |
 | konversi-luas-volume-data | 120 | 0.120 ribu |
 | lingkaran-dan-sudut | 100 | 0.100 ribu |
-| matematika-lanjutan | 157 | 0.157 ribu |
+| matematika-lanjutan | 159 | 0.159 ribu |
 | pahlawan-dan-budaya | 206 | 0.206 ribu |
 | pecahan-dan-desimal | 160 | 0.160 ribu |
 | pecahan-lanjutan | 120 | 0.120 ribu |
-| pengetahuan | 1.020 | 1.020 ribu |
+| pengetahuan | 2.020 | 2.020 ribu |
 | perbandingan-dan-skala | 120 | 0.120 ribu |
-| percakapan | 283 | 0.283 ribu |
+| percakapan | 583 | 0.583 ribu |
 | peribahasa-dan-kata-baku | 284 | 0.284 ribu |
-| perintah-aplikasi-pla | 70 | 0.070 ribu |
+| perintah-aplikasi-pla | 170 | 0.170 ribu |
 | persamaan-dan-jarak | 140 | 0.140 ribu |
 | pola-bilangan | 80 | 0.080 ribu |
-| satuan-dan-angka | 80 | 0.080 ribu |
+| satuan-dan-angka | 32 | 0.032 ribu |
 | satuan-jumlah | 120 | 0.120 ribu |
 | singkatan-dan-hari-besar | 227 | 0.227 ribu |
 | statistika-dasar | 120 | 0.120 ribu |
 | suhu | 80 | 0.080 ribu |
-| suhu-lanjutan | 34 | 0.034 ribu |
+| suhu-lanjutan | 33 | 0.033 ribu |
 | surat-al-quran | 228 | 0.228 ribu |
 | uang-dan-usaha | 96 | 0.096 ribu |
 | unsur-kimia | 236 | 0.236 ribu |
