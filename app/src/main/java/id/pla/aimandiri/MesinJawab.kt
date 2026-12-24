@@ -50,6 +50,47 @@ class MesinJawab(pengetahuanJson: String) {
     }
 
     /**
+     * Jika ada yang tanya soal, AI harus bisa menjawab soal yang
+     * penting (Bos, 24 Desember 2026): soal pelajaran dijawab dengan
+     * langkah pengerjaannya, bukan hanya hasil akhir.
+     */
+    private fun jawabSoalPelajaran(teks: String): String? {
+        val angka = Regex("\\d+(?:[.,]\\d+)?").findAll(teks)
+            .map { it.value.replace(".", "").replace(",", ".").toDouble() }
+            .toList()
+        if (angka.size < 2) return null
+        fun rapi(n: Double): String =
+            if (n == n.toLong().toDouble()) n.toLong().toString()
+            else n.toString().replace(".", ",")
+        val a = angka[0]; val b = angka[1]
+        return when {
+            teks.contains("sisa") || teks.contains("tersisa") ->
+                "Langkahnya: ${rapi(a)} dikurangi ${rapi(b)} sama " +
+                    "dengan ${rapi(a - b)}. Jadi sisanya ${rapi(a - b)}."
+            teks.contains("masing-masing") || teks.contains("setiap") &&
+                (teks.contains("dibagi") || teks.contains("diberikan")) ->
+                if (b == 0.0) null else
+                    "Langkahnya: ${rapi(a)} dibagi ${rapi(b)} sama " +
+                        "dengan ${rapi(a / b)}. Jadi masing-masing " +
+                        "mendapat ${rapi(a / b)}."
+            teks.contains("harga") && teks.contains("kembalian") &&
+                angka.size >= 3 -> {
+                val total = a * b
+                "Langkahnya: harga satuan ${rapi(a)} dikali ${rapi(b)} " +
+                    "sama dengan ${rapi(total)}. Uang dibayar " +
+                    "${rapi(angka[2])} dikurangi ${rapi(total)} sama " +
+                    "dengan ${rapi(angka[2] - total)}. Jadi kembaliannya " +
+                    "${rapi(angka[2] - total)}."
+            }
+            teks.contains("jumlah") || teks.contains("seluruhnya") ||
+                teks.contains("total") ->
+                "Langkahnya: ${rapi(a)} ditambah ${rapi(b)} sama " +
+                    "dengan ${rapi(a + b)}. Jadi jumlahnya ${rapi(a + b)}."
+            else -> null
+        }
+    }
+
+    /**
      * Pengguna cerdas menyebutkan lengkap: jenjang, mata pelajaran,
      * bab atau halaman (Bos, 24 Desember 2026). PLA mengenali
      * sebutan itu dan menjawab tepat sasaran; sebutan belum lengkap
@@ -94,7 +135,8 @@ class MesinJawab(pengetahuanJson: String) {
         // Fakta/percakapan yang persis sama dijawab lebih dulu supaya
         // tidak tertangkap alat karya atau kalender (mis. pertanyaan
         // sejarah yang mengandung kata tahun/jawa, atau apa itu puisi).
-        return jawabPelajaranTepatSasaran(teks)
+        return jawabSoalPelajaran(teks)
+            ?: jawabPelajaranTepatSasaran(teks)
             ?: jawabFaktaPersis(teks)
             ?: jawabAlatBaru(teks)
             ?: jawabPengetahuanBaru(teks)
