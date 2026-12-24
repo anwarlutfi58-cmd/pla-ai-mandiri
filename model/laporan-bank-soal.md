@@ -1,9 +1,10 @@
 # Laporan Bank Soal PLA v1
 
-Total pertanyaan berbeda yang wajib dijawab benar: **10.382**
+Total pertanyaan berbeda yang wajib dijawab benar: **21.746**
 
 | Kategori | Jumlah soal |
 |---|---|
+| agama sehat tekno | 849 |
 | akar kuadrat | 16 |
 | akar pangkat tiga | 9 |
 | angka ke kata | 16 |
@@ -13,7 +14,9 @@ Total pertanyaan berbeda yang wajib dijawab benar: **10.382**
 | arus listrik | 12 |
 | asmaul husna | 99 |
 | bagi pecahan | 40 |
+| bahasa indonesia lanjutan | 1.224 |
 | bahasa inggris | 543 |
+| bahasa inggris jawa daerah | 1.100 |
 | bahasa jawa krama | 293 |
 | banyak faktor | 40 |
 | bilangan prima | 40 |
@@ -108,16 +111,21 @@ Total pertanyaan berbeda yang wajib dijawab benar: **10.382**
 | modus bilangan | 12 |
 | nabi | 25 |
 | nilai fungsi | 12 |
+| nusantara lanjutan | 1.094 |
 | pahlawan indonesia | 76 |
 | pangkat tiga | 40 |
 | pasaran dan weton | 57 |
 | pecahan ke desimal | 40 |
 | pecahan ke persen | 40 |
+| pelajaran sd | 1.513 |
+| pelajaran sma ipa | 1.598 |
+| pelajaran sma ips | 1.560 |
+| pelajaran smp | 1.576 |
 | peluang sederhana | 12 |
 | pengetahuan umum | 2.020 |
-| percakapan sehari-hari | 583 |
+| percakapan sehari-hari | 1.083 |
 | peribahasa | 127 |
-| perintah aplikasi pla | 170 |
+| perintah aplikasi pla | 520 |
 | permutasi | 9 |
 | persamaan sederhana | 40 |
 | persen | 16 |
@@ -160,10 +168,12 @@ Total pertanyaan berbeda yang wajib dijawab benar: **10.382**
 
 | Kelompok | Jumlah soal | Dalam ribuan |
 |---|---|---|
+| agama-sehat-tekno | 849 | 0.849 ribu |
 | asmaul-husna-malaikat-nabi | 134 | 0.134 ribu |
 | bahasa | 665 | 0.665 ribu |
 | bahasa-inggris | 1.077 | 1.077 ribu |
 | bahasa-jawa | 293 | 0.293 ribu |
+| bahasa-lanjutan | 2.324 | 2.324 ribu |
 | bangun-ruang-lanjutan | 125 | 0.125 ribu |
 | belanja-dan-uang | 120 | 0.120 ribu |
 | bilangan-basis | 48 | 0.048 ribu |
@@ -181,14 +191,18 @@ Total pertanyaan berbeda yang wajib dijawab benar: **10.382**
 | konversi-luas-volume-data | 120 | 0.120 ribu |
 | lingkaran-dan-sudut | 100 | 0.100 ribu |
 | matematika-lanjutan | 159 | 0.159 ribu |
+| nusantara-lanjutan | 1.094 | 1.094 ribu |
 | pahlawan-dan-budaya | 206 | 0.206 ribu |
 | pecahan-dan-desimal | 160 | 0.160 ribu |
 | pecahan-lanjutan | 120 | 0.120 ribu |
+| pelajaran-sd | 1.513 | 1.513 ribu |
+| pelajaran-sma | 3.158 | 3.158 ribu |
+| pelajaran-smp | 1.576 | 1.576 ribu |
 | pengetahuan | 2.020 | 2.020 ribu |
 | perbandingan-dan-skala | 120 | 0.120 ribu |
-| percakapan | 583 | 0.583 ribu |
+| percakapan | 1.083 | 1.083 ribu |
 | peribahasa-dan-kata-baku | 284 | 0.284 ribu |
-| perintah-aplikasi-pla | 170 | 0.170 ribu |
+| perintah-aplikasi-pla | 520 | 0.520 ribu |
 | persamaan-dan-jarak | 140 | 0.140 ribu |
 | pola-bilangan | 80 | 0.080 ribu |
 | satuan-dan-angka | 32 | 0.032 ribu |

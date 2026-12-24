@@ -70,4 +70,52 @@ class MesinJawabTest {
         val jawaban = mesin.jawab("siapa yang akan menang pertandingan besok")
         assertTrue(jawaban == null)
     }
+
+    // Sebutan lengkap jenjang + mata pelajaran + bab langsung dijawab
+    // tepat sasaran (Bos, 24 Desember 2026); sebutan belum lengkap
+    // ditanyakan dulu; pertanyaan biasa tidak ditanya balik.
+    @Test
+    fun sebutanLengkapDijawabTepatSasaran() {
+        val mesin = mesin()
+        val lengkap = mesin.jawab(
+            "pelajaran smp ipa bab 3 apa yang dimaksud dengan " +
+                "kecepatan rata rata"
+        )
+        assertTrue(lengkap != null && lengkap.contains("Pelajaran SMP"))
+        assertTrue(lengkap!!.contains("perpindahan total dibagi waktu"))
+        val belumLengkap = mesin.jawab("pelajaran bab 3 halaman 20")
+        assertTrue(
+            belumLengkap != null &&
+                belumLengkap.contains("sebutkan lengkap")
+        )
+        // "dipakai" mengandung "ipa": pertanyaan biasa wajib langsung
+        // dijawab, bukan ditanya jenjangnya.
+        val biasa = mesin.jawab("kompas dipakai untuk menentukan arah apa")
+        assertTrue(biasa != null && !biasa.contains("sebutkan lengkap"))
+    }
+
+    // Soal pelajaran dijawab dengan langkah pengerjaannya.
+    @Test
+    fun soalCeritaDijawabDenganLangkah() {
+        val mesin = mesin()
+        val selisih = mesin.jawab("berapa selisih 85 dan 37")
+        assertTrue(selisih != null && selisih.contains("Langkahnya"))
+        assertTrue(selisih!!.contains("selisihnya 48"))
+        val bagiRata = mesin.jawab(
+            "60 permen dibagikan sama rata kepada 12 anak " +
+                "masing masing dapat berapa"
+        )
+        assertTrue(bagiRata != null && bagiRata.contains("mendapat 5"))
+        val totalBelanja = mesin.jawab(
+            "harga satu telur rp3500 beli 35 berapa totalnya"
+        )
+        assertTrue(
+            totalBelanja != null &&
+                totalBelanja.contains("= Rp122.500.")
+        )
+        val diskon = mesin.jawab(
+            "harga baju 200000 diskon 25 persen berapa yang dibayar"
+        )
+        assertTrue(diskon != null && diskon.contains("dibayar 150000"))
+    }
 }

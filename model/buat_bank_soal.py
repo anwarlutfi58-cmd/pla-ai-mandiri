@@ -38,6 +38,17 @@ from data_pelajaran2_baru import FAKTA_PELAJARAN2, PERCAKAPAN_BARU2
 from data_24des_nusantara import FAKTA_NUSANTARA_24
 from data_24des_pelajaran import FAKTA_PELAJARAN_24
 from data_24des_percakapan import PERCAKAPAN_24, PERINTAH_PLA_24
+# Pengumpulan 25 Desember 2026: sasaran 10.000 kemampuan sungguhan,
+# pelajaran sekolah porsi terbesar per jenjang/mata pelajaran/bab.
+from data_25des_sd import FAKTA_SD_25
+from data_25des_smp import FAKTA_SMP_25
+from data_25des_sma_ipa import FAKTA_SMA_IPA_25
+from data_25des_sma_ips import FAKTA_SMA_IPS_25
+from data_25des_bahasa import FAKTA_BAHASA_25
+from data_25des_bahasa_lain import FAKTA_BAHASA_LAIN_25
+from data_25des_nusantara import FAKTA_NUSANTARA_25
+from data_25des_percakapan import PERCAKAPAN_25, PERINTAH_PLA_25
+from data_25des_agama_sehat_tekno import FAKTA_AGAMA_SEHAT_TEKNO_25
 from data_umum_baru import (ASMAUL_HUSNA, GEOGRAFI_INDONESIA, HARI_BESAR,
                             KABUPATEN_JAWA, KECAMATAN_LAMONGAN, MALAIKAT, NABI,
                             SINGKATAN)
@@ -544,6 +555,14 @@ KELOMPOK = {
                        "diskon bertingkat", "indeks massa tubuh"],
     "suhu-lanjutan": ["celsius ke kelvin", "kelvin ke celsius",
                       "celsius ke reamur", "reamur ke celsius"],
+    # Kelompok pelajaran per jenjang (25 Desember 2026).
+    "pelajaran-sd": ["pelajaran sd"],
+    "pelajaran-smp": ["pelajaran smp"],
+    "pelajaran-sma": ["pelajaran sma ipa", "pelajaran sma ips"],
+    "bahasa-lanjutan": ["bahasa indonesia lanjutan",
+                        "bahasa inggris jawa daerah"],
+    "nusantara-lanjutan": ["nusantara lanjutan"],
+    "agama-sehat-tekno": ["agama sehat tekno"],
 }
 KATEGORI_KE_KELOMPOK = {k: g for g, daftar in KELOMPOK.items() for k in daftar}
 
@@ -1247,6 +1266,32 @@ def main():
     for tanya, jawab, kunci in PERINTAH_PLA_24:
         tambah("perintah aplikasi pla", tanya, kunci)
 
+    # --- pengumpulan 25 Desember 2026 (sasaran 10.000 kemampuan
+    # sungguhan per putaran, Bos 24 Desember 2026 09.11 WIB):
+    # pelajaran sekolah porsi terbesar per jenjang/mata pelajaran/bab,
+    # bukan variasi berulang. Hari biasa: cabang pengumpulan-mingguan
+    # saja, paket mingguan berikutnya 30 Desember 2026.
+    for tanya, jawab, kunci in FAKTA_SD_25:
+        tambah("pelajaran sd", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMP_25:
+        tambah("pelajaran smp", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPA_25:
+        tambah("pelajaran sma ipa", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPS_25:
+        tambah("pelajaran sma ips", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_25:
+        tambah("bahasa indonesia lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_LAIN_25:
+        tambah("bahasa inggris jawa daerah", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_NUSANTARA_25:
+        tambah("nusantara lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in PERCAKAPAN_25:
+        tambah("percakapan sehari-hari", tanya, kunci)
+    for tanya, jawab, kunci in PERINTAH_PLA_25:
+        tambah("perintah aplikasi pla", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_AGAMA_SEHAT_TEKNO_25:
+        tambah("agama sehat tekno", tanya, kunci)
+
     # --- alat hitung pola baru (23 Desember 2026): contoh 12 per pola,
     # polanya di MesinJawab berlaku untuk angka berapa pun.
     def contoh12():
@@ -1465,16 +1510,29 @@ def main():
     inggris_balik = {}
     for kata_id, kata_en in sorted(BAHASA_INGGRIS.items()):
         inggris_balik.setdefault(kata_en.lower(), kata_id)
+    # Fakta untuk aplikasi didedup per pertanyaan (yang pertama menang)
+    # supaya pertanyaan dobel antarberkas data tidak membengkakkan model.
+    _fakta_terlihat = set()
+    _fakta_unik = []
+    for _t, _j, _k in (FAKTA + PERCAKAPAN + PERINTAH_PLA + FAKTA_PELAJARAN
+                       + PERCAKAPAN_BARU + PERINTAH_PLA_BARU
+                       + FAKTA_PELAJARAN2 + PERCAKAPAN_BARU2
+                       + FAKTA_NUSANTARA_24 + FAKTA_PELAJARAN_24
+                       + PERCAKAPAN_24 + PERINTAH_PLA_24
+                       + FAKTA_SD_25 + FAKTA_SMP_25 + FAKTA_SMA_IPA_25
+                       + FAKTA_SMA_IPS_25 + FAKTA_BAHASA_25
+                       + FAKTA_BAHASA_LAIN_25 + FAKTA_NUSANTARA_25
+                       + PERCAKAPAN_25 + PERINTAH_PLA_25
+                       + FAKTA_AGAMA_SEHAT_TEKNO_25):
+        if _t.lower() in _fakta_terlihat:
+            continue
+        _fakta_terlihat.add(_t.lower())
+        _fakta_unik.append((_t, _j, _k))
     pengetahuan = {
         "nama_model": "PLA v1",
         "provinsi": {k.lower(): v for k, v in PROVINSI.items()},
         "negara": {k.lower(): v for k, v in NEGARA.items()},
-        "fakta": [{"tanya": t, "jawab": j} for t, j, _ in
-                  FAKTA + PERCAKAPAN + PERINTAH_PLA + FAKTA_PELAJARAN
-                  + PERCAKAPAN_BARU + PERINTAH_PLA_BARU
-                  + FAKTA_PELAJARAN2 + PERCAKAPAN_BARU2
-                  + FAKTA_NUSANTARA_24 + FAKTA_PELAJARAN_24
-                  + PERCAKAPAN_24 + PERINTAH_PLA_24],
+        "fakta": [{"tanya": t, "jawab": j} for t, j, _ in _fakta_unik],
         "sinonim": SINONIM,
         "antonim": ANTONIM,
         "inggris": {k.lower(): v for k, v in BAHASA_INGGRIS.items()},

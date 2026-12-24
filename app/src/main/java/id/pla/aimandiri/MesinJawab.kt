@@ -82,8 +82,80 @@ class MesinJawab(pengetahuanJson: String) {
                     "dengan ${rapi(angka[2] - total)}. Jadi kembaliannya " +
                     "${rapi(angka[2] - total)}."
             }
-            teks.contains("jumlah") || teks.contains("seluruhnya") ||
-                teks.contains("total") ->
+            // Pola soal cerita tambahan (25 Desember 2026): selisih,
+            // bagi rata, harga total, diskon dibayar, kecepatan,
+            // umur, bertambah dan berkurang — semua dengan langkah.
+            teks.contains("selisih") ->
+                "Langkahnya: ${rapi(maxOf(a, b))} dikurangi " +
+                    "${rapi(minOf(a, b))} sama dengan " +
+                    "${rapi(maxOf(a, b) - minOf(a, b))}. Jadi " +
+                    "selisihnya ${rapi(maxOf(a, b) - minOf(a, b))}."
+            teks.contains("dibagikan kepada") ||
+                teks.contains("dibagi sama rata") ||
+                teks.contains("dibagikan sama rata") ->
+                if (b == 0.0) null else
+                    "Langkahnya: ${rapi(a)} dibagi ${rapi(b)} sama " +
+                        "dengan ${rapi(a / b)}. Jadi masing-masing " +
+                        "mendapat ${rapi(a / b)}."
+            teks.contains("diskon") && teks.contains("persen") &&
+                (teks.contains("bayar") || teks.contains("dibayar")) -> {
+                val potongan = a * b / 100
+                "Langkahnya: potongan ${rapi(b)} persen dari " +
+                    "${rapi(a)} sama dengan ${rapi(potongan)}. " +
+                    "${rapi(a)} dikurangi ${rapi(potongan)} sama " +
+                    "dengan ${rapi(a - potongan)}. Jadi yang " +
+                    "dibayar ${rapi(a - potongan)}."
+            }
+            (teks.contains("harga satuan") ||
+                teks.contains("harga per") ||
+                teks.contains("seharga")) &&
+                (teks.contains("membeli") || teks.contains("dibeli") ||
+                    teks.contains("total") ||
+                    teks.contains("harus dibayar") ||
+                    teks.contains("berapa")) ->
+                "Langkahnya: harga satuan ${rapi(a)} dikali " +
+                    "${rapi(b)} sama dengan ${rapi(a * b)}. Jadi " +
+                    "total harganya ${rapi(a * b)}."
+            teks.contains("kecepatan") && teks.contains("jarak") &&
+                (teks.contains("ditempuh") || teks.contains("waktu")) ->
+                if (b == 0.0) null else
+                    "Langkahnya: jarak ${rapi(a)} dibagi waktu " +
+                        "${rapi(b)} sama dengan ${rapi(a / b)}. " +
+                        "Jadi kecepatannya = ${rapi(a / b)}" +
+                        if (teks.contains("km per jam")) " km per jam."
+                        else "."
+            teks.contains("umur") && teks.contains("tahun lagi") ->
+                "Langkahnya: umur sekarang ${rapi(a)} ditambah " +
+                    "${rapi(b)} sama dengan ${rapi(a + b)}. Jadi " +
+                    "umurnya nanti ${rapi(a + b)} tahun."
+            teks.contains("umur") &&
+                (teks.contains("tahun lalu") ||
+                    teks.contains("tahun yang lalu")) ->
+                "Langkahnya: umur sekarang ${rapi(a)} dikurangi " +
+                    "${rapi(b)} sama dengan ${rapi(a - b)}. Jadi " +
+                    "umurnya waktu itu ${rapi(a - b)} tahun."
+            teks.contains("bertambah") ->
+                "Langkahnya: ${rapi(a)} ditambah ${rapi(b)} sama " +
+                    "dengan ${rapi(a + b)}. Jadi sekarang " +
+                    "${rapi(a + b)}."
+            teks.contains("berkurang") ->
+                "Langkahnya: ${rapi(a)} dikurangi ${rapi(b)} sama " +
+                    "dengan ${rapi(a - b)}. Jadi sekarang " +
+                    "${rapi(a - b)}."
+            // "harga satu ... beli ... berapa totalnya" adalah
+            // perkalian harga satuan, bukan penjumlahan; kata
+            // "totalnya" tidak boleh tertangkap pola jumlah di bawah
+            // (perbaikan 25 Desember 2026).
+            teks.contains("harga satu") && teks.contains("beli") -> {
+                val total = (a * b).toLong()
+                val berkelompok = total.toString().reversed()
+                    .chunked(3).joinToString(".").reversed()
+                "Langkahnya: harga satuan ${rapi(a)} dikali " +
+                    "${rapi(b)} sama dengan ${rapi(a * b)}. Jadi " +
+                    "totalnya = Rp$berkelompok."
+            }
+            Regex("\\b(jumlah|seluruhnya|total)\\b")
+                .containsMatchIn(teks) ->
                 "Langkahnya: ${rapi(a)} ditambah ${rapi(b)} sama " +
                     "dengan ${rapi(a + b)}. Jadi jumlahnya ${rapi(a + b)}."
             else -> null
@@ -104,12 +176,27 @@ class MesinJawab(pengetahuanJson: String) {
             "bahasa jawa", "bahasa inggris", "matematika", "sejarah",
             "geografi", "biologi", "fisika", "kimia", "ekonomi",
             "sosiologi", "informatika", "agama", "seni budaya", "pjok"
-        ).firstOrNull { teks.contains(it) }
-        val menyebutPelajaran = teks.contains("pelajaran") ||
-            teks.contains("mata pelajaran") || mataPelajaran != null
-        if (!menyebutPelajaran) return null
+        ).firstOrNull {
+            // Batas kata wajib: "dipakai" mengandung "ipa" dan
+            // "sejarah" di dalam pertanyaan biasa bukan sebutan
+            // mata pelajaran (perbaikan 25 Desember 2026).
+            Regex("\\b${Regex.escape(it)}\\b").containsMatchIn(teks)
+        }
         val bab = Regex("bab (\\d+)").find(teks)?.groupValues?.get(1)
         val halaman = Regex("halaman (\\d+)").find(teks)?.groupValues?.get(1)
+        // Hanya sebutan pelajaran yang sungguh disebut pengguna yang
+        // masuk jalur ini: kata "pelajaran", atau jenjang bersama
+        // mata pelajaran, atau bab/halaman bersama mata pelajaran.
+        // Pertanyaan biasa langsung dijawab fakta, tidak ditanya balik.
+        val menyebutPelajaran = Regex("\\bpelajaran\\b")
+            .containsMatchIn(teks) ||
+            (jenjang != null && mataPelajaran != null) ||
+            ((bab != null || halaman != null) && mataPelajaran != null)
+        if (!menyebutPelajaran) return null
+        // Pertanyaan yang persis dikenal bank fakta langsung dijawab;
+        // tanya balik hanya untuk sebutan pelajaran yang pertanyaannya
+        // belum dikenal dan sebutannya belum lengkap.
+        jawabFaktaPersis(teks)?.let { return it }
         if (jenjang == null || mataPelajaran == null) {
             return "Supaya jawabannya tepat sasaran, sebutkan lengkap ya: " +
                 "jenjangnya apa, SD, SMP, atau SMA, dan mata " +
@@ -122,7 +209,10 @@ class MesinJawab(pengetahuanJson: String) {
             if (bab != null) append(", bab $bab")
             if (halaman != null) append(", halaman $halaman")
         }
-        val isi = jawabFaktaPersis(teks)
+        // Pencocokan longgar: sebutan lengkap pengguna (jenjang, mata
+        // pelajaran, bab/halaman) membungkus pertanyaan intinya, jadi
+        // pertanyaan fakta di dalam kalimat itu harus tetap ditemukan.
+        val isi = jawabFakta(teks)
         return if (isi != null) "$sasaran: $isi"
         else "$sasaran. Sebutkan pertanyaannya, saya jawab sesuai " +
             "jenjang dan mata pelajaran itu."
