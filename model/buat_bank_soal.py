@@ -49,6 +49,18 @@ from data_25des_bahasa_lain import FAKTA_BAHASA_LAIN_25
 from data_25des_nusantara import FAKTA_NUSANTARA_25
 from data_25des_percakapan import PERCAKAPAN_25, PERINTAH_PLA_25
 from data_25des_agama_sehat_tekno import FAKTA_AGAMA_SEHAT_TEKNO_25
+# Pengumpulan 26 Desember 2026: sasaran 10.000 kemampuan sungguhan,
+# pelajaran sekolah porsi terbesar per jenjang/mata pelajaran/bab,
+# bab lanjutan dari putaran 25 Desember.
+from data_26des_sd import FAKTA_SD_26
+from data_26des_smp import FAKTA_SMP_26
+from data_26des_sma_ipa import FAKTA_SMA_IPA_26
+from data_26des_sma_ips import FAKTA_SMA_IPS_26
+from data_26des_bahasa import FAKTA_BAHASA_26
+from data_26des_bahasa_lain import FAKTA_BAHASA_LAIN_26
+from data_26des_nusantara import FAKTA_NUSANTARA_26
+from data_26des_percakapan import PERCAKAPAN_26, PERINTAH_PLA_26
+from data_26des_agama_sehat_tekno import FAKTA_AGAMA_SEHAT_TEKNO_26
 from data_umum_baru import (ASMAUL_HUSNA, GEOGRAFI_INDONESIA, HARI_BESAR,
                             KABUPATEN_JAWA, KECAMATAN_LAMONGAN, MALAIKAT, NABI,
                             SINGKATAN)
@@ -1292,6 +1304,31 @@ def main():
     for tanya, jawab, kunci in FAKTA_AGAMA_SEHAT_TEKNO_25:
         tambah("agama sehat tekno", tanya, kunci)
 
+    # --- pengumpulan 26 Desember 2026 (sasaran 10.000 kemampuan
+    # sungguhan per putaran): bab lanjutan per jenjang/mata
+    # pelajaran, bukan variasi berulang. Hari biasa: cabang
+    # pengumpulan-mingguan saja, paket mingguan 30 Desember 2026.
+    for tanya, jawab, kunci in FAKTA_SD_26:
+        tambah("pelajaran sd", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMP_26:
+        tambah("pelajaran smp", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPA_26:
+        tambah("pelajaran sma ipa", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPS_26:
+        tambah("pelajaran sma ips", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_26:
+        tambah("bahasa indonesia lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_LAIN_26:
+        tambah("bahasa inggris jawa daerah", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_NUSANTARA_26:
+        tambah("nusantara lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in PERCAKAPAN_26:
+        tambah("percakapan sehari-hari", tanya, kunci)
+    for tanya, jawab, kunci in PERINTAH_PLA_26:
+        tambah("perintah aplikasi pla", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_AGAMA_SEHAT_TEKNO_26:
+        tambah("agama sehat tekno", tanya, kunci)
+
     # --- alat hitung pola baru (23 Desember 2026): contoh 12 per pola,
     # polanya di MesinJawab berlaku untuk angka berapa pun.
     def contoh12():
@@ -1523,7 +1560,12 @@ def main():
                        + FAKTA_SMA_IPS_25 + FAKTA_BAHASA_25
                        + FAKTA_BAHASA_LAIN_25 + FAKTA_NUSANTARA_25
                        + PERCAKAPAN_25 + PERINTAH_PLA_25
-                       + FAKTA_AGAMA_SEHAT_TEKNO_25):
+                       + FAKTA_AGAMA_SEHAT_TEKNO_25
+                       + FAKTA_SD_26 + FAKTA_SMP_26 + FAKTA_SMA_IPA_26
+                       + FAKTA_SMA_IPS_26 + FAKTA_BAHASA_26
+                       + FAKTA_BAHASA_LAIN_26 + FAKTA_NUSANTARA_26
+                       + PERCAKAPAN_26 + PERINTAH_PLA_26
+                       + FAKTA_AGAMA_SEHAT_TEKNO_26):
         if _t.lower() in _fakta_terlihat:
             continue
         _fakta_terlihat.add(_t.lower())

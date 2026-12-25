@@ -154,6 +154,56 @@ class MesinJawab(pengetahuanJson: String) {
                     "${rapi(b)} sama dengan ${rapi(a * b)}. Jadi " +
                     "totalnya = Rp$berkelompok."
             }
+            // Pola soal cerita tambahan (26 Desember 2026): rata-rata
+            // deretan nilai, untung-rugi jual beli, pecahan dari
+            // suatu jumlah, debit air, dan perbandingan jumlah —
+            // semua dijawab dengan langkah pengerjaannya.
+            (teks.contains("rata rata") || teks.contains("rata-rata")) &&
+                angka.size >= 3 -> {
+                val jumlahNilai = angka.sum()
+                "Langkahnya: jumlah semua nilai ${rapi(jumlahNilai)} " +
+                    "dibagi banyaknya nilai ${angka.size} sama dengan " +
+                    "${rapi(jumlahNilai / angka.size)}. Jadi rata-ratanya " +
+                    "${rapi(jumlahNilai / angka.size)}."
+            }
+            teks.contains("harga beli") && teks.contains("harga jual") -> {
+                val selisihJual = b - a
+                if (selisihJual >= 0)
+                    "Langkahnya: harga jual ${rapi(b)} dikurangi harga " +
+                        "beli ${rapi(a)} sama dengan ${rapi(selisihJual)}. " +
+                        "Jadi untungnya ${rapi(selisihJual)}."
+                else
+                    "Langkahnya: harga beli ${rapi(a)} dikurangi harga " +
+                        "jual ${rapi(b)} sama dengan " +
+                        "${rapi(a - b)}. Jadi ruginya ${rapi(a - b)}."
+            }
+            teks.contains("/") && teks.contains(" dari ") &&
+                angka.size >= 3 ->
+                if (b == 0.0) null else
+                    "Langkahnya: ${rapi(a)} dibagi ${rapi(b)} dikali " +
+                        "${rapi(angka[2])} sama dengan " +
+                        "${rapi(a / b * angka[2])}. Jadi hasilnya " +
+                        "${rapi(a / b * angka[2])}."
+            teks.contains("debit") && teks.contains("volume") &&
+                teks.contains("waktu") ->
+                if (b == 0.0) null else
+                    "Langkahnya: debit sama dengan volume ${rapi(a)} " +
+                        "dibagi waktu ${rapi(b)} sama dengan " +
+                        "${rapi(a / b)}. Jadi debitnya ${rapi(a / b)} " +
+                        "per satuan waktu."
+            teks.contains("perbandingan") && teks.contains("jumlah") &&
+                angka.size >= 3 -> {
+                val totalBagian = a + b
+                if (totalBagian == 0.0) null else
+                    "Langkahnya: jumlah perbandingan ${rapi(a)} " +
+                        "ditambah ${rapi(b)} sama dengan " +
+                        "${rapi(totalBagian)} bagian. Satu bagian sama " +
+                        "dengan ${rapi(angka[2])} dibagi " +
+                        "${rapi(totalBagian)} sama dengan " +
+                        "${rapi(angka[2] / totalBagian)}. Jadi bagian " +
+                        "pertama ${rapi(a * angka[2] / totalBagian)} dan " +
+                        "bagian kedua ${rapi(b * angka[2] / totalBagian)}."
+            }
             Regex("\\b(jumlah|seluruhnya|total)\\b")
                 .containsMatchIn(teks) ->
                 "Langkahnya: ${rapi(a)} ditambah ${rapi(b)} sama " +
@@ -225,9 +275,12 @@ class MesinJawab(pengetahuanJson: String) {
         // Fakta/percakapan yang persis sama dijawab lebih dulu supaya
         // tidak tertangkap alat karya atau kalender (mis. pertanyaan
         // sejarah yang mengandung kata tahun/jawa, atau apa itu puisi).
-        return jawabSoalPelajaran(teks)
+        // Fakta persis lebih dulu (26 Desember 2026): pertanyaan
+        // pengetahuan berangka yang sudah dikenal bank tidak boleh
+        // tertangkap pola soal cerita di bawahnya.
+        return jawabFaktaPersis(teks)
+            ?: jawabSoalPelajaran(teks)
             ?: jawabPelajaranTepatSasaran(teks)
-            ?: jawabFaktaPersis(teks)
             ?: jawabAlatBaru(teks)
             ?: jawabPengetahuanBaru(teks)
             ?: jawabSinonimAntonim(teks)
