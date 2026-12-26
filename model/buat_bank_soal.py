@@ -61,6 +61,18 @@ from data_26des_bahasa_lain import FAKTA_BAHASA_LAIN_26
 from data_26des_nusantara import FAKTA_NUSANTARA_26
 from data_26des_percakapan import PERCAKAPAN_26, PERINTAH_PLA_26
 from data_26des_agama_sehat_tekno import FAKTA_AGAMA_SEHAT_TEKNO_26
+# Pengumpulan 27 Desember 2026: sasaran 10.000 kemampuan sungguhan,
+# pelajaran sekolah porsi terbesar per jenjang/mata pelajaran/bab,
+# bab lanjutan dari putaran 25-26 Desember.
+from data_27des_sd import FAKTA_SD_27
+from data_27des_smp import FAKTA_SMP_27
+from data_27des_sma_ipa import FAKTA_SMA_IPA_27
+from data_27des_sma_ips import FAKTA_SMA_IPS_27
+from data_27des_bahasa import FAKTA_BAHASA_27
+from data_27des_bahasa_lain import FAKTA_BAHASA_LAIN_27
+from data_27des_nusantara import FAKTA_NUSANTARA_27
+from data_27des_percakapan import PERCAKAPAN_27, PERINTAH_PLA_27
+from data_27des_agama_sehat_tekno import FAKTA_AGAMA_SEHAT_TEKNO_27
 from data_umum_baru import (ASMAUL_HUSNA, GEOGRAFI_INDONESIA, HARI_BESAR,
                             KABUPATEN_JAWA, KECAMATAN_LAMONGAN, MALAIKAT, NABI,
                             SINGKATAN)
@@ -1329,6 +1341,60 @@ def main():
     for tanya, jawab, kunci in FAKTA_AGAMA_SEHAT_TEKNO_26:
         tambah("agama sehat tekno", tanya, kunci)
 
+    # --- pengumpulan 27 Desember 2026 (sasaran 10.000 kemampuan
+    # sungguhan per putaran): bab lanjutan per jenjang/mata
+    # pelajaran, bukan variasi berulang. Hari biasa: cabang
+    # pengumpulan-mingguan saja, paket mingguan 30 Desember 2026.
+    for tanya, jawab, kunci in FAKTA_SD_27:
+        tambah("pelajaran sd", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMP_27:
+        tambah("pelajaran smp", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPA_27:
+        tambah("pelajaran sma ipa", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPS_27:
+        tambah("pelajaran sma ips", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_27:
+        tambah("bahasa indonesia lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_LAIN_27:
+        tambah("bahasa inggris jawa daerah", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_NUSANTARA_27:
+        tambah("nusantara lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in PERCAKAPAN_27:
+        tambah("percakapan sehari-hari", tanya, kunci)
+    for tanya, jawab, kunci in PERINTAH_PLA_27:
+        tambah("perintah aplikasi pla", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_AGAMA_SEHAT_TEKNO_27:
+        tambah("agama sehat tekno", tanya, kunci)
+
+    # --- contoh pola soal cerita berlangkah baru (27 Desember 2026):
+    # persen dari jumlah, skala peta, waktu tempuh, luas dan keliling
+    # persegi panjang di MesinJawab.jawabSoalPelajaran; contoh
+    # secukupnya untuk membuktikan polanya, bukan dihitung kemampuan
+    # berulang.
+    for persen, jumlah in [(25, 80), (10, 250), (50, 96), (20, 450)]:
+        tambah("pelajaran smp",
+               f"berapa {persen} persen dari {jumlah}",
+               f"Jadi hasilnya {persen * jumlah // 100}.")
+    for skala, peta in [(50000, 4), (25000, 8), (100000, 3), (20000, 5)]:
+        tambah("pelajaran smp",
+               f"skala peta 1 : {skala} jarak pada peta {peta} cm "
+               "jarak sebenarnya berapa km",
+               f"Jadi jarak sebenarnya {skala * peta // 100000} km.")
+    for jarak, kecepatan in [(120, 40), (90, 30), (200, 50), (75, 25)]:
+        tambah("pelajaran smp",
+               f"jarak {jarak} km kecepatan {kecepatan} km per jam "
+               "berapa jam waktu tempuhnya",
+               f"Jadi waktu tempuhnya {jarak // kecepatan} jam.")
+    for panjang, lebar in [(12, 8), (15, 6), (20, 9), (14, 7)]:
+        tambah("pelajaran sd",
+               f"panjang {panjang} cm lebar {lebar} cm berapa luas "
+               "persegi panjang itu",
+               f"Jadi luasnya {panjang * lebar} satuan luas.")
+        tambah("pelajaran sd",
+               f"panjang {panjang} cm lebar {lebar} cm berapa "
+               "keliling persegi panjang itu",
+               f"Jadi kelilingnya {2 * (panjang + lebar)} satuan panjang.")
+
     # --- alat hitung pola baru (23 Desember 2026): contoh 12 per pola,
     # polanya di MesinJawab berlaku untuk angka berapa pun.
     def contoh12():
@@ -1565,7 +1631,12 @@ def main():
                        + FAKTA_SMA_IPS_26 + FAKTA_BAHASA_26
                        + FAKTA_BAHASA_LAIN_26 + FAKTA_NUSANTARA_26
                        + PERCAKAPAN_26 + PERINTAH_PLA_26
-                       + FAKTA_AGAMA_SEHAT_TEKNO_26):
+                       + FAKTA_AGAMA_SEHAT_TEKNO_26
+                       + FAKTA_SD_27 + FAKTA_SMP_27 + FAKTA_SMA_IPA_27
+                       + FAKTA_SMA_IPS_27 + FAKTA_BAHASA_27
+                       + FAKTA_BAHASA_LAIN_27 + FAKTA_NUSANTARA_27
+                       + PERCAKAPAN_27 + PERINTAH_PLA_27
+                       + FAKTA_AGAMA_SEHAT_TEKNO_27):
         if _t.lower() in _fakta_terlihat:
             continue
         _fakta_terlihat.add(_t.lower())

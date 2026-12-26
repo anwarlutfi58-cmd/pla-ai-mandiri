@@ -1,10 +1,10 @@
 # Laporan Bank Soal PLA v1
 
-Total pertanyaan berbeda yang wajib dijawab benar: **32.422**
+Total pertanyaan berbeda yang wajib dijawab benar: **43.392**
 
 | Kategori | Jumlah soal |
 |---|---|
-| agama sehat tekno | 1.699 |
+| agama sehat tekno | 2.579 |
 | akar kuadrat | 16 |
 | akar pangkat tiga | 9 |
 | angka ke kata | 16 |
@@ -14,9 +14,9 @@ Total pertanyaan berbeda yang wajib dijawab benar: **32.422**
 | arus listrik | 12 |
 | asmaul husna | 99 |
 | bagi pecahan | 40 |
-| bahasa indonesia lanjutan | 2.010 |
+| bahasa indonesia lanjutan | 2.885 |
 | bahasa inggris | 543 |
-| bahasa inggris jawa daerah | 1.800 |
+| bahasa inggris jawa daerah | 2.429 |
 | bahasa jawa krama | 293 |
 | banyak faktor | 40 |
 | bilangan prima | 40 |
@@ -111,21 +111,21 @@ Total pertanyaan berbeda yang wajib dijawab benar: **32.422**
 | modus bilangan | 12 |
 | nabi | 25 |
 | nilai fungsi | 12 |
-| nusantara lanjutan | 2.194 |
+| nusantara lanjutan | 3.332 |
 | pahlawan indonesia | 76 |
 | pangkat tiga | 40 |
 | pasaran dan weton | 57 |
 | pecahan ke desimal | 40 |
 | pecahan ke persen | 40 |
-| pelajaran sd | 3.113 |
-| pelajaran sma ipa | 3.198 |
-| pelajaran sma ips | 3.151 |
-| pelajaran smp | 3.175 |
+| pelajaran sd | 4.741 |
+| pelajaran sma ipa | 4.838 |
+| pelajaran sma ips | 4.771 |
+| pelajaran smp | 4.807 |
 | peluang sederhana | 12 |
 | pengetahuan umum | 2.020 |
-| percakapan sehari-hari | 1.583 |
+| percakapan sehari-hari | 2.123 |
 | peribahasa | 127 |
-| perintah aplikasi pla | 870 |
+| perintah aplikasi pla | 1.258 |
 | permutasi | 9 |
 | persamaan sederhana | 40 |
 | persen | 16 |
@@ -168,12 +168,12 @@ Total pertanyaan berbeda yang wajib dijawab benar: **32.422**
 
 | Kelompok | Jumlah soal | Dalam ribuan |
 |---|---|---|
-| agama-sehat-tekno | 1.699 | 1.699 ribu |
+| agama-sehat-tekno | 2.579 | 2.579 ribu |
 | asmaul-husna-malaikat-nabi | 134 | 0.134 ribu |
 | bahasa | 665 | 0.665 ribu |
 | bahasa-inggris | 1.077 | 1.077 ribu |
 | bahasa-jawa | 293 | 0.293 ribu |
-| bahasa-lanjutan | 3.810 | 3.810 ribu |
+| bahasa-lanjutan | 5.314 | 5.314 ribu |
 | bangun-ruang-lanjutan | 125 | 0.125 ribu |
 | belanja-dan-uang | 120 | 0.120 ribu |
 | bilangan-basis | 48 | 0.048 ribu |
@@ -191,18 +191,18 @@ Total pertanyaan berbeda yang wajib dijawab benar: **32.422**
 | konversi-luas-volume-data | 120 | 0.120 ribu |
 | lingkaran-dan-sudut | 100 | 0.100 ribu |
 | matematika-lanjutan | 159 | 0.159 ribu |
-| nusantara-lanjutan | 2.194 | 2.194 ribu |
+| nusantara-lanjutan | 3.332 | 3.332 ribu |
 | pahlawan-dan-budaya | 206 | 0.206 ribu |
 | pecahan-dan-desimal | 160 | 0.160 ribu |
 | pecahan-lanjutan | 120 | 0.120 ribu |
-| pelajaran-sd | 3.113 | 3.113 ribu |
-| pelajaran-sma | 6.349 | 6.349 ribu |
-| pelajaran-smp | 3.175 | 3.175 ribu |
+| pelajaran-sd | 4.741 | 4.741 ribu |
+| pelajaran-sma | 9.609 | 9.609 ribu |
+| pelajaran-smp | 4.807 | 4.807 ribu |
 | pengetahuan | 2.020 | 2.020 ribu |
 | perbandingan-dan-skala | 120 | 0.120 ribu |
-| percakapan | 1.583 | 1.583 ribu |
+| percakapan | 2.123 | 2.123 ribu |
 | peribahasa-dan-kata-baku | 284 | 0.284 ribu |
-| perintah-aplikasi-pla | 870 | 0.870 ribu |
+| perintah-aplikasi-pla | 1.258 | 1.258 ribu |
 | persamaan-dan-jarak | 140 | 0.140 ribu |
 | pola-bilangan | 80 | 0.080 ribu |
 | satuan-dan-angka | 32 | 0.032 ribu |

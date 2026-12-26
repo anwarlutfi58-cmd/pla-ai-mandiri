@@ -82,6 +82,51 @@ class MesinJawab(pengetahuanJson: String) {
                     "dengan ${rapi(angka[2] - total)}. Jadi kembaliannya " +
                     "${rapi(angka[2] - total)}."
             }
+            // Pola soal cerita tambahan (27 Desember 2026): persen
+            // dari suatu jumlah, skala peta, waktu tempuh, luas dan
+            // keliling persegi panjang — semua dengan langkah.
+            // Diletakkan sebelum pola umum di bawah supaya kata
+            // "selisih/bertambah/total" di soal ini tidak salah tangkap.
+            teks.contains("persen dari") &&
+                !teks.contains("diskon") &&
+                !teks.contains("bayar") ->
+                "Langkahnya: ${rapi(a)} persen dari ${rapi(b)} sama " +
+                    "dengan ${rapi(a)} dibagi 100 dikali ${rapi(b)} " +
+                    "sama dengan ${rapi(a * b / 100)}. Jadi hasilnya " +
+                    "${rapi(a * b / 100)}."
+            teks.contains("skala") &&
+                teks.contains("jarak sebenarnya") &&
+                angka.size >= 3 -> {
+                val cmSebenarnya = angka[2] * b
+                "Langkahnya: jarak pada peta ${rapi(angka[2])} cm " +
+                    "dikali penyebut skala ${rapi(b)} sama dengan " +
+                    "${rapi(cmSebenarnya)} cm. ${rapi(cmSebenarnya)} " +
+                    "cm dibagi 100.000 sama dengan " +
+                    "${rapi(cmSebenarnya / 100000)} km. Jadi jarak " +
+                    "sebenarnya ${rapi(cmSebenarnya / 100000)} km."
+            }
+            teks.contains("waktu tempuh") &&
+                teks.contains("kecepatan") &&
+                teks.contains("jarak") ->
+                if (b == 0.0) null else
+                    "Langkahnya: waktu tempuh sama dengan jarak " +
+                        "${rapi(a)} dibagi kecepatan ${rapi(b)} sama " +
+                        "dengan ${rapi(a / b)}. Jadi waktu tempuhnya " +
+                        "${rapi(a / b)} jam."
+            teks.contains("luas persegi panjang") &&
+                teks.contains("panjang") &&
+                teks.contains("lebar") ->
+                "Langkahnya: luas persegi panjang sama dengan " +
+                    "panjang ${rapi(a)} dikali lebar ${rapi(b)} sama " +
+                    "dengan ${rapi(a * b)}. Jadi luasnya " +
+                    "${rapi(a * b)} satuan luas."
+            teks.contains("keliling persegi panjang") &&
+                teks.contains("panjang") &&
+                teks.contains("lebar") ->
+                "Langkahnya: keliling persegi panjang sama dengan " +
+                    "2 dikali (${rapi(a)} ditambah ${rapi(b)}) sama " +
+                    "dengan ${rapi(2 * (a + b))}. Jadi kelilingnya " +
+                    "${rapi(2 * (a + b))} satuan panjang."
             // Pola soal cerita tambahan (25 Desember 2026): selisih,
             // bagi rata, harga total, diskon dibayar, kecepatan,
             // umur, bertambah dan berkurang — semua dengan langkah.
