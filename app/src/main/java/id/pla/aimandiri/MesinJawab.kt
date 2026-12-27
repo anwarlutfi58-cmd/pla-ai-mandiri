@@ -82,6 +82,38 @@ class MesinJawab(pengetahuanJson: String) {
                     "dengan ${rapi(angka[2] - total)}. Jadi kembaliannya " +
                     "${rapi(angka[2] - total)}."
             }
+            // Pola soal cerita tambahan (28 Desember 2026): bunga
+            // tunggal, luas segitiga, jarak tempuh dari kecepatan dan
+            // waktu, dan total upah kerja — semua dengan langkah.
+            // Diletakkan sebelum pola umum supaya kata "total" pada
+            // upah dan "jarak" pada jarak tempuh tidak salah tangkap.
+            teks.contains("bunga tunggal") && angka.size >= 3 -> {
+                val bunga = a * b / 100 * angka[2]
+                "Langkahnya: bunga satu tahun sama dengan ${rapi(b)} " +
+                    "persen dari modal ${rapi(a)} sama dengan " +
+                    "${rapi(a * b / 100)}. Selama ${rapi(angka[2])} " +
+                    "tahun bunganya ${rapi(a * b / 100)} dikali " +
+                    "${rapi(angka[2])} sama dengan ${rapi(bunga)}. " +
+                    "Jadi bunganya ${rapi(bunga)}."
+            }
+            teks.contains("luas segitiga") &&
+                teks.contains("alas") && teks.contains("tinggi") ->
+                "Langkahnya: luas segitiga sama dengan alas " +
+                    "${rapi(a)} dikali tinggi ${rapi(b)} dibagi 2 " +
+                    "sama dengan ${rapi(a * b / 2)}. Jadi luasnya " +
+                    "${rapi(a * b / 2)} satuan luas."
+            teks.contains("jarak tempuh") &&
+                teks.contains("kecepatan") &&
+                teks.contains("selama") ->
+                "Langkahnya: jarak tempuh sama dengan kecepatan " +
+                    "${rapi(a)} dikali waktu ${rapi(b)} sama dengan " +
+                    "${rapi(a * b)}. Jadi jarak tempuhnya " +
+                    "${rapi(a * b)} km."
+            teks.contains("upah") && teks.contains("per hari") &&
+                teks.contains("hari") ->
+                "Langkahnya: upah per hari ${rapi(a)} dikali " +
+                    "${rapi(b)} hari sama dengan ${rapi(a * b)}. " +
+                    "Jadi total upahnya ${rapi(a * b)}."
             // Pola soal cerita tambahan (27 Desember 2026): persen
             // dari suatu jumlah, skala peta, waktu tempuh, luas dan
             // keliling persegi panjang — semua dengan langkah.

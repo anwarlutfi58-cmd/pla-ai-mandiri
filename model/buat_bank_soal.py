@@ -73,6 +73,15 @@ from data_27des_bahasa_lain import FAKTA_BAHASA_LAIN_27
 from data_27des_nusantara import FAKTA_NUSANTARA_27
 from data_27des_percakapan import PERCAKAPAN_27, PERINTAH_PLA_27
 from data_27des_agama_sehat_tekno import FAKTA_AGAMA_SEHAT_TEKNO_27
+from data_28des_sd import FAKTA_SD_28
+from data_28des_smp import FAKTA_SMP_28
+from data_28des_sma_ipa import FAKTA_SMA_IPA_28
+from data_28des_sma_ips import FAKTA_SMA_IPS_28
+from data_28des_bahasa import FAKTA_BAHASA_28
+from data_28des_bahasa_lain import FAKTA_BAHASA_LAIN_28
+from data_28des_nusantara import FAKTA_NUSANTARA_28
+from data_28des_percakapan import PERCAKAPAN_28, PERINTAH_PLA_28
+from data_28des_agama_sehat_tekno import FAKTA_AGAMA_SEHAT_TEKNO_28
 from data_umum_baru import (ASMAUL_HUSNA, GEOGRAFI_INDONESIA, HARI_BESAR,
                             KABUPATEN_JAWA, KECAMATAN_LAMONGAN, MALAIKAT, NABI,
                             SINGKATAN)
@@ -1366,6 +1375,58 @@ def main():
     for tanya, jawab, kunci in FAKTA_AGAMA_SEHAT_TEKNO_27:
         tambah("agama sehat tekno", tanya, kunci)
 
+    # --- pengumpulan 28 Desember 2026 (sasaran 10.000 kemampuan
+    # sungguhan per putaran): bab lanjutan per jenjang/mata
+    # pelajaran, bukan variasi berulang. Hari biasa: cabang
+    # pengumpulan-mingguan saja, paket mingguan 30 Desember 2026.
+    for tanya, jawab, kunci in FAKTA_SD_28:
+        tambah("pelajaran sd", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMP_28:
+        tambah("pelajaran smp", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPA_28:
+        tambah("pelajaran sma ipa", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_SMA_IPS_28:
+        tambah("pelajaran sma ips", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_28:
+        tambah("bahasa indonesia lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_BAHASA_LAIN_28:
+        tambah("bahasa inggris jawa daerah", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_NUSANTARA_28:
+        tambah("nusantara lanjutan", tanya, kunci)
+    for tanya, jawab, kunci in PERCAKAPAN_28:
+        tambah("percakapan sehari-hari", tanya, kunci)
+    for tanya, jawab, kunci in PERINTAH_PLA_28:
+        tambah("perintah aplikasi pla", tanya, kunci)
+    for tanya, jawab, kunci in FAKTA_AGAMA_SEHAT_TEKNO_28:
+        tambah("agama sehat tekno", tanya, kunci)
+
+    # --- contoh pola soal cerita berlangkah baru (28 Desember 2026):
+    # bunga tunggal, luas segitiga, jarak tempuh, total upah di
+    # MesinJawab.jawabSoalPelajaran; contoh secukupnya untuk
+    # membuktikan polanya, bukan dihitung kemampuan berulang.
+    for modal, persen, tahun in [(2000000, 5, 3), (1000000, 10, 2),
+                                 (5000000, 4, 5), (4000000, 6, 2)]:
+        tambah("pelajaran smp",
+               f"modal {modal} bunga tunggal {persen} persen per "
+               f"tahun selama {tahun} tahun berapa bunganya",
+               f"Jadi bunganya {modal * persen * tahun // 100}.")
+    for alas, tinggi in [(12, 8), (15, 6), (20, 9), (14, 10)]:
+        tambah("pelajaran sd",
+               f"luas segitiga alas {alas} cm tinggi {tinggi} cm "
+               "berapa",
+               f"Jadi luasnya {alas * tinggi // 2} satuan luas.")
+    for kecepatan, jam in [(40, 3), (60, 2), (50, 4), (30, 5)]:
+        tambah("pelajaran smp",
+               f"kecepatan {kecepatan} km per jam selama {jam} jam "
+               "berapa jarak tempuhnya",
+               f"Jadi jarak tempuhnya {kecepatan * jam} km.")
+    for upah, hari in [(100000, 6), (75000, 8), (120000, 5),
+                       (90000, 10)]:
+        tambah("pelajaran smp",
+               f"upah per hari {upah} bekerja {hari} hari berapa "
+               "total upahnya",
+               f"Jadi total upahnya {upah * hari}.")
+
     # --- contoh pola soal cerita berlangkah baru (27 Desember 2026):
     # persen dari jumlah, skala peta, waktu tempuh, luas dan keliling
     # persegi panjang di MesinJawab.jawabSoalPelajaran; contoh
@@ -1636,7 +1697,12 @@ def main():
                        + FAKTA_SMA_IPS_27 + FAKTA_BAHASA_27
                        + FAKTA_BAHASA_LAIN_27 + FAKTA_NUSANTARA_27
                        + PERCAKAPAN_27 + PERINTAH_PLA_27
-                       + FAKTA_AGAMA_SEHAT_TEKNO_27):
+                       + FAKTA_AGAMA_SEHAT_TEKNO_27
+                       + FAKTA_SD_28 + FAKTA_SMP_28 + FAKTA_SMA_IPA_28
+                       + FAKTA_SMA_IPS_28 + FAKTA_BAHASA_28
+                       + FAKTA_BAHASA_LAIN_28 + FAKTA_NUSANTARA_28
+                       + PERCAKAPAN_28 + PERINTAH_PLA_28
+                       + FAKTA_AGAMA_SEHAT_TEKNO_28):
         if _t.lower() in _fakta_terlihat:
             continue
         _fakta_terlihat.add(_t.lower())

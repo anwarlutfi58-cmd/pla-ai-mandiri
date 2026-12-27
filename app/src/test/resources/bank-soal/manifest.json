@@ -1,12 +1,12 @@
 {
  "nama_model": "PLA v1",
- "total": 43392,
- "total_ribuan": 43.392,
+ "total": 54553,
+ "total_ribuan": 54.553,
  "kelompok": {
   "agama-sehat-tekno": {
    "berkas": "agama-sehat-tekno.json",
-   "jumlah": 2579,
-   "jumlah_ribuan": 2.579
+   "jumlah": 3478,
+   "jumlah_ribuan": 3.478
   },
   "asmaul-husna-malaikat-nabi": {
    "berkas": "asmaul-husna-malaikat-nabi.json",
@@ -30,8 +30,8 @@
   },
   "bahasa-lanjutan": {
    "berkas": "bahasa-lanjutan.json",
-   "jumlah": 5314,
-   "jumlah_ribuan": 5.314
+   "jumlah": 6964,
+   "jumlah_ribuan": 6.964
   },
   "bangun-ruang-lanjutan": {
    "berkas": "bangun-ruang-lanjutan.json",
@@ -120,8 +120,8 @@
   },
   "nusantara-lanjutan": {
    "berkas": "nusantara-lanjutan.json",
-   "jumlah": 3332,
-   "jumlah_ribuan": 3.332
+   "jumlah": 4482,
+   "jumlah_ribuan": 4.482
   },
   "pahlawan-dan-budaya": {
    "berkas": "pahlawan-dan-budaya.json",
@@ -140,18 +140,18 @@
   },
   "pelajaran-sd": {
    "berkas": "pelajaran-sd.json",
-   "jumlah": 4741,
-   "jumlah_ribuan": 4.741
+   "jumlah": 6365,
+   "jumlah_ribuan": 6.365
   },
   "pelajaran-sma": {
    "berkas": "pelajaran-sma.json",
-   "jumlah": 9609,
-   "jumlah_ribuan": 9.609
+   "jumlah": 12865,
+   "jumlah_ribuan": 12.865
   },
   "pelajaran-smp": {
    "berkas": "pelajaran-smp.json",
-   "jumlah": 4807,
-   "jumlah_ribuan": 4.807
+   "jumlah": 6439,
+   "jumlah_ribuan": 6.439
   },
   "pengetahuan": {
    "berkas": "pengetahuan.json",
@@ -165,8 +165,8 @@
   },
   "percakapan": {
    "berkas": "percakapan.json",
-   "jumlah": 2123,
-   "jumlah_ribuan": 2.123
+   "jumlah": 2673,
+   "jumlah_ribuan": 2.673
   },
   "peribahasa-dan-kata-baku": {
    "berkas": "peribahasa-dan-kata-baku.json",
@@ -175,8 +175,8 @@
   },
   "perintah-aplikasi-pla": {
    "berkas": "perintah-aplikasi-pla.json",
-   "jumlah": 1258,
-   "jumlah_ribuan": 1.258
+   "jumlah": 1658,
+   "jumlah_ribuan": 1.658
   },
   "persamaan-dan-jarak": {
    "berkas": "persamaan-dan-jarak.json",
